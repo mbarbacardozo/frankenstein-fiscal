@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets
+.env
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Real data must never be committed
+data/real/
+
+# Local app database and Streamlit secrets
+data/app.db
+.streamlit/secrets.toml
+
+# NOTE: do NOT ignore .kiro/ — judges need to see it
