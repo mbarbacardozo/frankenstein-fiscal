@@ -1,5 +1,18 @@
 {
-  "pbtResults": {},
+  "pbtResults": {
+    "4.2 Write property test for parse-print round trip": {
+      "status": "passed",
+      "lastRunTimestamp": 1795818342259
+    },
+    "5.3 Write property test for session isolation": {
+      "status": "passed",
+      "lastRunTimestamp": 1795819008518
+    },
+    "4.10 Write property test for confidence band boundaries": {
+      "status": "passed",
+      "lastRunTimestamp": 1795819016032
+    }
+  },
   "executionHistory": {
     "1.1 Create project structure, Threshold_Config and shared record types": [
       {
@@ -35,6 +48,16 @@
         "executionId": "12bed0a4-1ef4-4db7-be01-9fc96d73d2d7",
         "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
         "timestamp": 1795817401778
+      },
+      {
+        "executionId": "4b333589-c14b-4a88-8b49-e202d8c4cbf4",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795817797025
+      },
+      {
+        "executionId": "4b333589-c14b-4a88-8b49-e202d8c4cbf4",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795818040187
       }
     ],
     "3.1 Implement project and package metrics in `src/evm.py`": [
@@ -102,6 +125,205 @@
         "executionId": "12bed0a4-1ef4-4db7-be01-9fc96d73d2d7",
         "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
         "timestamp": 1795817402144
+      }
+    ],
+    "2.2 Write the Embedding_Cache and match cache script": [
+      {
+        "executionId": "4b333589-c14b-4a88-8b49-e202d8c4cbf4",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795818040350
+      },
+      {
+        "executionId": "4b333589-c14b-4a88-8b49-e202d8c4cbf4",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795818907466
+      }
+    ],
+    "3.2 Implement classification and variance selection in `src/evm.py`": [
+      {
+        "executionId": "4b333589-c14b-4a88-8b49-e202d8c4cbf4",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795818040497
+      },
+      {
+        "executionId": "4b333589-c14b-4a88-8b49-e202d8c4cbf4",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795818906604
+      }
+    ],
+    "4.2 Write property test for parse-print round trip": [
+      {
+        "executionId": "4b333589-c14b-4a88-8b49-e202d8c4cbf4",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795818040620
+      },
+      {
+        "executionId": "4b333589-c14b-4a88-8b49-e202d8c4cbf4",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795818905143
+      }
+    ],
+    "4.3 Write unit tests for the Schema_Validator": [
+      {
+        "executionId": "4b333589-c14b-4a88-8b49-e202d8c4cbf4",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795818041280
+      },
+      {
+        "executionId": "4b333589-c14b-4a88-8b49-e202d8c4cbf4",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795818904983
+      }
+    ],
+    "4.9 Write unit tests for Confidence_Band limits": [
+      {
+        "executionId": "4b333589-c14b-4a88-8b49-e202d8c4cbf4",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795818042002
+      },
+      {
+        "executionId": "4b333589-c14b-4a88-8b49-e202d8c4cbf4",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795818905829
+      }
+    ],
+    "4.10 Write property test for confidence band boundaries": [
+      {
+        "executionId": "4b333589-c14b-4a88-8b49-e202d8c4cbf4",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795818908450
+      },
+      {
+        "executionId": "4b333589-c14b-4a88-8b49-e202d8c4cbf4",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795819023392
+      }
+    ],
+    "5.2 Implement `current_store()` in `app/session.py`": [
+      {
+        "executionId": "4b333589-c14b-4a88-8b49-e202d8c4cbf4",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795818909628
+      },
+      {
+        "executionId": "4b333589-c14b-4a88-8b49-e202d8c4cbf4",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795819025162
+      }
+    ],
+    "5.3 Write property test for session isolation": [
+      {
+        "executionId": "4b333589-c14b-4a88-8b49-e202d8c4cbf4",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795818910347
+      },
+      {
+        "executionId": "4b333589-c14b-4a88-8b49-e202d8c4cbf4",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795819024362
+      }
+    ],
+    "5.4 Write unit tests for the session registry and Data_Store": [
+      {
+        "executionId": "4b333589-c14b-4a88-8b49-e202d8c4cbf4",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795818911020
+      },
+      {
+        "executionId": "4b333589-c14b-4a88-8b49-e202d8c4cbf4",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795819022473
+      }
+    ],
+    "4. File I/O and semantic matching": [
+      {
+        "executionId": "4b333589-c14b-4a88-8b49-e202d8c4cbf4",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795819023499
+      }
+    ],
+    "5. Per-session Data_Store": [
+      {
+        "executionId": "4b333589-c14b-4a88-8b49-e202d8c4cbf4",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795819025270
+      }
+    ],
+    "1.3 Extend Threshold_Config and shared records for the revised requirements (follow-up to 1.1)": [
+      {
+        "executionId": "7b6716d4-70c5-441d-b4ce-29da20f48ffa",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795821635537
+      },
+      {
+        "executionId": "7b6716d4-70c5-441d-b4ce-29da20f48ffa",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795821638440
+      },
+      {
+        "executionId": "7b6716d4-70c5-441d-b4ce-29da20f48ffa",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795821710469
+      }
+    ],
+    "1.4 Extend shared Hypothesis strategies (follow-up to 1.2)": [
+      {
+        "executionId": "7b6716d4-70c5-441d-b4ce-29da20f48ffa",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795821714456
+      },
+      {
+        "executionId": "7b6716d4-70c5-441d-b4ce-29da20f48ffa",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795821879177
+      }
+    ],
+    "3.13 Implement the calendarized PV module `src/pv.py`": [
+      {
+        "executionId": "7b6716d4-70c5-441d-b4ce-29da20f48ffa",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795821879361
+      },
+      {
+        "executionId": "7b6716d4-70c5-441d-b4ce-29da20f48ffa",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795821947059
+      }
+    ],
+    "4.16 Implement the Abbreviation_Normalizer in `src/normalizer.py`": [
+      {
+        "executionId": "7b6716d4-70c5-441d-b4ce-29da20f48ffa",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795821948010
+      },
+      {
+        "executionId": "7b6716d4-70c5-441d-b4ce-29da20f48ffa",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795821978052
+      }
+    ],
+    "4.14 Rework the Schema_Validator, File_Parser and File_Printer for the BOQ and optional scope (rework of completed 4.1)": [
+      {
+        "executionId": "7b6716d4-70c5-441d-b4ce-29da20f48ffa",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795821978894
+      },
+      {
+        "executionId": "7b6716d4-70c5-441d-b4ce-29da20f48ffa",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795822110999
+      }
+    ],
+    "5.5 Rework the Data_Store schema and access functions (rework of completed 5.1)": [
+      {
+        "executionId": "7b6716d4-70c5-441d-b4ce-29da20f48ffa",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795822111942
+      },
+      {
+        "executionId": "7b6716d4-70c5-441d-b4ce-29da20f48ffa",
+        "chatSessionId": "sess_8fba7bbb-c9d1-4c61-9171-1667a88ccf4d",
+        "timestamp": 1795822760009
       }
     ]
   }

@@ -1,61 +1,61 @@
 project_id,wbs_code,wbs_name,budget,planned_start,planned_finish,percent_complete
-P01,1.1,Ingeniería y permisos,580000.00,2026-02-01,2026-11-18,88.7
-P01,1.2,Procura de tubería y materiales,1000000.00,2026-02-21,2026-10-30,88.7
-P01,2.1,Movimiento de tierras y zanja,870000.00,2026-03-13,2026-12-03,88.7
-P01,2.2,Instalación de tubería,560000.00,2026-04-02,2026-12-16,60.0
-P01,3.1,Soldadura y ensayos no destructivos,1690000.00,2026-04-22,2027-02-09,88.7
-P01,3.2,Pruebas hidrostáticas y arranque,1380000.00,2026-05-12,2027-01-22,88.7
-P02,1.1,Ingeniería de planta compresora,1130000.00,2026-02-16,2026-12-06,80.8
-P02,1.2,Procura de compresores y equipos,440000.00,2026-03-08,2027-01-01,80.8
-P02,2.1,Cimentaciones y obra civil,380000.00,2026-03-28,2026-12-17,80.8
-P02,2.2,Montaje mecánico,1320000.00,2026-04-17,2027-01-12,80.8
-P02,3.1,Instrumentación y electricidad,460000.00,2026-05-07,2027-01-29,80.8
-P02,3.2,Pruebas y arranque de planta,1750000.00,2026-05-27,2027-02-14,80.8
-P03,1.1,Ingeniería de línea de flujo,1750000.00,2026-03-03,2026-11-23,82.9
-P03,1.2,Procura de materiales de línea,510000.00,2026-03-23,2026-12-03,82.9
-P03,2.1,Soldadura y END de línea,1540000.00,2026-04-12,2027-02-02,82.9
-P03,2.2,Pruebas hidrostáticas de línea,1660000.00,2026-05-02,2027-01-11,82.9
-P03,3.1,Excavación de zanja de línea,620000.00,2026-05-22,2027-03-17,82.9
+P01,1.1,Ingeniería y permisos,580000.00,2026-03-13,2026-12-28,100.0
+P01,1.2,Procura de tubería y materiales,1000000.00,2026-04-02,2026-12-09,99.0
+P01,2.1,Movimiento de tierras y zanja,870000.00,2026-04-22,2027-01-12,98.0
+P01,2.2,Instalación de tubería,560000.00,2026-05-12,2027-01-25,60.0
+P01,3.1,Soldadura y ensayos no destructivos,1690000.00,2026-06-01,2027-03-21,59.0
+P01,3.2,Pruebas hidrostáticas y arranque,1380000.00,2026-06-21,2027-03-03,53.3
+P02,1.1,Ingeniería de planta compresora,1130000.00,2026-02-16,2026-12-06,100.0
+P02,1.2,Procura de compresores y equipos,440000.00,2026-03-08,2027-01-01,99.0
+P02,2.1,Cimentaciones y obra civil,380000.00,2026-03-28,2026-12-17,98.0
+P02,2.2,Montaje mecánico,1320000.00,2026-04-17,2027-01-12,97.0
+P02,3.1,Instrumentación y electricidad,460000.00,2026-05-07,2027-01-29,79.4
+P02,3.2,Pruebas y arranque de planta,1750000.00,2026-05-27,2027-02-14,48.4
+P03,1.1,Ingeniería de línea de flujo,1750000.00,2026-03-03,2026-11-23,100.0
+P03,1.2,Procura de materiales de línea,510000.00,2026-03-23,2026-12-03,99.0
+P03,2.1,Soldadura y END de línea,1540000.00,2026-04-12,2027-02-02,79.0
+P03,2.2,Pruebas hidrostáticas de línea,1660000.00,2026-05-02,2027-01-11,58.1
+P03,3.1,Excavación de zanja de línea,620000.00,2026-05-22,2027-03-17,98.0
 P03,3.2,Tendido y tapado de línea de flujo,1510000.00,2026-06-11,2027-02-24,80.0
-P04,1.1,Ingeniería de batería de separación,1010000.00,2026-03-18,2026-12-04,75.9
-P04,1.2,Procura de separadores y tanques,930000.00,2026-04-07,2027-01-11,75.9
-P04,2.1,Obra civil y cimentaciones,1430000.00,2026-04-27,2027-01-06,75.9
-P04,2.2,Montaje de recipientes y tuberías,550000.00,2026-05-17,2027-02-26,75.9
-P04,3.1,Instrumentación y control,1680000.00,2026-06-06,2027-02-14,75.9
-P04,3.2,Pruebas y puesta en marcha,530000.00,2026-06-26,2027-03-03,75.9
-P05,1.1,Ingeniería y permisos,1470000.00,2026-04-02,2026-12-08,70.2
-P05,1.2,Procura de tubería y materiales,1740000.00,2026-04-22,2027-02-05,70.2
-P05,2.1,Movimiento de tierras y zanja,480000.00,2026-05-12,2027-01-23,70.2
+P04,1.1,Ingeniería de batería de separación,1010000.00,2026-03-18,2026-12-04,100.0
+P04,1.2,Procura de separadores y tanques,930000.00,2026-04-07,2027-01-11,99.0
+P04,2.1,Obra civil y cimentaciones,1430000.00,2026-04-27,2027-01-06,90.0
+P04,2.2,Montaje de recipientes y tuberías,550000.00,2026-05-17,2027-02-26,72.0
+P04,3.1,Instrumentación y control,1680000.00,2026-06-06,2027-02-14,51.8
+P04,3.2,Pruebas y puesta en marcha,530000.00,2026-06-26,2027-03-03,31.5
+P05,1.1,Ingeniería y permisos,1470000.00,2026-04-02,2026-12-08,99.7
+P05,1.2,Procura de tubería y materiales,1740000.00,2026-04-22,2027-02-05,91.7
+P05,2.1,Movimiento de tierras y zanja,480000.00,2026-05-12,2027-01-23,79.8
 P05,2.2,Instalación de tubería,840000.00,2026-06-01,2027-03-12,35.0
-P05,3.1,Soldadura y ensayos no destructivos,970000.00,2026-06-21,2027-03-30,70.2
-P05,3.2,Pruebas hidrostáticas y arranque,1190000.00,2026-07-11,2027-03-26,70.2
-P06,1.1,Ingeniería de planta compresora,710000.00,2026-04-17,2027-01-07,47.5
-P06,1.2,Procura de compresores y equipos,1350000.00,2026-05-07,2027-01-23,47.5
-P06,2.1,Cimentaciones y obra civil,750000.00,2026-05-27,2027-02-02,47.5
-P06,2.2,Montaje mecánico,1150000.00,2026-06-16,2027-04-09,47.5
-P06,3.1,Instrumentación y electricidad,1350000.00,2026-07-06,2027-05-02,47.5
-P06,3.2,Pruebas y arranque de planta,930000.00,2026-07-26,2027-05-14,47.5
-P07,1.1,Ingeniería de línea de flujo,620000.00,2026-05-02,2027-02-11,53.1
-P07,1.2,Procura de materiales de línea,1370000.00,2026-05-22,2027-02-08,53.1
-P07,2.1,Soldadura y END de línea,1270000.00,2026-06-11,2027-03-30,53.1
-P07,2.2,Pruebas hidrostáticas de línea,740000.00,2026-07-01,2027-04-20,53.1
+P05,3.1,Soldadura y ensayos no destructivos,970000.00,2026-06-21,2027-03-30,34.0
+P05,3.2,Pruebas hidrostáticas y arranque,1190000.00,2026-07-11,2027-03-26,27.9
+P06,1.1,Ingeniería de planta compresora,710000.00,2026-04-17,2027-01-07,71.0
+P06,1.2,Procura de compresores y equipos,1350000.00,2026-05-07,2027-01-23,65.4
+P06,2.1,Cimentaciones y obra civil,750000.00,2026-05-27,2027-02-02,56.8
+P06,2.2,Montaje mecánico,1150000.00,2026-06-16,2027-04-09,45.5
+P06,3.1,Instrumentación y electricidad,1350000.00,2026-07-06,2027-05-02,32.7
+P06,3.2,Pruebas y arranque de planta,930000.00,2026-07-26,2027-05-14,19.9
+P07,1.1,Ingeniería de línea de flujo,620000.00,2026-05-02,2027-02-11,80.3
+P07,1.2,Procura de materiales de línea,1370000.00,2026-05-22,2027-02-08,73.9
+P07,2.1,Soldadura y END de línea,1270000.00,2026-06-11,2027-03-30,37.0
+P07,2.2,Pruebas hidrostáticas de línea,740000.00,2026-07-01,2027-04-20,22.5
 P07,3.1,Excavación de zanja de línea,1750000.00,2026-07-21,2027-05-06,55.0
-P07,3.2,Tendido y tapado de línea de flujo,1330000.00,2026-08-10,2027-05-06,53.1
-P08,1.1,Ingeniería de batería de separación,960000.00,2026-05-17,2027-02-19,43.9
-P08,1.2,Procura de separadores y tanques,930000.00,2026-06-06,2027-03-31,43.9
-P08,2.1,Obra civil y cimentaciones,1000000.00,2026-06-26,2027-04-12,43.9
-P08,2.2,Montaje de recipientes y tuberías,1630000.00,2026-07-16,2027-05-11,43.9
-P08,3.1,Instrumentación y control,910000.00,2026-08-05,2027-05-13,43.9
-P08,3.2,Pruebas y puesta en marcha,1420000.00,2026-08-25,2027-05-19,43.9
-P09,1.1,Ingeniería y permisos,500000.00,2026-06-01,2027-02-22,46.7
-P09,1.2,Procura de tubería y materiales,340000.00,2026-06-21,2027-03-28,46.7
-P09,2.1,Movimiento de tierras y zanja,1680000.00,2026-07-11,2027-05-04,46.7
-P09,2.2,Instalación de tubería,1190000.00,2026-07-31,2027-04-10,46.7
-P09,3.1,Soldadura y ensayos no destructivos,470000.00,2026-08-20,2027-05-11,46.7
-P09,3.2,Pruebas hidrostáticas y arranque,400000.00,2026-09-09,2027-07-05,46.7
-P10,1.1,Ingeniería de línea de flujo,1010000.00,2026-06-16,2027-02-26,43.6
-P10,1.2,Procura de materiales de línea,920000.00,2026-07-06,2027-04-10,43.6
-P10,2.1,Soldadura y END de línea,1480000.00,2026-07-26,2027-05-20,43.6
-P10,2.2,Pruebas hidrostáticas de línea,1270000.00,2026-08-15,2027-05-28,43.6
-P10,3.1,Excavación de zanja de línea,370000.00,2026-09-04,2027-06-02,43.6
-P10,3.2,Tendido y tapado de línea de flujo,1130000.00,2026-09-24,2027-07-02,43.6
+P07,3.2,Tendido y tapado de línea de flujo,1330000.00,2026-08-10,2027-05-06,51.4
+P08,1.1,Ingeniería de batería de separación,960000.00,2026-05-17,2027-02-19,67.2
+P08,1.2,Procura de separadores y tanques,930000.00,2026-06-06,2027-03-31,61.8
+P08,2.1,Obra civil y cimentaciones,1000000.00,2026-06-26,2027-04-12,53.7
+P08,2.2,Montaje de recipientes y tuberías,1630000.00,2026-07-16,2027-05-11,43.0
+P08,3.1,Instrumentación y control,910000.00,2026-08-05,2027-05-13,30.9
+P08,3.2,Pruebas y puesta en marcha,1420000.00,2026-08-25,2027-05-19,18.8
+P09,1.1,Ingeniería y permisos,500000.00,2026-06-01,2027-02-22,65.9
+P09,1.2,Procura de tubería y materiales,340000.00,2026-06-21,2027-03-28,60.7
+P09,2.1,Movimiento de tierras y zanja,1680000.00,2026-07-11,2027-05-04,52.8
+P09,2.2,Instalación de tubería,1190000.00,2026-07-31,2027-04-10,42.2
+P09,3.1,Soldadura y ensayos no destructivos,470000.00,2026-08-20,2027-05-11,30.3
+P09,3.2,Pruebas hidrostáticas y arranque,400000.00,2026-09-09,2027-07-05,18.5
+P10,1.1,Ingeniería de línea de flujo,1010000.00,2026-06-16,2027-02-26,68.9
+P10,1.2,Procura de materiales de línea,920000.00,2026-07-06,2027-04-10,63.4
+P10,2.1,Soldadura y END de línea,1480000.00,2026-07-26,2027-05-20,31.7
+P10,2.2,Pruebas hidrostáticas de línea,1270000.00,2026-08-15,2027-05-28,19.3
+P10,3.1,Excavación de zanja de línea,370000.00,2026-09-04,2027-06-02,55.1
+P10,3.2,Tendido y tapado de línea de flujo,1130000.00,2026-09-24,2027-07-02,44.1

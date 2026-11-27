@@ -20,12 +20,16 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 
 **Confirmed assumptions** (confirmed in review):
 
-- A1 (confirmed). PV is linear: for each package, PV = budget × fraction of the planned start-to-finish interval elapsed at the status date, limited to the range 0 to 1.
+- A1 (revised, confirmed). PV is a calendarized budget S-curve: each budget line is spread over the planned dates of its matched Work_Package (Requirement 7). The earlier package-level linear PV is the default distribution of that curve (`linear`).
 - A2 (confirmed). The status date is configurable. The demo portfolio uses the fixed status date 2026-11-30, stored with the dataset so results are reproducible.
-- A3 (confirmed). AC is the sum of CBS item amounts. Items in the "unmatched" band count in project-level AC but in no package-level AC.
+- A3 (revised, confirmed). The CBS is a budget bill of quantities, so AC no longer comes from CBS amounts. AC of a Work_Package is the `actual_cost_usd` of its latest Weekly_Snapshot at or before the Status_Date, and project-level AC is the sum over Work_Packages. Cost_Items in the Unmatched band count in project-level PV (spread over the project duration) but in no package-level PV. Each Cost_Item belongs to exactly one Work_Package; the Top3_Candidates are shown for review and never split an amount across packages.
 - A4 (confirmed). A CBS item manually reassigned by the user counts as matched to the chosen package.
 - A5 (confirmed). The state rule uses min(CPI, SPI); if only one of the two is defined, that value is used. If neither is defined, the state is "Undetermined".
 - A6 (confirmed). The site report week is the 7-day period ending on the status date.
+- A7 (confirmed). An approved Change_Order adds its `amount_usd` (positive for an additive order, negative for a deductive order) to the budget of its Work_Package. From the Change_Order `date` onward, its full `amount_usd` counts in PV as one step on that date; the amount is not spread over the planned dates and is not multiplied by any PV_Distribution fraction. PV at a date d therefore equals the calendarized budget PV at d plus the sum of the approved Change_Order amounts dated on or before d, so PV on or after the latest planned finish equals BAC_current. Pending Change_Orders affect no metric.
+- A8 (changed, confirmed). An approved Change_Order affects BAC and PV only from its `date` onward, so the S_Curve shows a step on that date. BAC_current at a date d equals BAC_original plus the `amount_usd` of the approved Change_Orders with `date` on or before d. At the Status_Date, BAC_current counts the approved Change_Orders dated on or before the Status_Date. An approved Change_Order dated after the Status_Date is excluded from BAC, PV and EV at the Status_Date. A pending Change_Order never affects BAC, PV or EV.
+- A9 (confirmed). The accuracy target is a Top3_Accuracy of 85 percent. The target is never lowered; when the measured value is below the target, the Platform and the README show the measured figures, and an accuracy report with expected failures shown honestly is accepted.
+- A10 (confirmed, known limitation). The Matcher assigns each Cost_Item to exactly one Work_Package and shows the Top3_Candidates with their scores. In real projects one resource line (for example a motor grader) can serve several schedule activities (many-to-many); that case is a known limitation and is out of scope for this version, so no Cost_Item total is split across Work_Packages. Realistic semantic scores are often 0.4 to 0.65, and the Platform shows them honestly with score, Confidence_Band and manual reassignment.
 
 **Constraints from the steering files.** The Streamlit Community Cloud memory limit (about 1 GB RAM) drives Requirement 19. The demo portfolio ships with precomputed embeddings, matches and LLM outputs.
 
@@ -38,11 +42,27 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 - **MAX_SESSIONS**: The maximum number of Data_Stores held at one time (default 20), set in the Threshold_Config.
 - **SESSION_TTL_SECONDS**: The idle time after which a Data_Store is evicted (default 1800), set in the Threshold_Config.
 - **WBS**: Work Breakdown Structure; the list of work packages of a project.
-- **Work_Package**: One WBS row with code, name, budget, planned start, planned finish and physical percent complete.
-- **CBS**: Cost Breakdown Structure; the list of cost items of a project.
-- **Cost_Item**: One CBS row with description, amount and project id.
-- **WBS_File**: A CSV or Excel file that contains Work_Packages in the fixed WBS schema.
-- **CBS_File**: A CSV or Excel file that contains Cost_Items in the fixed CBS schema.
+- **Work_Package**: One WBS row with code, name, optional scope_description, original budget, planned start, planned finish and physical percent complete. Its current budget at a date is its original budget plus the approved Change_Orders of its code with `date` on or before that date.
+- **Scope_Description**: The optional short text in the `scope_description` column of a Work_Package that describes its scope. When present, it is embedded together with the Work_Package name; when absent or empty, only the Work_Package name is embedded.
+- **CBS**: Cost Breakdown Structure; the hierarchical unit-price bill of quantities of a project (chapter `1.`, sub-chapter `1.1`, line item `1.1.1`).
+- **Chapter_Row**: A CBS row whose code has one level (`1.`) or two levels (`1.1`); it carries only a description and a total, and is excluded from matching and from PV spreading.
+- **Cost_Item**: One CBS line item (code with three levels, such as `2.1.3`) with description, unit, quantity, unit price, total and project id. A Cost_Item is either a resource line (equipment hours, crew days, materials in m3, transport in ton-km) or a specialist activity line (welding, NDT, hydrostatic test). Its `amount` equals its total.
+- **WBS_File**: A CSV or Excel file that contains Work_Packages in the fixed WBS schema. The `scope_description` column is optional, so WBS_Files written before that column existed remain valid.
+- **CBS_File**: A CSV or Excel file that contains Chapter_Rows and Cost_Items in the fixed CBS schema.
+- **Construction_Stage**: One of Engineering, Procurement, Civil, Installation, Welding_NDT or Hydro_Test; the stage of a Work_Package in the construction precedence order. The Dataset_Generator records it per Work_Package in the ground-truth companion file.
+- **Change_Order**: A signed or proposed modification of the budget of one Work_Package, with `co_id`, `description`, `amount_usd`, `status` (approved or pending) and `date`. A Change_Order is additive when `amount_usd` is positive and deductive when `amount_usd` is negative.
+- **Change_Order_File**: A CSV or Excel file `change_orders.csv` with the columns `project_id`, `wbs_code`, `co_id`, `description`, `amount_usd`, `status`, `date`.
+- **BAC_original**: The sum of the original Work_Package budgets of a project.
+- **BAC_current**: The budget at completion at a given date d: BAC_original plus the sum of the `amount_usd` (positive or negative) of the approved Change_Orders of the project with `date` on or before d. Without a date, BAC_current means BAC_current at the Status_Date. Pending Change_Orders and approved Change_Orders dated after d are excluded.
+- **CBS_Total**: The sum of the `total` of the Cost_Items of a project (Chapter_Rows excluded), in USD.
+- **WBS_Total**: The sum of the original `budget` of the Work_Packages of a project (BAC_original), in USD.
+- **Approved_Total**: The sum of the `amount_usd` of the approved Change_Orders of a project with `date` on or before the Status_Date.
+- **Pending_Total**: The sum of the `amount_usd` of the pending Change_Orders of a project, whatever their `date`.
+- **Weekly_Snapshot**: One weekly site-report record of a Work_Package with `project_id`, `wbs_code`, `snapshot_date`, `actual_percent` and `actual_cost_usd` (cumulative).
+- **Snapshot_File**: A CSV or Excel file with the Weekly_Snapshot columns.
+- **PV_Distribution**: The shape used to spread a budget amount over a date interval: `linear` (default), `front_loaded`, `back_loaded` or `s_curve`.
+- **S_Curve**: The time series of cumulative PV, EV and AC of a project, in USD.
+- **Abbreviation_Normalizer**: The single function in `src/` that expands domain abbreviations (for example "Sold." to "soldadura") using the configurable abbreviation list in the Threshold_Config.
 - **Schema_Validator**: The component that checks uploaded files against the fixed schemas.
 - **File_Parser**: The component that reads a WBS_File or CBS_File into records.
 - **File_Printer**: The component that writes records back into a file in the fixed schema.
@@ -52,20 +72,25 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 - **Demo_Photo**: A free-license stock image or AI-generated image that the project owner adds manually to `data/photos/`.
 - **Photo_Metadata_File**: The file `data/photos/metadata.json` that records, for each Demo_Photo, its source, license, AI-generated flag, linked project, linked Work_Package, visible progress (the human expert ground-truth estimate), reported progress (the synthetic contractor report) and a description.
 - **Embedding_Model**: The small multilingual sentence-transformers model (`paraphrase-multilingual-MiniLM-L12-v2`) that runs on CPU only.
-- **Embedding_Cache**: The precomputed Demo_Portfolio embeddings and matches stored in `data/synthetic/cache/`.
+- **Embedding_Cache**: The precomputed Demo_Portfolio embeddings, top-1 matches and top-3 candidates stored in `data/synthetic/cache/`.
 - **Memory_Limit**: The approximately 1 GB RAM available to the Platform on Streamlit Community Cloud.
 - **Matcher**: The component that assigns each Cost_Item to a Work_Package using Embedding_Model sentence embeddings and cosine similarity, or reads the Embedding_Cache for Demo_Portfolio projects.
 - **Match_Score**: The cosine similarity, from 0 to 1, between a Cost_Item and its top-1 Work_Package.
+- **Top3_Candidates**: The three Work_Packages of the same project with the highest cosine similarity to a Cost_Item, each with its score, in descending order of score.
+- **Ground_Truth**: The intended Work_Package of each Demo_Portfolio Cost_Item, written by the Dataset_Generator.
+- **Accuracy_Target**: The Top3_Accuracy target of 85 percent, held in the Threshold_Config and never lowered.
+- **Top1_Accuracy**: The share of Demo_Portfolio Cost_Items whose top-1 Work_Package equals the Ground_Truth Work_Package.
+- **Top3_Accuracy**: The share of Demo_Portfolio Cost_Items whose Ground_Truth Work_Package is among the Top3_Candidates.
 - **Confidence_Band**: One of High (score ≥ 0.80), Review (0.60 ≤ score < 0.80), or Unmatched (score < 0.60).
 - **EVM_Engine**: The set of pure Python functions in `src/evm.py` that compute metrics and states.
-- **BAC**: Budget at completion; the sum of Work_Package budgets.
-- **PV**: Planned value at the status date.
-- **EV**: Earned value; the sum over packages of budget × physical percent complete.
-- **AC**: Actual cost; the sum of matched Cost_Item amounts.
+- **BAC**: Budget at completion; BAC_current unless stated otherwise.
+- **PV**: Planned value (BCWS) at a date, the Status_Date by default; the cumulative sum of the daily calendarized budget plus the effective approved Change_Order contributions (Requirement 7).
+- **EV**: Earned value; the sum over packages of current budget at the date × physical percent complete.
+- **AC**: Actual cost; the sum over Work_Packages of the `actual_cost_usd` of the latest Weekly_Snapshot at or before the Status_Date.
 - **CV, SV, CPI, SPI, EAC, ETC, VAC, TCPI**: EVM metrics defined as in `.kiro/steering/domain-oilgas-evm.md`.
 - **Undefined_Metric**: A metric whose denominator is zero; displayed as "n/d".
 - **Project_State**: One of Alive, Zombie, Flatline, or Undetermined.
-- **Threshold_Config**: The single configuration (`src/config.py`) that holds state thresholds, band limits, discrepancy margin and model names.
+- **Threshold_Config**: The single configuration (`src/config.py`) that holds state thresholds, band limits, discrepancy margin, model names, the PV_Distribution, the Accuracy_Target and the abbreviation list of the Abbreviation_Normalizer.
 - **Status_Date**: The date at which PV is evaluated. The Demo_Portfolio Status_Date is 2026-11-30.
 - **Dashboard**: The portfolio view on `Home.py` with KPI cards per Project_State and a project list.
 - **Severity_Order**: The ordering Flatline, then Zombie, then Alive, then Undetermined; within a state, lower min(CPI, SPI) first.
@@ -99,18 +124,28 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 #### Acceptance Criteria
 
 1. THE Platform SHALL accept WBS_Files and CBS_Files in CSV and Excel (.xlsx) formats.
-2. THE Schema_Validator SHALL require these WBS columns: `project_id`, `wbs_code`, `wbs_name`, `budget`, `planned_start`, `planned_finish`, `percent_complete`.
-3. THE Schema_Validator SHALL require these CBS columns: `project_id`, `description`, `amount`.
+2. THE Schema_Validator SHALL require these WBS columns: `project_id`, `wbs_code`, `wbs_name`, `budget`, `planned_start`, `planned_finish`, `percent_complete`, and SHALL accept an optional `scope_description` column.
+3. THE Schema_Validator SHALL require these CBS columns: `project_id`, `code`, `description`, `unit`, `quantity`, `unit_price`, `total`, and SHALL accept an optional `amount` column.
 4. WHEN a file is uploaded, THE Schema_Validator SHALL validate column names, data types, and value ranges before any record is stored.
-5. THE Schema_Validator SHALL accept `percent_complete` values from 0 to 100 and `budget` and `amount` values greater than or equal to 0, and SHALL interpret `budget` and `amount` as USD.
+5. THE Schema_Validator SHALL accept `percent_complete` values from 0 to 100 and `budget`, `quantity`, `unit_price`, `total` and `amount` values greater than or equal to 0, and SHALL interpret `budget`, `unit_price`, `total` and `amount` as USD.
 6. IF a WBS row has a `planned_finish` earlier than its `planned_start`, THEN THE Schema_Validator SHALL reject the file and list the row number and the reason.
 7. IF a required column is missing, a value has the wrong type, or a value is out of range, THEN THE Schema_Validator SHALL reject the file and list each error with its row number, column name and expected format.
 8. IF a CBS_File contains a `project_id` that does not exist in the stored or uploaded WBS data, THEN THE Schema_Validator SHALL report the unknown `project_id` values and reject the file.
 9. WHEN a file passes validation, THE File_Parser SHALL store its records in the Data_Store.
 10. THE File_Printer SHALL write stored WBS and CBS records into CSV files that follow the fixed schema.
-11. FOR ALL valid sets of WBS or CBS records, parsing, then printing, then parsing SHALL produce records equivalent to the original (round-trip property).
+11. FOR ALL valid sets of WBS or CBS records, including Chapter_Rows, empty and non-empty `scope_description` values, `unit`, `quantity` and `unit_price` values, parsing, then printing, then parsing SHALL produce records equivalent to the original (round-trip property).
 12. IF an uploaded file is not CSV or .xlsx, THEN THE Platform SHALL display a message that names the accepted formats and tells the user to export the file again.
 13. THE Platform SHALL display on the upload page the text "All amounts in USD" next to the file schema description.
+14. THE Schema_Validator SHALL require that each CBS `code` has the form `N.` (chapter), `N.N` (sub-chapter) or `N.N.N` (line item), that each code is unique within its project, and that the parent code of every sub-chapter and line item exists in the same project.
+15. THE Schema_Validator SHALL require that each Chapter_Row has empty `unit`, `quantity` and `unit_price`, and that each Cost_Item has a non-empty `unit`, a `quantity` greater than 0 and a `unit_price`.
+16. IF the `total` of a Cost_Item differs from `quantity` multiplied by `unit_price` by more than 0.01 USD, THEN THE Schema_Validator SHALL reject the file and list the row number, the stated total and the expected total.
+17. IF the `total` of a Chapter_Row differs by more than 0.01 USD from the sum of the totals of its direct children, THEN THE Schema_Validator SHALL reject the file and list the row number, the stated total and the expected total.
+18. IF an `amount` value is present and differs from `total` by more than 0.01 USD, THEN THE Schema_Validator SHALL reject the file and list the row number; otherwise THE File_Parser SHALL store `amount` equal to `total`.
+19. THE File_Printer SHALL write the CBS columns in the order `project_id`, `code`, `description`, `unit`, `quantity`, `unit_price`, `total`, and SHALL write each Chapter_Row before its children.
+20. IF a WBS_File has no `scope_description` column, or a row has an empty `scope_description`, THEN THE Schema_Validator SHALL accept the file and THE File_Parser SHALL store an empty Scope_Description for that Work_Package.
+21. THE File_Printer SHALL write the WBS columns in the order `project_id`, `wbs_code`, `wbs_name`, `scope_description`, `budget`, `planned_start`, `planned_finish`, `percent_complete`, leaving `scope_description` empty for a Work_Package without a Scope_Description.
+22. IF the CBS_Total of a project differs from the WBS_Total of that project by more than 0.01 USD after an upload, THEN THE Platform SHALL display a warning that shows the CBS_Total, the WBS_Total and the difference (CBS_Total minus WBS_Total) in USD, and THE Platform SHALL store the uploaded records without blocking the upload.
+23. WHEN the CBS_Total and the WBS_Total of a project differ by 0.01 USD or less, THE Platform SHALL display no budget-total warning for that project.
 
 ### Requirement 2: Load the demo portfolio in one click [Tier 1]
 
@@ -119,7 +154,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 #### Acceptance Criteria
 
 1. THE Platform SHALL display a single "Load demo portfolio" action on the upload page.
-2. WHEN the user activates the "Load demo portfolio" action, THE Platform SHALL copy the 10 Demo_Portfolio projects from `data/synthetic/` into the Data_Store of the current Session.
+2. WHEN the user activates the "Load demo portfolio" action, THE Platform SHALL copy the 10 Demo_Portfolio projects, with their WBS, CBS, Change_Orders and Weekly_Snapshots, from `data/synthetic/` into the Data_Store of the current Session.
 3. WHEN the Demo_Portfolio is loaded, THE Platform SHALL load the Demo_Portfolio matches from the Embedding_Cache without loading the Embedding_Model.
 4. WHEN the Demo_Portfolio is loaded, THE Platform SHALL activate Demo_Mode for Demo_Portfolio projects.
 5. IF the Demo_Portfolio is already loaded in the current Session, THEN THE Platform SHALL replace the Demo_Portfolio records in the Data_Store of that Session with the bundled originals and keep the records of non-demo projects in that Data_Store.
@@ -133,20 +168,31 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 
 #### Acceptance Criteria
 
-1. WHEN the Dataset_Generator runs, THE Dataset_Generator SHALL create WBS_Files and CBS_Files for 10 projects in `data/synthetic/`.
+1. WHEN the Dataset_Generator runs, THE Dataset_Generator SHALL create WBS_Files, CBS_Files, a Change_Order_File (`change_orders.csv`) and a Snapshot_File for 10 projects in `data/synthetic/`.
 2. THE Dataset_Generator SHALL create projects of these types: pipelines, flowlines, compressor plants, and separation batteries, with at least one project of each type.
-3. THE Dataset_Generator SHALL write Cost_Item descriptions in Spanish that include field abbreviations such as "Sold.", "Mov.", "Inst." and "Tub.".
+3. THE Dataset_Generator SHALL write Cost_Item descriptions in Spanish that include field abbreviations such as "Sold.", "Mov.", "Inst.", "Tub.", "END" and "Ing.".
 4. THE Dataset_Generator SHALL produce a portfolio in which, at the Status_Date of 2026-11-30, at least 2 projects are classified Flatline, at least 3 projects are classified Zombie, and at least 1 project is classified Alive, using the Threshold_Config values.
 5. THE Dataset_Generator SHALL produce a fixed output for a given random seed.
-6. THE Dataset_Generator SHALL include in each CBS_File a ground-truth column or companion file that maps each Cost_Item to its intended Work_Package, for use in matching tests.
+6. THE Dataset_Generator SHALL include in each CBS_File a ground-truth column or companion file that maps each Cost_Item to its intended Work_Package (the Ground_Truth), and that maps each Work_Package to its Construction_Stage, for use in matching and precedence tests.
 7. WHEN the Dataset_Generator runs, THE Dataset_Generator SHALL read the Photo_Metadata_File and set the `percent_complete` of each photo-linked Work_Package to the `reported_progress` of its Photo_Metadata_File entry, unchanged, using the project ids P01 to P10 so that P01, P03, P05 and P07 match the Photo_Metadata_File entries.
 8. THE Photo_Metadata_File SHALL record for each Demo_Photo the file name, the source, the license, an AI-generated flag, the linked project id, the linked `wbs_code`, the `visible_progress` from 0 to 100 as the human expert ground-truth estimate, the `reported_progress` from 0 to 100 as the synthetic contractor report, and a description.
 9. THE repository SHALL contain at least one Demo_Photo in `data/photos/`, added manually as a free-license stock image or an AI-generated image, and labeled in the Photo_Metadata_File.
 10. IF the Photo_Metadata_File is missing or has no entry with a linked project and `wbs_code`, THEN THE Dataset_Generator SHALL stop with a message that names the missing metadata and tells the owner to add it.
 11. THE Dataset_Generator SHALL write the Status_Date 2026-11-30 into the dataset.
 12. THE Dataset_Generator SHALL write all `budget` and `amount` values in USD and SHALL record the Currency "USD" in the dataset.
-13. THE Dataset_Generator SHALL contain only synthetic data and no real company names, amounts or identifiers.
+13. THE Dataset_Generator SHALL contain only synthetic data and no real company, field or well names, amounts or identifiers.
 14. THE Dataset_Generator SHALL write the Embedding_Cache for the Demo_Portfolio, as specified in Requirement 19.
+15. THE Dataset_Generator SHALL write each project CBS as a hierarchy of Chapter_Rows and Cost_Items that satisfies Requirement 1 (criteria 14 to 18), using chapters such as preliminary activities, road and pad maintenance, civil works, pipeline laying or mechanical installations, testing and commissioning, and demobilization.
+16. THE Dataset_Generator SHALL include in each project CBS both resource lines (heavy equipment in hours, crews in days, materials in m3, transport in ton-km or m3-km) and specialist activity lines, and SHALL include welding, NDT and hydrostatic test lines in pipeline and flowline projects.
+17. THE Dataset_Generator SHALL write each Work_Package with a non-empty `scope_description` and SHALL set, for each project, the sum of Cost_Item totals equal to BAC_original within 0.01 USD.
+18. THE Dataset_Generator SHALL set the planned dates of Work_Packages following the construction precedence Engineering, Procurement, Civil, Installation, Welding_NDT, Hydro_Test, where the planned start of a stage is not earlier than the planned start of the preceding stage, the planned finish of a stage is not earlier than the planned finish of the preceding stage, and successive stages may overlap, independently of the order of the WBS codes. A project without a stage SHALL apply the precedence to the stages it has.
+19. THE Dataset_Generator SHALL set the `percent_complete` of every Work_Package that is not photo-linked so that, at the Status_Date, percent complete of Engineering is greater than or equal to Procurement, Procurement to Civil, Civil to Installation, Installation to Welding_NDT, and Welding_NDT to Hydro_Test, counting the photo-linked value of the same project as a fixed input, and so that Hydro_Test does not exceed Installation within the same project.
+20. IF the fixed photo-linked `reported_progress` makes the precedence of criterion 19 impossible for its project, THEN THE Dataset_Generator SHALL stop with a message that names the project, the Work_Package and the violated rule.
+21. THE Dataset_Generator SHALL write for each Work_Package between 12 and 20 Weekly_Snapshots, spaced 7 days apart, with the last snapshot dated on the Status_Date, with `actual_percent` and `actual_cost_usd` that do not decrease over time, with the `actual_percent` of the last snapshot equal to the Work_Package `percent_complete` (including photo-linked packages) and with the sum of the last `actual_cost_usd` values of a project equal to its AC.
+22. THE Dataset_Generator SHALL write at least one project with approved Change_Orders and at least one project with pending Change_Orders, each Change_Order referring to an existing `wbs_code` of its project, with at least one approved deductive Change_Order (negative `amount_usd`) and at least one approved Change_Order dated after the Status_Date.
+23. THE Dataset_Generator SHALL produce a Demo_Portfolio that still satisfies criterion 4 (at least 1 Alive, at least 3 Zombie, at least 2 Flatline, with P03 as Flatline) after applying BAC_current, because approved Change_Orders alter BAC and therefore EAC, the EAC to BAC ratio and the state.
+24. THE Dataset_Generator SHALL keep each Work_Package name and each Cost_Item description realistic and SHALL not rename a Work_Package to raise its Match_Score.
+25. THE Dataset_Generator SHALL leave the values of the Photo_Metadata_File unchanged.
 
 ### Requirement 4: Match Cost_Items to Work_Packages automatically [Tier 1]
 
@@ -155,16 +201,23 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 #### Acceptance Criteria
 
 1. WHEN a project upload or demo load completes, THE Matcher SHALL match every Cost_Item of that project to a Work_Package of the same project without user action.
-2. THE Matcher SHALL compute the Match_Score as the cosine similarity between multilingual sentence embeddings of the Cost_Item description and the Work_Package name.
-3. THE Matcher SHALL return the top-1 Work_Package and its Match_Score for every Cost_Item.
-4. THE Matcher SHALL store the Work_Package code, Match_Score and Confidence_Band for each Cost_Item in the Data_Store.
-5. THE Matcher SHALL produce one match record for every Cost_Item, so that the number of match records equals the number of Cost_Items.
+2. THE Matcher SHALL compute the Match_Score as the cosine similarity between multilingual sentence embeddings of the normalized Cost_Item description and the normalized text formed by the Work_Package name followed by its Scope_Description, or by the Work_Package name alone when the Scope_Description is empty, where normalization is the Abbreviation_Normalizer of Requirement 27.
+3. THE Matcher SHALL return the top-1 Work_Package, its Match_Score and the Top3_Candidates with their scores for every Cost_Item.
+4. THE Matcher SHALL store the top-1 Work_Package code, Match_Score, Confidence_Band and the Top3_Candidates with their scores for each Cost_Item in the Data_Store.
+5. THE Matcher SHALL produce one match record for every Cost_Item, so that the number of match records equals the number of Cost_Items; Chapter_Rows have no match record.
 6. WHILE matching runs, THE Platform SHALL display a progress indicator on the upload page.
 7. WHEN matching completes, THE Platform SHALL display the count of Cost_Items in each Confidence_Band.
 8. IF the embedding model cannot be loaded, THEN THE Platform SHALL keep the uploaded data, mark the matching as pending, and display a message that tells the user to retry matching from the Match page.
 9. IF a project has no Work_Packages, THEN THE Matcher SHALL mark all its Cost_Items as Unmatched and THE Platform SHALL display a message that tells the user to upload a WBS_File for that project.
-10. THE Matcher SHALL match the Demo_Portfolio Cost_Items to their ground-truth Work_Packages with an accuracy of at least 85 percent on the High and Review bands combined.
+10. THE Matcher SHALL target a Top3_Accuracy of at least 85 percent (the Accuracy_Target) over all Demo_Portfolio Cost_Items against the Ground_Truth.
 11. WHILE a project belongs to the Demo_Portfolio, THE Matcher SHALL read its matches from the Embedding_Cache, as specified in Requirement 19.
+12. THE Platform SHALL compute the Top1_Accuracy and the Top3_Accuracy of the Demo_Portfolio from the Ground_Truth and SHALL display both values on the Match page while Demo_Mode is active, whether or not they reach 85 percent.
+13. THE project README SHALL state the measured Top1_Accuracy and the measured Top3_Accuracy of the Demo_Portfolio as computed by the cache generation script, together with the Accuracy_Target of 85 percent for the Top3_Accuracy.
+14. WHEN a Cost_Item falls in the Review or Unmatched band, THE Platform SHALL list that Cost_Item for manual reassignment on the Match page and SHALL show its Top3_Candidates with their scores.
+15. THE Matcher SHALL use the Work_Package names and Scope_Descriptions as stored and SHALL not rename or edit a Work_Package to raise a Match_Score.
+16. IF the measured Top3_Accuracy is below the Accuracy_Target, THEN THE cache generation script SHALL print the shortfall with the measured Top1_Accuracy and Top3_Accuracy, THE project README SHALL instruct the owner to improve the synthetic Scope_Descriptions and the abbreviation list in the Threshold_Config and to regenerate the Embedding_Cache, and THE Threshold_Config SHALL keep the Accuracy_Target at 85 percent.
+17. THE Platform SHALL display the measured Top1_Accuracy and Top3_Accuracy on the Match page and THE project README SHALL state them, whether or not the Top3_Accuracy reaches the Accuracy_Target, and THE Platform SHALL show the Accuracy_Target next to the measured Top3_Accuracy.
+18. THE Matcher SHALL assign each Cost_Item to exactly one Work_Package, and THE Platform SHALL show the Top3_Candidates as review information without splitting the Cost_Item total across packages (many-to-many assignment is a known limitation and out of scope, assumption A10).
 
 ### Requirement 5: Assign Confidence_Bands [Tier 1]
 
@@ -176,9 +229,10 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 2. WHEN the Match_Score is greater than or equal to 0.60 and less than 0.80, THE Matcher SHALL assign the Review band.
 3. WHEN the Match_Score is less than 0.60, THE Matcher SHALL assign the Unmatched band.
 4. THE Matcher SHALL read the band limits from the Threshold_Config.
-5. THE Platform SHALL display each Cost_Item with its description, assigned Work_Package, Match_Score and Confidence_Band on the Match page.
+5. THE Platform SHALL display each Cost_Item with its code, description, unit, total, assigned Work_Package, Match_Score, Confidence_Band and Top3_Candidates on the Match page.
 6. THE Platform SHALL allow the user to filter the Match page by Confidence_Band and by project.
-7. THE Platform SHALL include Unmatched Cost_Items in project-level AC and display them in a visible list.
+7. THE Platform SHALL include Unmatched Cost_Items in project-level PV, spread over the project duration (Requirement 7), and display them in a visible list.
+8. THE Platform SHALL show the Top3_Candidates with their scores for every Cost_Item in the Review or Unmatched band.
 
 ### Requirement 6: Reassign low-confidence matches [Tier 1]
 
@@ -192,6 +246,8 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 4. THE Platform SHALL keep a manually assigned match unchanged when matching is re-run for the project.
 5. WHEN a Cost_Item is manually assigned, THE Platform SHALL display it as manually assigned and exclude it from the Unmatched list.
 6. IF the user selects a Work_Package that belongs to a different project, THEN THE Platform SHALL reject the reassignment and display a message that tells the user to pick a package of the same project.
+7. WHEN the user confirms a reassignment, THE Platform SHALL respread the PV of that Cost_Item over the planned dates of the chosen Work_Package.
+8. THE Platform SHALL offer the Top3_Candidates of the Cost_Item first in the reassignment control and SHALL keep the Cost_Item assigned to exactly one Work_Package after the reassignment.
 
 ### Requirement 7: Compute EVM metrics [Tier 1]
 
@@ -199,17 +255,24 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 
 #### Acceptance Criteria
 
-1. THE EVM_Engine SHALL compute BAC, PV, EV, AC, CV, SV, CPI, SPI, EAC, ETC, VAC and TCPI for each project.
-2. THE EVM_Engine SHALL compute the same metrics for each Work_Package, using the matched AC of that package.
+1. THE EVM_Engine SHALL compute BAC (BAC_current at the Status_Date), PV, EV, AC, CV, SV, CPI, SPI, EAC, ETC, VAC and TCPI for each project, and SHALL also return BAC_original.
+2. THE EVM_Engine SHALL compute the same metrics for each Work_Package, using the AC from the latest Weekly_Snapshot of that package at or before the Status_Date and the current budget of that package at the Status_Date.
 3. THE EVM_Engine SHALL compute CV as EV minus AC, SV as EV minus PV, CPI as EV divided by AC, and SPI as EV divided by PV.
 4. THE EVM_Engine SHALL compute EAC as BAC divided by CPI, ETC as EAC minus AC, VAC as BAC minus EAC, and TCPI as (BAC minus EV) divided by (BAC minus AC).
-5. THE EVM_Engine SHALL compute EV as the sum over Work_Packages of budget multiplied by percent complete divided by 100.
-6. THE EVM_Engine SHALL compute PV per Work_Package as budget multiplied by the elapsed fraction of the planned interval at the Status_Date, limited to the range 0 to 1 (assumption A1).
+5. THE EVM_Engine SHALL compute EV as the sum over Work_Packages of current budget at the evaluation date multiplied by percent complete divided by 100.
+6. THE EVM_Engine SHALL compute PV as the cumulative sum, up to and including the Status_Date, of the daily calendarized budget, where each Cost_Item total is spread over the planned dates (planned start to planned finish, both inclusive) of its matched Work_Package, and a Cost_Item in the Unmatched band is spread over the project duration (earliest planned start to latest planned finish of the project); Chapter_Rows contribute nothing (assumption A1).
 7. THE EVM_Engine SHALL be implemented as pure, typed functions with no file, database or network access.
 8. THE EVM_Engine SHALL have unit tests with hand-computed expected values for every metric.
 9. FOR ALL valid inputs, THE EVM_Engine SHALL satisfy CV equal to EV minus AC, SV equal to EV minus PV, and VAC equal to BAC minus EAC (invariant properties).
 10. FOR ALL valid inputs, THE EVM_Engine SHALL return project-level EV equal to the sum of package-level EV values (invariant property).
 11. FOR ALL valid inputs with percent complete of 100 in every package, THE EVM_Engine SHALL return EV equal to BAC.
+12. THE EVM_Engine SHALL spread a budget amount over an interval of N days using the PV_Distribution read from the Threshold_Config, where the cumulative fraction at the end of day k (k from 1 to N) is F(k/N), with F(t) = t for `linear` (default), F(t) = 1 − (1 − t)² for `front_loaded`, F(t) = t² for `back_loaded` and F(t) = 3t² − 2t³ for `s_curve`; the cumulative fraction is 0 before the interval and 1 after it.
+13. THE EVM_Engine SHALL compute PV at each date d as the calendarized budget PV at d plus the sum of the `amount_usd` (positive or negative) of the approved Change_Orders with `date` on or before d, counting each Change_Order amount in full on its `date` and never spreading it over time, so that the S_Curve shows a step equal to the Change_Order amount on that date (assumptions A7 and A8).
+14. THE EVM_Engine SHALL return PV as the sum of the package-level PV values (calendarized budget plus the effective Change_Order amounts of that package) and the PV of Unmatched Cost_Items.
+15. FOR ALL valid inputs, each PV_Distribution and each pair of dates d1 earlier than d2, THE EVM_Engine SHALL return PV(d2) minus PV(d1) greater than or equal to the sum of the `amount_usd` of the deductive approved Change_Orders dated after d1 and on or before d2, so that PV does not decrease over time when no approved Change_Order is deductive and decreases only on the date of a deductive Change_Order otherwise (invariant property).
+16. FOR ALL valid budget lines and intervals, the daily amounts spread by THE EVM_Engine SHALL sum to the line total within 0.01 USD, whatever the PV_Distribution (invariant property).
+17. FOR ALL valid inputs whose Cost_Item totals sum to BAC_original, each PV_Distribution and each date on or after the latest planned finish of the project, THE EVM_Engine SHALL return a PV equal to the BAC_current at that date (invariant property).
+18. IF an approved Change_Order has a `date` after the Status_Date, THEN THE EVM_Engine SHALL exclude it from BAC, PV and EV at the Status_Date, and IF a Change_Order is pending, THEN THE EVM_Engine SHALL exclude it from BAC, PV and EV at every date.
 
 ### Requirement 8: Handle undefined metrics [Tier 1]
 
@@ -232,7 +295,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 
 #### Acceptance Criteria
 
-1. WHEN min(CPI, SPI) is greater than or equal to 0.95 and the EAC is less than or equal to 1.15 times BAC, THE EVM_Engine SHALL classify the project as Alive.
+1. WHEN min(CPI, SPI) is greater than or equal to 0.95 and the EAC is less than or equal to 1.15 times BAC (BAC_current), THE EVM_Engine SHALL classify the project as Alive.
 2. WHEN min(CPI, SPI) is greater than or equal to 0.85 and less than 0.95 and the EAC is less than or equal to 1.15 times BAC, THE EVM_Engine SHALL classify the project as Zombie.
 3. WHEN min(CPI, SPI) is less than 0.85, THE EVM_Engine SHALL classify the project as Flatline.
 4. WHEN EAC is greater than 1.15 times BAC, THE EVM_Engine SHALL classify the project as Flatline.
@@ -253,7 +316,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 
 1. THE Dashboard SHALL display one KPI card for each of Alive, Zombie and Flatline, showing the count of projects in that state.
 2. THE Dashboard SHALL list all projects in Severity_Order.
-3. THE Dashboard SHALL display for each listed project: name, type, Project_State, CPI, SPI, EAC and BAC.
+3. THE Dashboard SHALL display for each listed project: name, type, Project_State, CPI, SPI, EAC and BAC (BAC_current).
 4. WHEN the user selects a project in the list, THE Platform SHALL open the Project_Detail_View for that project.
 5. WHEN a Progress_Report, a reassignment or an upload in a Session changes project data, THE Dashboard of that Session SHALL show updated metrics on its next render and SHALL show no change made in any other Session.
 6. IF the Data_Store contains no projects, THEN THE Dashboard SHALL display a message that tells the user to load the demo portfolio or upload files, with a link to the upload page.
@@ -266,13 +329,14 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 
 #### Acceptance Criteria
 
-1. THE Project_Detail_View SHALL display the project-level metrics BAC, PV, EV, AC, CV, SV, CPI, SPI, EAC, ETC, VAC and TCPI.
+1. THE Project_Detail_View SHALL display the project-level metrics BAC (BAC_current), PV, EV, AC, CV, SV, CPI, SPI, EAC, ETC, VAC and TCPI.
 2. THE Project_Detail_View SHALL display a table of Work_Packages with budget, percent complete, PV, EV, AC, CPI and SPI.
 3. THE Project_Detail_View SHALL identify the Work_Package with the largest absolute cost variance (CV) as the main variance driver.
-4. THE Project_Detail_View SHALL display project-level AC split into the matched amount and the Unmatched amount.
-5. THE Project_Detail_View SHALL display at least one Plotly chart that compares PV, EV and AC for the project.
+4. THE Project_Detail_View SHALL display the project-level budget (BAC_original) split into the matched amount and the Unmatched amount.
+5. THE Project_Detail_View SHALL display the S_Curve as a Plotly chart of cumulative PV, EV and AC in USD over time, with the Status_Date marked and BAC_current drawn as a step line that changes on each approved Change_Order `date`, and with the PV line stepping by the full Change_Order amount on that same date (Requirement 26).
 6. THE Project_Detail_View SHALL display the project diagnosis defined in Requirement 12.
 7. THE Project_Detail_View SHALL display every monetary amount in USD with the label "USD", including the Plotly chart axis.
+8. THE Project_Detail_View SHALL display BAC_original, BAC_current at the Status_Date and the list of the Change_Orders of the project, marking each approved Change_Order dated after the Status_Date as not yet in effect and each pending Change_Order as not counted (Requirement 25).
 
 ### Requirement 12: LLM diagnosis that quotes only computed numbers [Tier 1]
 
@@ -281,7 +345,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 #### Acceptance Criteria
 
 1. WHEN the user opens the Project_Detail_View of a project outside Demo_Mode, THE Diagnosis_Generator SHALL produce one paragraph of diagnosis through the LLM_Client, which calls the Bedrock_Provider.
-2. THE Diagnosis_Generator SHALL pass to the LLM_Client the Project_State, CPI, SPI, EAC, BAC (in USD), the main variance driver package, and any photo Discrepancy, all computed by Python.
+2. THE Diagnosis_Generator SHALL pass to the LLM_Client the Project_State, CPI, SPI, EAC, BAC_current, BAC_original, the Approved_Total and the Pending_Total (all amounts in USD, the Approved_Total possibly negative), the main variance driver package, and any photo Discrepancy, all computed by Python; the Change_Order totals are computed values subject to the Diagnosis_Validator number rules of criteria 5 and 6.
 3. THE Diagnosis_Generator SHALL instruct the LLM_Client to quote only the numbers provided and to end with one concrete recommended action.
 4. THE Diagnosis_Generator SHALL produce the diagnosis in the UI language selected by the user (Spanish or English).
 5. WHEN the LLM_Client returns text, THE Diagnosis_Validator SHALL check that every monetary amount, percentage and EVM index (CPI, SPI, TCPI) in the text equals a value of the same kind in the input context after rounding to the displayed precision, and SHALL accept any number that appears in the WBS codes, package names or cost descriptions passed in the input context.
@@ -313,7 +377,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 
 #### Acceptance Criteria
 
-1. THE Data_Store SHALL hold the projects, Work_Packages, Cost_Items, matches, Progress_Reports and photo metadata of one Session in one private in-memory SQLite database keyed by the session id.
+1. THE Data_Store SHALL hold the projects, Work_Packages, Chapter_Rows, Cost_Items, matches (top-1 and Top3_Candidates), Change_Orders, Weekly_Snapshots, Progress_Reports and photo metadata of one Session in one private in-memory SQLite database keyed by the session id.
 2. WHEN a Session first accesses the Data_Store, THE Platform SHALL create an empty Data_Store with the full schema for that Session.
 3. THE Platform SHALL access the Data_Store only through functions in `src/db.py`.
 4. WHEN a module writes data in a Session, THE Platform SHALL make that data visible to all other modules of the same Session without restarting the app.
@@ -375,13 +439,21 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 4. THE repository SHALL contain a Hypothesis round-trip test for the File_Parser and File_Printer in Requirement 1.
 5. THE repository SHALL contain unit tests for the Confidence_Band limits (0.60 and 0.80) in Requirement 5.
 6. THE repository SHALL contain unit tests for the Schema_Validator that cover each error type in Requirement 1.
-7. THE repository SHALL contain a test that checks the Dataset_Generator output against the counts in Requirement 3 (10 projects, at least 2 Flatline, at least 3 Zombie).
+7. THE repository SHALL contain a test that checks the Dataset_Generator output against the counts in Requirement 3 (10 projects, at least 1 Alive, at least 2 Flatline, at least 3 Zombie, P03 Flatline), computed with BAC_current.
 8. THE repository SHALL contain a test for the Diagnosis_Validator in Requirement 12 with one passing text and one failing text, where the failing text contains a monetary amount, percentage or EVM index (CPI, SPI, TCPI) that is not in the input context, and the passing text contains a WBS code, kilometers or a pipe size that the Diagnosis_Validator does not check.
 9. WHEN the command `pytest -q` runs, THE test suite SHALL run without live LLM calls, without LLM_Credentials and without network access.
 10. THE repository SHALL contain a test that loads the Demo_Portfolio and asserts that the Embedding_Model is not loaded (Requirement 19).
 11. THE repository SHALL contain a test that checks that the Embedding_Cache has one match record for every Demo_Portfolio Cost_Item (Requirement 19).
 12. THE repository SHALL contain a test that checks that the Dataset_Generator sets the `percent_complete` of each Demo_Photo-linked Work_Package equal to the `reported_progress` in the Photo_Metadata_File, without requiring a Discrepancy for every photo (Requirement 3).
 13. THE repository SHALL contain a session-isolation test that applies writes (upload, demo load, reassignment, Progress_Report) in one Session and asserts that the Data_Store of a second Session, the Embedding_Cache and the Output_Cache stay unchanged (Requirement 14).
+14. THE repository SHALL contain a test that recomputes the Top1_Accuracy and the Top3_Accuracy of the Embedding_Cache against the Ground_Truth, asserts that they equal the figures stored in the Embedding_Cache and stated in the README, asserts that the Accuracy_Target in the Threshold_Config equals 85 percent, and reports the Top3_Accuracy shortfall as an expected failure with the measured value when the Top3_Accuracy is below the Accuracy_Target (Requirement 4).
+15. THE repository SHALL contain a Hypothesis property test that the Abbreviation_Normalizer is idempotent, and a test that the cache generation script and the live Matcher call the same normalizer function (Requirement 27).
+16. THE repository SHALL contain unit tests for the Schema_Validator CBS rules of Requirement 1 (criteria 14 to 18), for the optional `scope_description` of Requirement 1 (criteria 20 and 21) and for the Change_Order_File and Snapshot_File rules of Requirements 25 and 26, including a negative `amount_usd`.
+17. THE repository SHALL contain Hypothesis property tests for the PV invariants of Requirement 7 (criteria 15, 16 and 17) for each PV_Distribution, and unit tests with hand-computed values for the PV spreading and for the full-amount step of an approved Change_Order on its `date`, and unit tests for the budget-total warning of Requirement 1 (criteria 22 and 23) and for the report date rule of Requirement 21 (criteria 12 and 13).
+18. THE repository SHALL contain a Hypothesis property test that BAC_current at each date minus BAC_original equals the sum of the approved Change_Orders (additive and deductive) dated on or before that date, and that changing a pending Change_Order or an approved Change_Order dated after the Status_Date leaves every metric at the Status_Date unchanged (Requirement 25).
+19. THE repository SHALL contain a test that checks the generated Weekly_Snapshots against Requirement 3 (criterion 21), and the precedence of planned dates and of percent complete against Requirement 3 (criteria 18 and 19).
+20. THE repository SHALL contain a test that a saved Progress_Report appends a Weekly_Snapshot that carries forward the previous `actual_cost_usd` and leaves all earlier Weekly_Snapshots unchanged (Requirements 21 and 26).
+21. THE repository SHALL contain a test that a WBS_File without a `scope_description` column is accepted and that the embedding text of its Work_Packages is the normalized name alone (Requirements 1 and 27).
 
 ### Requirement 18: Deployment on Streamlit Community Cloud [Tier 1]
 
@@ -403,7 +475,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 
 #### Acceptance Criteria
 
-1. THE Dataset_Generator or a companion script SHALL write the Embedding_Cache to `data/synthetic/cache/`, containing the embeddings and the match records (Work_Package code, Match_Score and Confidence_Band) of every Demo_Portfolio Cost_Item.
+1. THE Dataset_Generator or a companion script SHALL write the Embedding_Cache to `data/synthetic/cache/`, containing the embeddings and the match records (top-1 Work_Package code, Match_Score, Confidence_Band and the Top3_Candidates with their scores) of every Demo_Portfolio Cost_Item, together with the Top1_Accuracy and the Top3_Accuracy against the Ground_Truth.
 2. WHILE a project belongs to the Demo_Portfolio, THE Platform SHALL read its embeddings and matches from the Embedding_Cache and SHALL not load the Embedding_Model.
 3. WHEN the user loads the Demo_Portfolio, THE Platform SHALL complete the load with the Embedding_Model not loaded in memory.
 4. THE Platform SHALL load the Embedding_Model only when the user uploads files for a project outside the Demo_Portfolio, or when the user retries matching for such a project.
@@ -415,6 +487,58 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 10. WHILE Demo_Mode is active, THE Platform SHALL keep the resident memory of the server process below 1 GB on every Tier 1 page.
 11. THE Platform SHALL use no paid API for embeddings.
 12. FOR ALL Demo_Portfolio Cost_Items, THE Embedding_Cache SHALL contain exactly one match record per Cost_Item (invariant property).
+13. THE cache generation script SHALL build the embedding text with the same Abbreviation_Normalizer function and the same text composition (Work_Package name followed by Scope_Description, or the Work_Package name alone when the Scope_Description is empty) as the live Matcher.
+
+### Requirement 25: Change orders and current budget [Tier 1]
+
+**User Story:** As a project control engineer, I want change orders to modify the project baseline, so that EVM metrics use the approved budget.
+
+#### Acceptance Criteria
+
+1. THE Platform SHALL accept a Change_Order_File in CSV and Excel (.xlsx) formats with the columns `project_id`, `wbs_code`, `co_id`, `description`, `amount_usd`, `status`, `date`.
+2. IF a Change_Order_File has a `status` other than `approved` or `pending`, an `amount_usd` that is not a number, a `date` that is not a valid date, or a `co_id` repeated within a project, THEN THE Schema_Validator SHALL reject the file and list each error with its row number, column name and expected format.
+3. IF a Change_Order_File has a `project_id` that does not exist, or a `wbs_code` that does not exist in the WBS of that project, THEN THE Schema_Validator SHALL reject the file and list the row number and the unknown value.
+4. THE File_Parser SHALL store valid Change_Orders in the Data_Store and THE File_Printer SHALL write them back into the fixed schema.
+5. FOR ALL valid sets of Change_Orders, parsing, then printing, then parsing SHALL produce records equivalent to the original (round-trip property).
+6. THE EVM_Engine SHALL compute BAC_current at a date d as BAC_original plus the sum of the `amount_usd` (positive or negative) of the approved Change_Orders of the project with `date` on or before d, and SHALL compute the current budget of a Work_Package at d as its original budget plus the approved Change_Orders of its code with `date` on or before d.
+7. THE EVM_Engine SHALL use BAC_current at the Status_Date as BAC in EV, EAC, VAC, TCPI and in the EAC limit of Requirement 9, and SHALL exclude from BAC_current every approved Change_Order dated after the Status_Date and every pending Change_Order.
+8. IF a project has no Change_Orders, THEN THE EVM_Engine SHALL return BAC_current equal to BAC_original.
+9. THE Project_Detail_View SHALL display BAC_original, BAC_current at the Status_Date, the Approved_Total, the Pending_Total and a table of Change_Orders with `co_id`, `wbs_code`, `description`, `amount_usd`, `status` and `date`, all amounts in USD.
+10. THE Diagnosis_Generator and the Site_Report generator SHALL receive the Approved_Total and the Pending_Total as computed values.
+11. FOR ALL valid inputs and each date d, BAC_current at d minus BAC_original SHALL equal the sum of the approved Change_Order amounts with `date` on or before d, and changing the amount or presence of a pending Change_Order, or of an approved Change_Order dated after the Status_Date, SHALL leave every metric at the Status_Date unchanged (invariant property).
+12. THE Schema_Validator SHALL accept a negative `amount_usd` as a deductive Change_Order.
+13. IF the original budget of a Work_Package plus the sum of the approved Change_Orders of its code (all dates) is below 0, THEN THE Schema_Validator SHALL reject the file and list the `wbs_code`, the original budget and the sum of the approved Change_Orders.
+
+### Requirement 26: Weekly actual history and S-curve [Tier 1]
+
+**User Story:** As a project control engineer, I want weekly actual progress and cost per package, so that I can see the project S-curve and the EVM trend over time.
+
+#### Acceptance Criteria
+
+1. THE Platform SHALL accept a Snapshot_File in CSV and Excel (.xlsx) formats with the columns `project_id`, `wbs_code`, `snapshot_date`, `actual_percent`, `actual_cost_usd`.
+2. IF a Snapshot_File has an `actual_percent` outside 0 to 100, an `actual_cost_usd` below 0, an invalid `snapshot_date`, an unknown `project_id` or `wbs_code`, or two rows with the same `wbs_code` and `snapshot_date`, THEN THE Schema_Validator SHALL reject the file and list each error with its row number and column name.
+3. IF the latest Weekly_Snapshot of a Work_Package has an `actual_percent` different from the `percent_complete` of that Work_Package, THEN THE Schema_Validator SHALL reject the file and list the `wbs_code`, both values and the Weekly_Snapshot date.
+4. THE Platform SHALL store Weekly_Snapshots in the Data_Store and SHALL never overwrite or delete a stored Weekly_Snapshot.
+5. THE EVM_Engine SHALL compute BAC_current, PV, EV, AC, CPI and SPI of a project for each Weekly_Snapshot date, using for each Work_Package its latest Weekly_Snapshot on or before that date (0 percent and 0 USD when it has none), its current budget at that date and BAC_current at that date (assumption A8).
+6. IF a project has no Weekly_Snapshots, THEN THE EVM_Engine SHALL return AC as 0, and THE Platform SHALL display CPI as "n/d" in line with Requirement 8.
+7. THE Project_Detail_View SHALL display the S_Curve of PV (daily), EV and AC (at the Weekly_Snapshot dates) in USD over time, with the Status_Date marked, BAC_current drawn as a step line on each approved Change_Order `date`, and the y-axis labeled "USD".
+8. IF a project has fewer than 2 Weekly_Snapshot dates, THEN THE Project_Detail_View SHALL display a message that tells the user to upload a Snapshot_File or to save Progress_Reports, instead of the S_Curve.
+9. FOR ALL valid inputs, THE EVM_Engine SHALL return a cumulative AC series that does not decrease over time when the `actual_cost_usd` of each Work_Package does not decrease (invariant property).
+10. THE Platform SHALL keep the last Weekly_Snapshot of each Work_Package consistent with the current `percent_complete` of that package, and THE project-level AC SHALL equal the sum of the last `actual_cost_usd` values of its Work_Packages.
+
+### Requirement 27: Abbreviation normalizer [Tier 1]
+
+**User Story:** As a project control engineer, I want field abbreviations expanded before matching, so that "Sold." matches "soldadura" without renaming my packages.
+
+#### Acceptance Criteria
+
+1. THE Abbreviation_Normalizer SHALL replace each whole-token abbreviation found in the abbreviation list of the Threshold_Config with its expansion, including at least "Sold." to "soldadura", "Mov." to "movimiento", "Inst." to "instalacion", "Tub." to "tuberia", "END" to "ensayos no destructivos" and "Ing." to "ingenieria".
+2. THE Threshold_Config SHALL hold the abbreviation list as editable data, with one entry per abbreviation giving its expansion and whether the match is case-sensitive.
+3. THE Platform SHALL apply the same Abbreviation_Normalizer function to Cost_Item descriptions, Work_Package names and Scope_Descriptions in the cache generation script and in live matching.
+4. THE Platform SHALL store and display the original, unnormalized text and use the normalized text only as embedding input.
+5. IF an expansion in the abbreviation list contains an abbreviation of the list, THEN THE Threshold_Config loader SHALL reject the list and name the offending entry.
+6. FOR ALL input texts, normalizing a normalized text SHALL produce the same text (idempotence property).
+7. WHEN a Work_Package has an empty Scope_Description, THE Platform SHALL pass only the normalized Work_Package name as the embedding text of that package, in the cache generation script and in live matching.
 
 ## Tier 2: After Tier 1 works end to end (modules 4, 5 and 6)
 
@@ -446,17 +570,19 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 
 #### Acceptance Criteria
 
-1. THE Platform SHALL provide a form with the fields date, project, Work_Package, percent complete (0 to 100), comment and an optional photo.
+1. THE Platform SHALL provide a form with the fields date, project, Work_Package, percent complete (0 to 100), comment and an optional photo, and with no cost field.
 2. THE Platform SHALL display the form in a single-column layout that is usable at a screen width of 360 pixels.
 3. WHEN the user selects a project, THE Platform SHALL list only the Work_Packages of that project.
 4. WHEN the user saves a valid form, THE Platform SHALL store a Progress_Report in the Data_Store.
-5. WHEN a Progress_Report is saved, THE Platform SHALL update the percent complete of the selected Work_Package.
+5. WHEN a Progress_Report is saved, THE Platform SHALL update the percent complete of the selected Work_Package and SHALL append a Weekly_Snapshot dated on the report date, with the reported percent and the `actual_cost_usd` of the latest earlier Weekly_Snapshot of that package carried forward (0 when the package has no earlier Weekly_Snapshot), without changing any earlier Weekly_Snapshot.
 6. WHEN a Progress_Report is saved, THE EVM_Engine SHALL recompute the metrics and Project_State of the project.
 7. WHEN a Progress_Report with a photo is saved, THE Vision_Analyzer SHALL run the photo check for the Work_Package and THE Platform SHALL store the result with the report.
 8. IF the reported percent is lower than the current percent of the Work_Package and the comment is empty, THEN THE Platform SHALL reject the save and display a message that tells the user to add a comment that explains the decrease.
 9. IF a required field is empty or the percent is outside 0 to 100, THEN THE Platform SHALL reject the save and name the field to correct.
 10. IF the photo check fails after the report is saved, THEN THE Platform SHALL keep the report, mark the photo check as pending, and display a message that tells the user to retry the check.
 11. AFTER a save, THE Platform SHALL display the new Project_State and the photo check result (if any).
+12. IF the report date is on or before the date of the latest existing Weekly_Snapshot of the same project (the project-level latest snapshot date, taken over all Work_Packages of that project), THEN THE Platform SHALL reject the save, store nothing, and display an error message that shows the report date and the latest snapshot date and tells the user to choose a later date.
+13. WHEN the report date is after the latest existing Weekly_Snapshot date of the project, or the project has no Weekly_Snapshot, THE Platform SHALL accept the report date.
 
 ### Requirement 22: Report history [Tier 2]
 
@@ -480,7 +606,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 1. WHEN the user requests a Site_Report for a project and period outside Demo_Mode, THE Platform SHALL generate the report through the LLM_Client.
 2. THE Platform SHALL generate one Site_Report per project and period (assumption A6).
 3. THE Site_Report SHALL contain these sections in this order: 1) Estado general, 2) Avance por paquete, 3) Hallazgos de inspección, 4) Partidas sin asignar, 5) Acciones recomendadas.
-4. THE Site_Report SHALL show in section 1 the Project_State, CPI, SPI, EAC and BAC.
+4. THE Site_Report SHALL show in section 1 the Project_State, CPI, SPI, EAC, BAC_current, BAC_original and the approved and pending Change_Order totals.
 5. THE Site_Report SHALL show in section 2 the five Work_Packages with the largest absolute cost variance.
 6. THE Site_Report SHALL list in section 3 each photo Discrepancy of the period, or state that none exist.
 7. THE Site_Report SHALL list in section 4 the Unmatched Cost_Items of the project, or state that none exist.
@@ -489,6 +615,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 10. WHILE Demo_Mode is active, THE Platform SHALL display the Site_Report from the Output_Cache and add the footer "Generado con datos sintéticos".
 11. IF the LLM_Client call fails or the Session_Rate_Limit is reached, THEN THE Platform SHALL display a template-based report built from computed values and a message that tells the user what to do next.
 12. THE Platform SHALL display the generated Site_Report in the app.
+13. THE Platform SHALL pass the approved and pending Change_Order totals, BAC_original and BAC_current to the LLM_Client in the Site_Report context as computed values, subject to the number rules of criterion 9.
 
 ### Requirement 24: Site_Report export [Tier 2]
 

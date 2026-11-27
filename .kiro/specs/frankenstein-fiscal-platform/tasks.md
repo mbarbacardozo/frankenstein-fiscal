@@ -6,7 +6,10 @@ Implementation language: Python (Streamlit, pandas, Plotly, sentence-transformer
 
 The plan builds Tier 1 end to end first (tasks 1 to 10), stops at a Tier 1 checkpoint (task 11), then adds Tier 2 (tasks 12 to 15) and ends with a final checkpoint (task 16). Where the design differs from older requirement wording, the design wins: one private in-memory Data_Store per Streamlit session (Property 30), and a Diagnosis_Validator that checks only monetary amounts, percentages and CPI/SPI/TCPI, while allowing numbers that appear in WBS codes, package names and cost descriptions.
 
+Revision note (owner decisions on the revised requirements, including Req 25 to 27 and the revised Req 1, 3, 4, 7, 11, 19, 21): the BOQ-shaped CBS, AC from weekly snapshots, the calendarized PV with a configurable distribution, Change_Orders by date (deductive allowed), the top-3 matching with accuracy metrics, the optional `scope_description` and the shared abbreviation normalizer invalidate the deliverables of several completed tasks (2.1, 2.2, 3.1, 4.1, 4.8, 5.1 and the tests 4.2, 4.3, 5.4). Those tasks keep their completed checkboxes. Each one has an explicit, not completed rework sub-task: 2.6, 2.7, 3.15, 4.14, 4.17, 5.5, 4.18, 4.19 and 5.6. Tests 4.9 and 4.10 stay valid because `band_for_score` is unchanged; only their fixtures change (inside 4.17). Parent tasks 4 and 5 are unchecked again because they now contain open rework sub-tasks.
+
 Sequencing notes:
+- Task 2.3 (Output_Cache photo checks) stays on hold until the Bedrock credentials are set.
 - `src/matching.py` is first built as pure logic (task 4). Persistence wiring comes after the per-session store exists (task 6.1).
 - The dataset generator (task 2) sets project parameters by construction. The test that confirms the Alive/Zombie/Flatline counts (2.4) runs after the EVM engine exists.
 - The output cache script is created in task 2.3 (photo checks and file schema). Its diagnosis section is filled in task 8.6 and its site report section in task 14.3.
@@ -27,6 +30,16 @@ Sequencing notes:
     - Register a Hypothesis profile with 100 examples and no network access
     - _Requirements: 17.2, 17.9_
 
+  - [x] 1.3 Extend Threshold_Config and shared records for the revised requirements (follow-up to 1.1)
+    - In `src/config.py` add `PV_DISTRIBUTION` ("linear" default), `TOP3_ACCURACY_TARGET` = 0.85 (never lowered), the `AbbreviationEntry` dataclass and the `ABBREVIATIONS` list (at least Sold., Mov., Inst., Tub., END with case-sensitive matching, Ing.), and `validate_abbreviations` that raises `ConfigError` naming an entry whose expansion contains an abbreviation of the list; call it at import
+    - In `src/models.py` add `CbsRow` (code, parent_code, row_type, description, unit, quantity, unit_price, total, amount), `Candidate`, `ChangeOrderRecord` (negative `amount_usd` allowed), `SnapshotRecord`, and the optional `scope_description` (empty string when absent) on the work package record; extend `MatchRecord` with `candidates`
+    - Keep existing completed code of 1.1 working; this task only adds fields and constants
+    - _Requirements: 1.2, 1.20, 4.3, 4.10, 7.12, 25.1, 26.1, 27.2, 27.5_
+
+  - [x] 1.4 Extend shared Hypothesis strategies (follow-up to 1.2)
+    - Add to `tests/strategies.py`: `scope_description()` (blank and non-blank), `boq_hierarchy()` (chapters, sub-chapters and line items with consistent totals, plus a defect injector), `change_orders()` (additive, deductive, approved, pending, dates before and after the Status_Date), `snapshot_history()` (non-decreasing percent and cost, weekly dates), `pv_distribution()`, `abbreviation_text()`, `score_vector()`
+    - _Requirements: 17.2, 17.15, 17.16, 17.17, 17.18_
+
 - [ ] 2. Synthetic dataset generator and caches
   - [x] 2.1 Implement the Dataset_Generator and photo metadata handling
     - Write `scripts/generate_synthetic.py` with a fixed seed: 10 projects (pipelines, flowlines, compressor plants, separation batteries), WBS and CBS CSV files, USD amounts, Currency "USD", Status_Date 2026-11-30 stored with the dataset
@@ -37,13 +50,15 @@ Sequencing notes:
     - Use synthetic data only
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11, 3.12, 3.13_
 
-  - [ ] 2.2 Write the Embedding_Cache and match cache script
+  - [x] 2.2 Write the Embedding_Cache and match cache script
     - Write `scripts/generate_caches.py` that embeds Demo_Portfolio Cost_Items and Work_Package names with the Embedding_Model on CPU and writes embeddings and `matches.json` (one record per Cost_Item with Work_Package code, Match_Score and band) to `data/synthetic/cache/`
     - Read band limits from Threshold_Config
     - Call it from the end of the Dataset_Generator through an optional flag (Req 3.14)
     - _Requirements: 3.14, 4.11, 19.1, 19.6, 19.11_
 
   - [ ] 2.3 Create the Output_Cache script skeleton and photo checks
+    - ON HOLD: do not start until the Bedrock LLM_Credentials are set in the environment or Streamlit secrets (the photo checks call the real Bedrock vision model). No other task depends on it before the Tier 2 inspection page (12.4), which shows the cached checks
+    - The `photo_checks` entries must include `model_id` (see the PHOTO_CHECK data model)
     - Write `scripts/generate_output_cache.py` with sections `diagnoses`, `photo_checks`, `site_reports` and the JSON file layouts keyed by `project_id` (plus `wbs_code` for photo checks)
     - Implement the `photo_checks` section so that, for each Demo_Photo, it calls the real Bedrock vision model (`llm.analyze_image`) and stores the real AI Visible_Progress, description, model id and the discrepancy flag computed with `is_discrepancy(reported, AI value)`
     - Integrity rule: never copy `visible_progress` from the Photo_Metadata_File into the cache; the script records the model id with each entry
@@ -52,16 +67,48 @@ Sequencing notes:
     - _Requirements: 13.1, 20.12, 20.14, 20.15_
 
   - [ ] 2.4 Write unit tests for the dataset generator output
-    - Test 10 projects, at least 2 Flatline, at least 3 Zombie, at least 1 Alive at 2026-11-30 using the EVM engine and Threshold_Config
-    - Test fixed output for a fixed seed, USD currency, Status_Date value, Spanish abbreviations present, ground truth covers every Cost_Item
-    - Test that each photo-linked Work_Package `percent_complete` equals `reported_progress` in the metadata (no Discrepancy required for every photo)
-    - _Requirements: 17.7, 17.12, 3.4, 3.5, 3.7, 3.11, 3.12_
+    - Test 10 projects, at least 2 Flatline, at least 3 Zombie, at least 1 Alive, with P03 Flatline, at 2026-11-30 using the EVM engine with BAC_current (approved Change_Orders dated on or before the Status_Date) and Threshold_Config
+    - Test fixed output for a fixed seed, USD currency, Status_Date value, Spanish abbreviations present, ground truth covers every Cost_Item and maps each Work_Package to its Construction_Stage
+    - Test that each photo-linked Work_Package `percent_complete` equals `reported_progress` in the metadata (no Discrepancy required for every photo) and that the metadata file is unchanged
+    - Runs after the generator rework (2.6)
+    - _Requirements: 17.7, 17.12, 3.4, 3.5, 3.7, 3.11, 3.12, 3.23, 3.25_
 
   - [ ] 2.5 Write unit tests for the caches
-    - Test exactly one match record per Demo_Portfolio Cost_Item in the Embedding_Cache
-    - Test that every cached band equals `band_for_score(score)` and that match accuracy against ground truth is at least 85 percent on High and Review bands combined
-    - Test that each photo check entry has an AI Visible_Progress that is present and within 0-100, carries the model id, and has a discrepancy flag equal to `is_discrepancy(reported, AI value, margin)`; do not assert equality with the metadata `visible_progress`
-    - _Requirements: 17.11, 19.12, 4.10, 20.12, 20.14_
+    - Test exactly one match record per Demo_Portfolio Cost_Item in the Embedding_Cache, each with up to 3 candidates in descending order whose first entry is the top-1
+    - Test that every cached band equals `band_for_score(score)`
+    - Test that each photo check entry has an AI Visible_Progress that is present and within 0-100, carries the model id, and has a discrepancy flag equal to `is_discrepancy(reported, AI value, margin)`; do not assert equality with the metadata `visible_progress` (skipped while 2.3 is on hold)
+    - The accuracy figures are tested in 2.9, not here
+    - _Requirements: 17.11, 19.12, 4.3, 4.5, 20.12, 20.14_
+
+  - [ ] 2.6 Rework the Dataset_Generator for the revised requirements (rework of completed 2.1)
+    - Task 2.1 stays marked complete; this task replaces its CBS, WBS, and ground-truth output in `scripts/generate_synthetic.py`
+    - CBS as a BOQ hierarchy: chapters such as preliminary activities, road and pad maintenance, civil works, pipeline laying or mechanical installations, testing and commissioning, demobilization; resource lines (heavy equipment in hours, crews in days, materials in m3, transport in ton-km or m3-km) and, for pipelines and flowlines, welding, NDT and hydrostatic test lines; `total = quantity x unit_price`, chapter totals as the sum of children, sum of Cost_Item totals equal to BAC_original within 0.01 USD; Spanish descriptions with abbreviations
+    - WBS with a non-empty `scope_description` for each package, realistic names, never renamed to raise a Match_Score
+    - Dates precedence by Construction_Stage (Engineering, Procurement, Civil, Installation, Welding_NDT, Hydro_Test: start and finish non-decreasing, overlaps allowed, independent of code order); percent precedence at the Status_Date with the photo-linked values as fixed inputs; stop with a message naming project, package and rule when impossible
+    - Weekly snapshots: 12 to 20 per package, 7 days apart, last dated on the Status_Date, non-decreasing percent and cost, last percent equal to `percent_complete` (photo-linked too), sum of last costs equal to the project AC
+    - Change_Orders: `change_orders.csv` with at least one project with approved orders (one deductive with negative `amount_usd`, one dated after the Status_Date) and one project with pending orders, each referring to an existing `wbs_code`
+    - Ground truth: Cost_Item to `wbs_code`, and `wbs_code` to Construction_Stage
+    - Recompute states with the reworked EVM engine and BAC_current; keep at least 1 Alive, 3 Zombie, 2 Flatline and P03 Flatline; leave photo values and `data/photos/` unchanged
+    - Write the files with the reworked `io.py` printers
+    - _Requirements: 3.1, 3.4, 3.5, 3.6, 3.7, 3.15, 3.16, 3.17, 3.18, 3.19, 3.20, 3.21, 3.22, 3.23, 3.24, 3.25_
+
+  - [ ] 2.7 Rework the cache generation script (rework of completed 2.2)
+    - Task 2.2 stays marked complete; this task rewrites `scripts/generate_caches.py`
+    - Build embedding texts only with `package_embedding_text` (normalized name followed by normalized scope, name alone when the scope is empty) and `item_embedding_text`, the same functions the live Matcher calls; embed on CPU
+    - Write `matches.json` with one record per Cost_Item (top-1 code, Match_Score, band, Top3_Candidates with scores), `embeddings.npz`, and `accuracy.json` (n, top1, top3, target, meets_target) computed by `compute_accuracy` against the ground truth
+    - Rewrite the README block between `<!-- ACCURACY:START -->` and `<!-- ACCURACY:END -->` (create the markers at the end of the README when they do not exist) with the measured Top1 and Top3 and the 85 percent target
+    - If Top3 is below 85 percent: print the shortfall and the measured values; first improve the generator Scope_Descriptions and the abbreviation list in `config.py` and rerun; never lower the target; if still below, keep the measured figures in the cache and README
+    - _Requirements: 3.14, 4.2, 4.3, 4.10, 4.12, 4.13, 4.16, 4.17, 19.1, 19.13, 27.3_
+
+  - [ ] 2.8 Write unit tests for generated snapshots, Change_Orders and precedence
+    - Per package: 12 to 20 snapshots, 7-day spacing, last date equals the Status_Date, non-decreasing percent and cost, last percent equals `percent_complete` (photo-linked included), sum of last costs equals the project AC
+    - Planned-date precedence and percent precedence per Construction_Stage from the ground-truth stage file; at least one approved deductive Change_Order, one approved Change_Order dated after the Status_Date, one project with pending Change_Orders
+    - _Requirements: 17.19, 3.18, 3.19, 3.21, 3.22_
+
+  - [ ] 2.9 Write the accuracy figures test
+    - Recompute Top1 and Top3 with `compute_accuracy` from `matches.json` and the ground truth; assert equality with `accuracy.json` and with the README block; assert `TOP3_ACCURACY_TARGET` equals 0.85
+    - When Top3 is below the target, mark the test `xfail` with the measured value in the reason; never lower the target; Top1 is asserted to be computed with no minimum
+    - _Requirements: 17.14, 4.10, 4.12, 4.13, 4.17_
 
 - [ ] 3. EVM engine with required tests
   - [x] 3.1 Implement project and package metrics in `src/evm.py`
@@ -70,14 +117,15 @@ Sequencing notes:
     - Raise `ValueError` naming the field for negative amounts or percent outside 0 to 100
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 8.1, 8.2, 8.3, 8.4, 8.7, 8.8_
 
-  - [ ] 3.2 Implement classification and variance selection in `src/evm.py`
+  - [x] 3.2 Implement classification and variance selection in `src/evm.py`
     - `classify_state` using min(CPI, SPI), single defined value fallback, Undetermined when both undefined, EAC > 1.15 x BAC is Flatline, thresholds read from Threshold_Config
     - `main_variance_driver` and `top_k_by_variance` by absolute CV
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 11.3, 23.5_
 
   - [ ] 3.3 Write unit tests for every EVM function
     - Hand-computed expected values for each metric, each Undefined_Metric case, invalid input errors, `main_variance_driver` and `top_k_by_variance`
-    - _Requirements: 7.8, 8.1, 8.2, 8.3, 8.4, 8.7, 17.1_
+    - Written against the reworked engine (3.15): AC taken from the latest snapshot, BAC_current at the Status_Date, a deductive and a future-dated Change_Order, `compute_weekly_series` (3.16) values for a small project
+    - _Requirements: 7.8, 8.1, 8.2, 8.3, 8.4, 8.7, 17.1, 25.6, 26.5_
 
   - [ ] 3.4 Write unit tests for threshold boundaries
     - Test min(CPI, SPI) at 0.95 and 0.85 and EAC at exactly 1.15 x BAC, and a changed Threshold_Config value
@@ -111,9 +159,57 @@ Sequencing notes:
     - **Property 19: Top-k variance driver selection**
     - **Validates: Requirements 11.3, 23.5**
 
-  - [ ]* 3.12 Write property test for AC split consistency
-    - **Property 20: AC split consistency**
+  - [ ]* 3.12 Write property test for budget split consistency
+    - **Property 20: Budget split consistency**
     - **Validates: Requirements 11.4**
+
+  - [x] 3.13 Implement the calendarized PV module `src/pv.py`
+    - Pure functions: `cdf` for `linear`, `front_loaded` (1-(1-t)^2), `back_loaded` (t^2), `s_curve` (3t^2-2t^3); `fraction_at` (0 before the interval, F(k/N) inside, 1 after); `spread_amount` (daily amounts that sum to the total within 0.01 USD, either sign); `project_pv` (matched totals per package over package dates, Unmatched totals over the project duration, approved Change_Order amounts added in full as a step on the Change_Order date, never multiplied by `fraction_at` and never spread, so `PV(d)` is the calendarized budget PV plus the sum of approved amounts dated on or before d); `pv_series` (daily cumulative PV)
+    - Read `PV_DISTRIBUTION` from Threshold_Config; no I/O
+    - _Requirements: 7.6, 7.12, 7.13, 7.14, 7.16, 7.17, 7.18, 5.7_
+
+  - [ ] 3.14 Implement Change_Order budget functions in `src/evm.py`
+    - `bac_current(bac_original, change_orders, on)` and `current_budget(package, change_orders, on)`: only approved orders with `date` on or before `on`; negative amounts allowed; pending and later-dated orders ignored
+    - Return `BAC_current` equal to `BAC_original` when there are no Change_Orders
+    - _Requirements: 25.6, 25.7, 25.8, 7.18_
+
+  - [ ] 3.15 Rework project and package metrics in `src/evm.py` (rework of completed 3.1)
+    - Task 3.1 stays marked complete; this task replaces its PV and AC logic and signatures
+    - AC of a package is the `actual_cost_usd` of its latest snapshot at or before the Status_Date (0 without one, so CPI is undefined); project AC is the sum
+    - BAC is BAC_current at the Status_Date; package budget is the current budget at the Status_Date; EV uses current budgets; PV comes from `pv.project_pv` including Unmatched Cost_Items over the project duration; Chapter_Rows contribute nothing
+    - Extend `ProjectMetrics` with `bac_original`, `approved_total` (may be negative), `pending_total` and `pv_unmatched`; keep `None` for Undefined_Metrics and the `ValueError` rules (Change_Order amounts are the only signed input)
+    - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.13, 7.14, 7.17, 7.18, 8.1, 8.2, 8.3, 8.4, 8.7, 8.8, 25.6, 25.7, 26.6_
+
+  - [ ] 3.16 Implement the weekly series in `src/evm.py`
+    - `compute_weekly_series` returns, for each snapshot date of a project, BAC_current at that date, PV, EV, AC, CPI and SPI, using each package's latest snapshot on or before the date (0 percent and 0 USD without one) and its current budget at that date
+    - Return an empty list for a project with no snapshots, with AC 0 at the Status_Date
+    - _Requirements: 26.5, 26.6, 26.9, 26.10_
+
+  - [ ] 3.17 Write unit tests for PV spreading and the Change_Order step
+    - Hand-computed: a 10-day line of 1000 USD gives 100 per day under `linear`; cumulative values at day 5 are 500, 750, 250 and 500 for `linear`, `front_loaded`, `back_loaded` and `s_curve`; a 500 USD Change_Order dated on day 5 of a 10-day package steps PV by the full 500 USD on that date (not 500 x F(5/10)) and stays in PV afterwards; a deductive order of -200 USD steps PV down by 200 on its date; an Unmatched item spreads over the project duration; a Chapter_Row adds nothing
+    - Approved order dated after the Status_Date and a pending order leave the Status_Date metrics unchanged
+    - _Requirements: 7.12, 7.13, 7.18, 17.17, 17.21_
+
+  - [ ] 3.18 Write property test for PV distribution conservation
+    - **Property 34: PV distribution conservation**
+    - **Validates: Requirements 7.12, 7.16**
+
+  - [ ] 3.19 Write property test for PV Change_Order steps, monotonicity without deductive orders and convergence
+    - **Property 35: Cumulative PV steps with Change_Orders and converges to BAC_current**
+    - Assert `PV(d2) - PV(d1) >= sum of deductive approved amounts dated in (d1, d2]` (monotonic non-decreasing only when no deductive order), PV(d) equals calendarized PV plus approved amounts dated on or before d, and PV equals BAC_current on and after the latest planned finish
+    - **Validates: Requirements 7.14, 7.15, 7.17**
+
+  - [ ] 3.20 Write property test for BAC_current by date
+    - **Property 36: BAC_current by date**
+    - **Validates: Requirements 25.6, 25.8, 25.11**
+
+  - [ ] 3.21 Write property test for ineffective Change_Orders
+    - **Property 37: Ineffective Change_Orders leave Status_Date metrics unchanged**
+    - **Validates: Requirements 7.18, 25.7, 25.11**
+
+  - [ ]* 3.22 Write property test for weekly series consistency
+    - **Property 40: Weekly series consistency**
+    - **Validates: Requirements 26.5, 26.9, 26.10**
 
 - [ ] 4. File I/O and semantic matching
   - [x] 4.1 Implement Schema_Validator, File_Parser and File_Printer in `src/io.py`
@@ -121,11 +217,11 @@ Sequencing notes:
     - Return the complete error list with row, column and message; reject non-CSV/.xlsx files with a message naming accepted formats
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.10, 1.12_
 
-  - [ ] 4.2 Write property test for parse-print round trip
+  - [x] 4.2 Write property test for parse-print round trip
     - **Property 6: Parse-print round trip**
     - **Validates: Requirements 1.9, 1.10, 1.11**
 
-  - [ ] 4.3 Write unit tests for the Schema_Validator
+  - [x] 4.3 Write unit tests for the Schema_Validator
     - One test per error type: missing column, wrong type, out-of-range, date order, unknown project id, wrong file format
     - _Requirements: 1.4, 1.6, 1.7, 1.8, 1.12, 17.6_
 
@@ -152,17 +248,18 @@ Sequencing notes:
     - Model load failure returns a pending state instead of raising
     - _Requirements: 4.2, 4.3, 4.5, 4.8, 4.9, 4.11, 5.1, 5.2, 5.3, 5.4, 6.4, 19.2, 19.4, 19.5, 19.6, 19.8, 19.9_
 
-  - [ ] 4.9 Write unit tests for Confidence_Band limits
+  - [x] 4.9 Write unit tests for Confidence_Band limits
     - Test scores 0.80, 0.7999, 0.60, 0.5999, 0 and 1
     - _Requirements: 5.1, 5.2, 5.3, 17.5_
 
-  - [ ] 4.10 Write property test for confidence band boundaries
+  - [x] 4.10 Write property test for confidence band boundaries
     - **Property 9: Confidence band boundaries**
     - **Validates: Requirements 5.1, 5.2, 5.3, 5.4**
 
   - [ ]* 4.11 Write property test for matcher totality and shape
     - **Property 7: Matcher totality and shape**
-    - **Validates: Requirements 4.3, 4.4, 4.5**
+    - Covers one record per Cost_Item, no record for Chapter_Rows, Top3_Candidates in descending order with the top-1 first
+    - **Validates: Requirements 4.3, 4.4, 4.5, 4.18**
 
   - [ ]* 4.12 Write property test for no packages means all unmatched
     - **Property 8: No packages means all unmatched**
@@ -170,7 +267,79 @@ Sequencing notes:
 
   - [ ]* 4.13 Write property test for manual reassignment surviving re-matching
     - **Property 10: Manual reassignment survives re-matching**
-    - **Validates: Requirements 6.3, 6.4, 6.5**
+    - **Validates: Requirements 6.3, 6.4, 6.5, 6.7**
+
+  - [x] 4.14 Rework the Schema_Validator, File_Parser and File_Printer for the BOQ and optional scope (rework of completed 4.1)
+    - Task 4.1 stays marked complete; this task reworks `src/io.py` for WBS and CBS
+    - WBS: required columns `project_id`, `wbs_code`, `wbs_name`, `budget`, `planned_start`, `planned_finish`, `percent_complete`; `scope_description` optional (absent column or empty value accepted and stored as empty text, older WBS files stay valid); `print_wbs` always writes the column
+    - CBS: columns `project_id`, `code`, `description`, `unit`, `quantity`, `unit_price`, `total`, optional `amount`; `validate_cbs_hierarchy` for code form (`N.`, `N.N`, `N.N.N`), unique codes, existing parents, empty `unit`, `quantity` and `unit_price` for Chapter_Rows, non-empty `unit`, `quantity` greater than 0 and a `unit_price` for Cost_Items, `total = quantity x unit_price` within 0.01 USD, chapter total equal to the sum of its direct children within 0.01 USD, `amount` absent or equal to `total`; each error lists the row, the stated total and the expected total
+    - `parse_cbs_file` returns Chapter_Rows and Cost_Items; `print_cbs` writes the columns in the fixed order with each Chapter_Row before its children and floats printed with `repr`
+    - Keep the CSV and .xlsx handling, the full error list and the format message of the completed version
+    - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.7, 1.9, 1.10, 1.11, 1.14, 1.15, 1.16, 1.17, 1.18, 1.19, 1.20, 1.21_
+
+  - [ ] 4.15 Implement Change_Order and Snapshot validation, parsing and printing in `src/io.py`
+    - `validate_change_orders`: `status` in approved or pending, numeric `amount_usd` of either sign, valid `date`, unique `co_id` per project, known `project_id` and `wbs_code`, and rejection when a package original budget plus its approved Change_Orders (all dates) is below 0
+    - `validate_snapshots`: `actual_percent` 0 to 100, `actual_cost_usd` at least 0, valid `snapshot_date`, known `project_id` and `wbs_code`, unique (`wbs_code`, `snapshot_date`), and latest `actual_percent` equal to the package `percent_complete` (error lists `wbs_code`, both values and date)
+    - `parse_change_order_file`, `print_change_orders`, `parse_snapshot_file`, `print_snapshots` for CSV and .xlsx
+    - _Requirements: 25.1, 25.2, 25.3, 25.4, 25.12, 25.13, 26.1, 26.2, 26.3_
+
+  - [x] 4.16 Implement the Abbreviation_Normalizer in `src/normalizer.py`
+    - `normalize(text, entries=config.ABBREVIATIONS)`: one compiled alternation, longest abbreviation first, whole-token boundaries `(?<!\w)` and `(?!\w)`, per-entry case sensitivity, single pass, whitespace collapsed; stored text is never modified
+    - Expand at least "Sold." to "soldadura", "Mov." to "movimiento", "Inst." to "instalacion", "Tub." to "tuberia", "END" to "ensayos no destructivos", "Ing." to "ingenieria"
+    - _Requirements: 27.1, 27.2, 27.4, 27.5, 27.6_
+
+  - [ ] 4.17 Rework matching core for top-3 candidates, text composition and accuracy (rework of completed 4.8)
+    - Task 4.8 stays marked complete; this task reworks `src/matching.py`
+    - `package_embedding_text(name, scope)` (normalized name followed by normalized scope, name alone when the scope is blank) and `item_embedding_text(description)`, both through the normalizer; the only functions that build embedding input
+    - `MatchRecord` carries `candidates` (Top3_Candidates with scores, descending, top-1 first); `top_candidates`; each Cost_Item gets exactly one package, Chapter_Rows are skipped; manual matches preserved
+    - `compute_accuracy(matches, ground_truth)` returning `AccuracyReport` (n, top1, top3, target from config, meets_target)
+    - Cache path reads candidates from `matches.json` without importing `sentence_transformers`; update the fixtures of tests 4.9 and 4.10 (band limits and Property 9 stay valid because `band_for_score` is unchanged)
+    - _Requirements: 4.2, 4.3, 4.4, 4.5, 4.12, 4.15, 4.18, 5.1, 5.2, 5.3, 5.4, 19.2, 19.13, 27.3, 27.7_
+
+  - [ ] 4.18 Rework the parse-print round trip test for BOQ hierarchies and optional scope (rework of completed 4.2)
+    - Task 4.2 stays marked complete; write the extended test in a new module under `tests/tier1/` so the completed test file is not edited
+    - **Property 6: Parse-print round trip**, over WBS records with and without `scope_description` and CBS hierarchies with Chapter_Rows, `unit`, `quantity` and `unit_price`
+    - **Validates: Requirements 1.9, 1.10, 1.11, 1.19, 1.20, 1.21**
+
+  - [ ] 4.19 Rework the Schema_Validator unit tests (rework of completed 4.3)
+    - Task 4.3 stays marked complete; in a new test module under `tests/tier1/`, add tests for each BOQ rule (code form, duplicate code, missing parent, Cost_Item total, chapter sum, `amount` conflict, chapter and item field rules), WBS without `scope_description` (column absent and value empty), Change_Order rules (negative amount accepted, bad status, duplicate `co_id`, unknown `wbs_code`, negative resulting budget) and Snapshot rules (range, duplicate date, last-percent consistency)
+    - _Requirements: 1.14, 1.15, 1.16, 1.17, 1.18, 1.20, 17.6, 17.16, 25.2, 25.3, 25.12, 25.13, 26.2, 26.3_
+
+  - [ ] 4.20 Write property test for normalizer idempotence
+    - **Property 31: Abbreviation normalizer idempotence**
+    - **Validates: Requirements 27.1, 27.6**
+
+  - [ ] 4.21 Write test that the cache script and the live Matcher use the same normalizer
+    - Spy on `src.normalizer.normalize`; assert that the text building of `scripts/generate_caches.py` and of the live Matcher go through `package_embedding_text` and `item_embedding_text` and call the same function object
+    - _Requirements: 17.15, 19.13, 27.3_
+
+  - [ ] 4.22 Write property test for Change_Order round trip
+    - **Property 38: Change_Order round trip**
+    - **Validates: Requirements 25.4, 25.5, 25.12**
+
+  - [ ]* 4.23 Write property test for BOQ hierarchy validation
+    - **Property 41: BOQ hierarchy validation**
+    - **Validates: Requirements 1.14, 1.15, 1.16, 1.17, 1.18**
+
+  - [ ]* 4.24 Write property test for embedding text composition
+    - **Property 32: Embedding text composition**
+    - **Validates: Requirements 4.2, 19.13, 27.3, 27.4, 27.7**
+
+  - [ ]* 4.25 Write property test for top-3 candidates and accuracy ordering
+    - **Property 33: Top-3 candidates and accuracy ordering**
+    - **Validates: Requirements 4.3, 4.12, 4.18**
+
+  - [ ] 4.26 Write test that a WBS file without `scope_description` is accepted and matched on the name alone
+    - Upload a WBS fixture without the column; assert acceptance, empty stored scope and an embedding text equal to the normalized name
+    - _Requirements: 1.20, 17.21, 27.7_
+
+  - [ ] 4.27 Implement the budget-total check in `src/io.py`
+    - `check_budget_totals(cbs_rows, packages, tolerance=0.01)` returns one `BudgetTotalWarning` (project id, CBS_Total, WBS_Total, difference CBS_Total minus WBS_Total) per project whose totals differ by more than 0.01 USD; CBS_Total sums Cost_Item totals only (Chapter_Rows excluded); pure, never raises, never blocks a write
+    - _Requirements: 1.22, 1.23_
+
+  - [ ] 4.28 Write unit tests for the budget-total check
+    - Difference of 0.02 USD warns with both totals and the signed difference; differences of 0.00 and 0.01 USD give no warning; a project with a CBS larger and one with a CBS smaller than the WBS; Chapter_Row totals are not double counted; storage still happens when a warning is returned
+    - _Requirements: 1.22, 1.23, 17.17_
 
 - [ ] 5. Per-session Data_Store
   - [x] 5.1 Implement `src/db.py` with SessionStore and SessionRegistry
@@ -181,18 +350,30 @@ Sequencing notes:
     - No module-level connection and no stored absolute paths
     - _Requirements: 1.9, 2.5, 14.1, 14.2, 14.3, 14.4, 14.5, 16.7, 19.10_
 
-  - [ ] 5.2 Implement `current_store()` in `app/session.py`
+  - [x] 5.2 Implement `current_store()` in `app/session.py`
     - Create and keep a `uuid4` session id in `st.session_state`
     - When a store was lost (TTL, LRU, restart), return a new empty store and flag it so pages show the friendly "session expired, load the demo portfolio or upload again" message
     - _Requirements: 14.2, 15.9, 15.11_
 
-  - [ ] 5.3 Write property test for session isolation
+  - [x] 5.3 Write property test for session isolation
     - **Property 30: Session isolation**
     - **Validates: Requirements 14.3, 14.4**
 
-  - [ ] 5.4 Write unit tests for the session registry and Data_Store
+  - [x] 5.4 Write unit tests for the session registry and Data_Store
     - Schema creation on first access, rollback keeps earlier data, TTL eviction closes the store and a new access returns an empty store, registry never exceeds `MAX_SESSIONS`, two sessions that load the demo and reassign in one leave the other unchanged
     - _Requirements: 14.2, 14.4, 14.5, 19.10_
+
+  - [x] 5.5 Rework the Data_Store schema and access functions (rework of completed 5.1)
+    - Task 5.1 stays marked complete; this task reworks `src/db.py`
+    - `init_schema`: `CBS_ROW` (Chapter_Rows and Cost_Items with `row_type`, `parent_code`), `MATCH` plus `MATCH_CANDIDATE` (rank 1 to 3), `CHANGE_ORDER` (unique per project and `co_id`, signed `amount_usd`), `WEEKLY_SNAPSHOT` (unique per project, `wbs_code` and date), optional `scope_description` on `WORK_PACKAGE`, `model_id` on `PHOTO_CHECK`
+    - Access functions: `upsert_cbs_rows`, `get_cbs_rows`, `get_cost_items` (items only), `save_matches` with candidates, `save_change_orders`, `get_change_orders`, `save_snapshots`, `append_snapshot`, `get_snapshots`; no update or delete function for Weekly_Snapshots
+    - `load_demo_bundle` and `seed_demo` also carry Change_Orders, Weekly_Snapshots, candidates and `accuracy.json`; replace demo rows, keep non-demo rows, one transaction
+    - Keep per-session isolation, `run_in_transaction` and the absence of stored absolute paths
+    - _Requirements: 1.9, 2.2, 2.5, 14.1, 14.2, 14.3, 14.5, 25.4, 26.4_
+
+  - [ ] 5.6 Rework the session and Data_Store unit tests for the new schema (rework of completed 5.4)
+    - Task 5.4 stays marked complete; add tests in a new module for: schema contains the new tables on first access, rollback of a failed multi-table write including Change_Orders and snapshots, no function can update or delete a Weekly_Snapshot, demo seeding copies CBS rows, candidates, Change_Orders and snapshots, a second Session stays unchanged after these writes (extends the check of property 30)
+    - _Requirements: 14.1, 14.2, 14.4, 14.5, 26.4_
 
 - [ ] 6. Demo load, upload page and match page
   - [ ] 6.1 Wire matching persistence and manual reassignment
@@ -201,7 +382,7 @@ Sequencing notes:
     - _Requirements: 4.1, 4.4, 6.1, 6.2, 6.3, 6.5, 6.6_
 
   - [ ] 6.2 Implement the demo loader in `src/demo.py`
-    - `load_demo_portfolio(store)`: copy the 10 projects, Embedding_Cache matches and Status_Date 2026-11-30 into the session store, replace demo records and keep non-demo records, activate Demo_Mode for demo projects, never load the Embedding_Model
+    - `load_demo_portfolio(store)`: copy the 10 projects with their WBS, CBS rows, Change_Orders and Weekly_Snapshots, the Embedding_Cache matches with Top3_Candidates, the accuracy figures and Status_Date 2026-11-30 into the session store, replace demo records and keep non-demo records, activate Demo_Mode for demo projects, never load the Embedding_Model
     - Return clear messages when `data/synthetic/` is missing (point to `python scripts/generate_synthetic.py`) or a Demo_Photo or metadata entry is missing (load the rest)
     - _Requirements: 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 13.2, 13.3, 19.2, 19.3_
 
@@ -231,6 +412,19 @@ Sequencing notes:
     - Use a mocked loader so no weights are downloaded
     - **Validates: Requirements 19.2, 19.3, 19.4, 19.5**
 
+  - [ ] 6.9 Extend the upload page for the BOQ, Change_Order and Snapshot files
+    - In `app/pages/1_Carga_de_proyecto.py` show the BOQ schema (hierarchy, `unit`, `quantity`, `unit_price`, `total`) and the optional `scope_description`, with "All amounts in USD"
+    - Add upload of `change_orders.csv` and a Snapshot_File with the full error lists from `validate_change_orders` and `validate_snapshots` (negative `amount_usd` accepted), stored through `db.py` only after validation
+    - Run matching after the CBS upload with the progress indicator and show the count per Confidence_Band
+    - After each WBS or CBS store, call `check_budget_totals` (4.27) and show a non-blocking `st.warning` per project with the CBS_Total, the WBS_Total and the difference in USD; the upload is not rejected
+    - _Requirements: 1.4, 1.7, 1.13, 1.20, 1.22, 1.23, 4.6, 4.7, 25.1, 25.2, 25.3, 25.4, 26.1, 26.2, 26.3_
+
+  - [ ] 6.10 Extend the Match page with Top3_Candidates, accuracy and reassignment of low-confidence lines
+    - In `app/pages/2_Match_semantico.py` add the Top3_Candidates with scores to each row and list Review and Unmatched Cost_Items for manual reassignment
+    - The reassignment control offers the Top3_Candidates first, then the other packages of the same project; a Cost_Item always keeps exactly one package; reject packages of another project; the PV of the item respreads over the chosen package dates because PV is derived on read
+    - Add `accuracy_panel` showing the measured Top1 and Top3 with the 85 percent target while Demo_Mode is active, whether or not the target is met
+    - _Requirements: 4.12, 4.14, 4.17, 4.18, 5.5, 5.8, 6.1, 6.5, 6.6, 6.7, 6.8_
+
 - [ ] 7. Dashboard and project detail view
   - [ ] 7.1 Create shared UI helpers in `app/ui_helpers.py`
     - `format_metric` ("n/d" for `None`, "USD" label for monetary values), Project_State colors and labels, `sort_by_severity` (Flatline, Zombie, Alive, Undetermined; ascending min(CPI, SPI) inside a state)
@@ -242,9 +436,9 @@ Sequencing notes:
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 18.4_
 
   - [ ] 7.3 Build `app/pages/3_Control_EVM.py` (detail view)
-    - Project metrics, package table (budget, percent, PV, EV, AC, CPI, SPI), main variance driver, matched versus Unmatched AC, Plotly chart of PV, EV and AC with a USD axis
-    - Leave a clearly marked slot for the diagnosis (wired in 8.5)
-    - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.7_
+    - Project metrics, package table (budget, percent, PV, EV, AC, CPI, SPI), main variance driver, BAC_original split into the matched amount and the Unmatched amount
+    - Leave clearly marked slots for the S_Curve chart and Change_Order list (wired in 7.7) and for the diagnosis (wired in 8.5)
+    - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.7_
 
   - [ ]* 7.4 Write property test for dashboard severity ordering
     - **Property 18: Dashboard severity ordering**
@@ -253,6 +447,20 @@ Sequencing notes:
   - [ ]* 7.5 Write unit tests for UI helpers
     - `format_metric` for `None`, zero and monetary values; empty-state condition
     - _Requirements: 8.5, 10.6, 10.8_
+
+  - [ ] 7.6 Implement the S_Curve figure and Change_Order table helpers in `app/charts.py`
+    - `build_s_curve_figure(series, status_date, bac_steps)`: Plotly lines for daily PV, EV and AC at snapshot dates, a vertical Status_Date marker, BAC_current as a step line changing on each approved Change_Order date, y-axis titled "USD"
+    - `change_order_table(...)`: rows with `co_id`, `wbs_code`, `description`, `amount_usd`, `status`, `date` and a flag ("in effect", "not yet in effect" for approved orders after the Status_Date, "not counted" for pending), plus BAC_original, BAC_current, Approved_Total and Pending_Total
+    - Return a message key instead of a figure when the project has fewer than 2 snapshot dates
+    - _Requirements: 11.5, 11.7, 11.8, 25.9, 26.7, 26.8_
+
+  - [ ] 7.7 Wire the S_Curve and Change_Order list into the detail page
+    - In `app/pages/3_Control_EVM.py` fill the chart and Change_Order slots from `compute_weekly_series`, `pv_series` and `change_order_table`; show the message that tells the user to upload a Snapshot_File or save Progress_Reports when there are fewer than 2 snapshot dates
+    - _Requirements: 11.5, 11.8, 25.9, 26.7, 26.8_
+
+  - [ ]* 7.8 Write unit tests for the S_Curve figure and Change_Order table
+    - BAC step on each approved date, Status_Date marker present, "USD" axis title, flags for in-effect, future-dated and pending orders, fewer-than-2-dates message
+    - _Requirements: 11.5, 11.8, 26.7, 26.8_
 
 - [ ] 8. Diagnosis, LLM client and validator
   - [x] 8.1 Implement `src/llm.py` with the Bedrock provider
@@ -287,6 +495,15 @@ Sequencing notes:
   - [ ]* 8.7 Write unit tests for the LLM client and diagnosis flow with a mocked Bedrock client
     - Missing credentials message, sanitized authorization error, rate limit stops live calls, Demo_Mode makes zero Bedrock calls, retry then template fallback
     - _Requirements: 12.6, 12.7, 13.5, 13.7, 16.4, 16.7_
+
+  - [ ] 8.8 Add BAC and Change_Order totals to the diagnosis context
+    - In `src/diagnosis.py` extend `build_context` with BAC_current, BAC_original, Approved_Total (possibly negative) and Pending_Total as money values computed by `evm.py`; the prompt and `template_diagnosis` use them; the validator compares money by absolute value so a deductive total written as a reduction matches
+    - Rerun the diagnosis section of the Output_Cache script (8.6) after this change
+    - _Requirements: 12.2, 12.5, 25.10_
+
+  - [ ] 8.9 Write unit tests for the diagnosis context with Change_Order totals
+    - Approved_Total and Pending_Total present in the context as computed values; a text that quotes them passes; a text that quotes a different Change_Order amount fails; a negative Approved_Total passes when written as an absolute amount
+    - _Requirements: 12.2, 12.5, 12.6, 17.8, 25.10_
 
 - [ ] 9. Theme, i18n, Fiscal_Fantasma and friendly errors
   - [ ] 9.1 Apply the dark Halloween theme
@@ -328,6 +545,13 @@ Sequencing notes:
   - [ ]* 10.3 Write a memory smoke test for the demo path
     - Load the demo portfolio and render Dashboard data paths, assert resident memory stays below 1 GB and the Embedding_Model is not loaded
     - _Requirements: 18.5, 19.10_
+
+  - [ ] 10.4 README accuracy section and honest reporting
+    - Add the README block between `<!-- ACCURACY:START -->` and `<!-- ACCURACY:END -->` (rewritten by `scripts/generate_caches.py`) with the measured Top1_Accuracy, the measured Top3_Accuracy, the 85 percent Top3 target and the date of the last cache run
+    - Document the shortfall procedure: improve the synthetic Scope_Descriptions and the abbreviation list, rerun the cache script, never lower the target, and keep the real measured figures in the README and on the Match page when the target is still not met
+    - Document the optional `scope_description`, the Change_Order and Snapshot file schemas (negative `amount_usd` allowed), the BAC_current by date rule and the rule that an approved Change_Order counts in full as a step in PV and BAC on its date
+    - Add a "Known limitations" section: one Work_Package per Cost_Item with the top-3 candidates shown for review; many-to-many assignment (one resource line serving several activities) is out of scope and no cost is split across packages; realistic semantic scores of 0.4 to 0.65 are shown honestly with score, band and manual reassignment (assumption A10)
+    - _Requirements: 4.10, 4.13, 4.16, 4.17, 4.18, 1.20, 25.1, 26.1_
 
 - [ ] 11. Tier 1 checkpoint
   - Ensure all tests pass, ask the user if questions arise. Tier 1 must work end to end (load demo, Dashboard, detail view, diagnosis from cache) before Tier 2 starts.
@@ -390,6 +614,29 @@ Sequencing notes:
     - Save updates percent and state, photo failure keeps the report and marks the check pending
     - _Requirements: 21.5, 21.6, 21.7, 21.10_
 
+  - [ ] 13.8 Append a Weekly_Snapshot on each saved Progress_Report
+    - Extend `submit_progress_report` in `src/progress.py`: in the same transaction, append a Weekly_Snapshot dated on the report date with the reported percent and the `actual_cost_usd` of the latest earlier snapshot of the package carried forward (0 when none); never update or delete an earlier snapshot
+    - The form has no cost field; the report date rule (project-level latest snapshot date) is implemented in 13.11
+    - Keep the package percent equal to the latest snapshot percent
+    - _Requirements: 21.1, 21.5, 26.3, 26.4, 26.10_
+
+  - [ ]* 13.9 Write property test for snapshot append with carried cost
+    - **Property 39: Snapshot append preserves history and carries cost forward**
+    - **Validates: Requirements 21.5, 26.4**
+
+  - [ ] 13.10 Write test that a saved Progress_Report appends a Weekly_Snapshot
+    - Example test with a mocked store: one snapshot appended on the report date, previous `actual_cost_usd` carried forward (0 without an earlier snapshot), earlier snapshots unchanged, no cost field in the form payload
+    - _Requirements: 17.20, 21.1, 21.5, 26.4_
+
+  - [ ] 13.11 Validate the progress report date against the latest project snapshot
+    - In `src/progress.py` add `validate_report_date(report_date, project_snapshots)`: reject a date on or before the latest Weekly_Snapshot date of the project (taken over all its packages) with an error message that shows the report date and the latest snapshot date and asks for a later date; accept any date after it, and any date when the project has no snapshot
+    - Call it first in `submit_progress_report` (13.1, 13.8) so a rejected report stores nothing (no report, no snapshot, no percent change); show the message in `app/pages/5_Parte_de_avance.py`
+    - _Requirements: 21.12, 21.13, 26.4, 26.10_
+
+  - [ ] 13.12 Write unit tests for the progress report date rule
+    - Date equal to the latest project snapshot date is rejected; an earlier date is rejected; a day after is accepted; a date later than the latest snapshot of the same package but on or before the latest snapshot of another package of the project is rejected; a project without snapshots accepts any date; the error message contains both dates; a rejected save leaves reports, snapshots and package percent unchanged
+    - _Requirements: 21.12, 21.13_
+
 - [ ] 14. Weekly site report and export (Tier 2)
   - [ ] 14.1 Implement `src/report.py`
     - `SECTIONS` in the fixed order, `build_site_report` for the 7-day period ending on the Status_Date: section 1 state, CPI, SPI, EAC, BAC; section 2 top 5 packages by absolute CV; section 3 discrepancies of the period or "none"; section 4 Unmatched Cost_Items or "none"; section 5 at most 3 actions
@@ -413,6 +660,11 @@ Sequencing notes:
     - Section order, at most 3 actions, empty-state texts for sections 3 and 4, Demo_Mode footer, file names, template fallback
     - _Requirements: 23.3, 23.6, 23.7, 23.8, 23.10, 23.11, 24.5_
 
+  - [ ] 14.6 Pass BAC and Change_Order totals to the Site_Report context
+    - In `src/report.py` section 1 shows the Project_State, CPI, SPI, EAC, BAC_current, BAC_original, Approved_Total and Pending_Total as computed values (USD); the same numbers go to the LLM_Client context and the template fallback, and the Diagnosis_Validator applies the number rules to them
+    - Add a unit test that section 1 contains the four amounts and that a text with a different Change_Order amount is rejected
+    - _Requirements: 23.4, 23.9, 23.13, 25.10_
+
 - [ ] 15. Theme, i18n and error handling for Tier 2 pages
   - Add EN and ES strings for pages 4, 5 and 6, apply `fiscal_fantasma`, the language toggle and the `friendly_error` wrapper to them, and keep forms mobile friendly
   - _Requirements: 15.2, 15.5, 15.6, 15.7, 15.9, 15.10, 15.11, 21.2_
@@ -423,8 +675,11 @@ Sequencing notes:
 ## Notes
 
 - Tasks marked with `*` are optional and can be skipped for the 6-day MVP.
-- REQUIRED property tests: 6, 9, 12, 13, 14, 16, 17, 21, 24, 28 and 30. All other property tests are optional.
-- Unit tests for every EVM function and the threshold boundaries are required. Unit tests listed in Requirement 17 (schema validator, band limits, dataset counts, diagnosis validator, cache completeness, model-not-loaded, photo gap) are also left required.
+- REQUIRED property tests: 6, 9, 12, 13, 14, 16, 17, 21, 24, 28, 30, 31, 34, 35, 36, 37 and 38. All other property tests (including 32, 33, 39, 40 and 41) are optional.
+- Unit tests for every EVM function and the threshold boundaries are required. Unit tests listed in Requirement 17 (schema validator, band limits, dataset counts, diagnosis validator, cache completeness, model-not-loaded, photo gap, accuracy figures, snapshots and precedence, PV spreading, optional scope, snapshot append) are also left required.
+- The accuracy test (2.9) never lowers the 85 percent Top3 target. When the measured Top3 is below it, the test is an expected failure that reports the measured figure, and the README and Match page show the measured values.
+- Rework tasks (2.6, 2.7, 3.15, 4.14, 4.17, 5.5, 4.18, 4.19, 5.6) replace deliverables of completed tasks without changing those tasks' checkboxes.
+- Task 2.3 stays on hold until the Bedrock LLM_Credentials are set.
 - Each task references requirements for traceability. Checkpoints (tasks 11 and 16) ensure incremental validation.
 - This plan only covers coding tasks. Deploying to Streamlit Community Cloud and adding the Demo_Photo are manual owner steps documented in the README (task 10.1 and task 2.1).
 
@@ -434,21 +689,25 @@ Sequencing notes:
 {
   "waves": [
     { "id": 0, "tasks": ["1.1"] },
-    { "id": 1, "tasks": ["1.2", "2.1", "3.1", "4.1", "4.8", "5.1", "8.1"] },
-    { "id": 2, "tasks": ["2.2", "2.3", "3.2", "4.2", "4.3", "4.4", "4.5", "4.6", "4.7", "4.9", "4.10", "4.11", "4.12", "4.13", "5.2", "5.3", "5.4"] },
-    { "id": 3, "tasks": ["2.4", "2.5", "3.3", "3.4", "3.5", "3.6", "3.7", "3.8", "3.9", "3.10", "3.11", "3.12", "6.1", "6.2", "7.1", "8.2"] },
-    { "id": 4, "tasks": ["6.3", "6.4", "6.5", "6.6", "6.7", "6.8", "7.2", "7.3", "7.4", "7.5", "8.3", "8.4", "8.6", "8.7"] },
-    { "id": 5, "tasks": ["8.5", "9.1", "9.2"] },
-    { "id": 6, "tasks": ["9.3", "9.4", "9.5"] },
-    { "id": 7, "tasks": ["10.1"] },
-    { "id": 8, "tasks": ["10.2", "10.3"] },
-    { "id": 9, "tasks": ["11"] },
-    { "id": 10, "tasks": ["12.1"] },
-    { "id": 11, "tasks": ["12.2"] },
-    { "id": 12, "tasks": ["12.3", "12.4", "12.5", "12.6", "13.1", "14.1"] },
-    { "id": 13, "tasks": ["13.2", "13.3", "13.4", "13.5", "13.6", "13.7", "14.2", "14.3", "14.4", "14.5"] },
-    { "id": 14, "tasks": ["15"] },
-    { "id": 15, "tasks": ["16"] }
+    { "id": 1, "tasks": ["1.2", "1.3", "2.1", "3.1", "4.1", "4.8", "5.1", "8.1"] },
+    { "id": 2, "tasks": ["1.4", "2.2", "2.3", "3.2", "3.13", "4.2", "4.3", "4.9", "4.10", "4.14", "4.16", "5.2", "5.3", "5.4", "5.5"] },
+    { "id": 3, "tasks": ["3.14", "3.18", "3.19", "4.4", "4.5", "4.6", "4.7", "4.15", "4.17", "4.18", "4.20", "5.6", "7.1"] },
+    { "id": 4, "tasks": ["3.15", "3.20", "4.11", "4.12", "4.19", "4.22", "4.27", "4.23", "4.24", "4.25", "4.26", "6.1", "6.2"] },
+    { "id": 5, "tasks": ["2.6", "3.4", "3.5", "3.6", "3.7", "3.8", "3.9", "3.10", "3.11", "3.12", "3.16", "3.17", "3.21", "4.13", "4.28", "6.3", "6.4", "6.5", "6.6", "6.7", "6.8", "7.2", "8.2"] },
+    { "id": 6, "tasks": ["2.4", "2.7", "2.8", "3.3", "3.22", "6.9", "7.3", "7.4", "7.5", "7.6", "8.3", "8.4", "8.7", "8.8"] },
+    { "id": 7, "tasks": ["2.5", "2.9", "4.21", "6.10", "7.7", "7.8", "8.6", "8.9"] },
+    { "id": 8, "tasks": ["8.5", "9.1", "9.2"] },
+    { "id": 9, "tasks": ["9.3", "9.4", "9.5"] },
+    { "id": 10, "tasks": ["10.1"] },
+    { "id": 11, "tasks": ["10.2", "10.3", "10.4"] },
+    { "id": 12, "tasks": ["11"] },
+    { "id": 13, "tasks": ["12.1"] },
+    { "id": 14, "tasks": ["12.2"] },
+    { "id": 15, "tasks": ["12.3", "12.4", "12.5", "12.6", "13.1", "14.1"] },
+    { "id": 16, "tasks": ["13.2", "13.3", "13.4", "13.5", "13.6", "13.8", "14.2", "14.4", "14.6"] },
+    { "id": 17, "tasks": ["13.7", "13.9", "13.10", "13.11", "14.3", "14.5"] },
+    { "id": 18, "tasks": ["13.12", "15"] },
+    { "id": 19, "tasks": ["16"] }
   ]
 }
 ```

@@ -1,0 +1,1282 @@
+{
+ "P01": [
+  {
+   "cbs_row": 1,
+   "description": "Limpieza y calibración con diablo",
+   "work_package_code": null,
+   "score": 0.4323,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 2,
+   "description": "Ing. de detalle y planos de trazo",
+   "work_package_code": null,
+   "score": 0.3246,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 3,
+   "description": "Suministro de válvulas de bloqueo y bridas",
+   "work_package_code": "1.2",
+   "score": 0.6749,
+   "band": "review"
+  },
+  {
+   "cbs_row": 4,
+   "description": "Sold. de campo de juntas 12\" SMAW",
+   "work_package_code": null,
+   "score": 0.3399,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 5,
+   "description": "Flete de tubería y materiales a patio de acopio",
+   "work_package_code": "1.2",
+   "score": 0.8458,
+   "band": "high"
+  },
+  {
+   "cbs_row": 6,
+   "description": "Mov. de tierra relleno y compactación de zanja",
+   "work_package_code": "2.1",
+   "score": 0.7317,
+   "band": "review"
+  },
+  {
+   "cbs_row": 7,
+   "description": "Soldadores, consumibles y electrodos",
+   "work_package_code": null,
+   "score": 0.5787,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 8,
+   "description": "Compra Tub. acero API 5L 16\" con costura",
+   "work_package_code": null,
+   "score": 0.4576,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 9,
+   "description": "Prueba hidrostática del ducto",
+   "work_package_code": "3.2",
+   "score": 0.8733,
+   "band": "high"
+  },
+  {
+   "cbs_row": 10,
+   "description": "Estudio topográfico del trazo",
+   "work_package_code": null,
+   "score": 0.4022,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 11,
+   "description": "Inst. de Tub. 12\" sobre cama de grava",
+   "work_package_code": null,
+   "score": 0.5418,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 12,
+   "description": "Gestión de permisos ambientales y derecho de vía",
+   "work_package_code": null,
+   "score": 0.5012,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 13,
+   "description": "Inspección radiográfica de soldaduras",
+   "work_package_code": null,
+   "score": 0.4716,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 14,
+   "description": "Tendido y bajado de tubería en zanja",
+   "work_package_code": "1.2",
+   "score": 0.7892,
+   "band": "review"
+  },
+  {
+   "cbs_row": 15,
+   "description": "Comisionamiento y puesta en operación",
+   "work_package_code": null,
+   "score": 0.585,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 16,
+   "description": "Renta de retroexcavadora para zanja",
+   "work_package_code": null,
+   "score": 0.5099,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 17,
+   "description": "Mov. de tierras apertura de zanja",
+   "work_package_code": "2.1",
+   "score": 0.784,
+   "band": "review"
+  },
+  {
+   "cbs_row": 18,
+   "description": "Cama de grava y colocación de tubería",
+   "work_package_code": "1.2",
+   "score": 0.8649,
+   "band": "high"
+  }
+ ],
+ "P02": [
+  {
+   "cbs_row": 1,
+   "description": "Estudio geotécnico del sitio",
+   "work_package_code": null,
+   "score": 0.2633,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 2,
+   "description": "Compra de motocompresor reciprocante",
+   "work_package_code": null,
+   "score": 0.4028,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 3,
+   "description": "Montaje de Tub. de proceso 6\" y soportes",
+   "work_package_code": null,
+   "score": 0.5417,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 4,
+   "description": "Pruebas de funcionamiento de compresores",
+   "work_package_code": "1.2",
+   "score": 0.8479,
+   "band": "high"
+  },
+  {
+   "cbs_row": 5,
+   "description": "Cableado de potencia y control",
+   "work_package_code": "3.1",
+   "score": 0.6837,
+   "band": "review"
+  },
+  {
+   "cbs_row": 6,
+   "description": "Arranque y entrega a operación",
+   "work_package_code": null,
+   "score": 0.4509,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 7,
+   "description": "Inst. mecánica de compresores en base",
+   "work_package_code": "1.1",
+   "score": 0.7634,
+   "band": "review"
+  },
+  {
+   "cbs_row": 8,
+   "description": "Cimentación de concreto para compresores",
+   "work_package_code": "1.2",
+   "score": 0.6169,
+   "band": "review"
+  },
+  {
+   "cbs_row": 9,
+   "description": "Tablero de control y sistema de paro",
+   "work_package_code": null,
+   "score": 0.2947,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 10,
+   "description": "Ing. de detalle de planta compresora",
+   "work_package_code": "1.1",
+   "score": 0.7966,
+   "band": "review"
+  },
+  {
+   "cbs_row": 11,
+   "description": "Grúa y maniobras de izaje",
+   "work_package_code": null,
+   "score": 0.5946,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 12,
+   "description": "Acero de refuerzo y cimbra",
+   "work_package_code": "1.2",
+   "score": 0.7025,
+   "band": "review"
+  },
+  {
+   "cbs_row": 13,
+   "description": "Revisión HAZOP y de seguridad",
+   "work_package_code": null,
+   "score": 0.3525,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 14,
+   "description": "Inst. de instrumentos y transmisores",
+   "work_package_code": "3.1",
+   "score": 0.7247,
+   "band": "review"
+  },
+  {
+   "cbs_row": 15,
+   "description": "Flete marítimo y terrestre de equipos",
+   "work_package_code": null,
+   "score": 0.4952,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 16,
+   "description": "Suministro de enfriadores y depuradores de succión",
+   "work_package_code": "1.2",
+   "score": 0.6162,
+   "band": "review"
+  },
+  {
+   "cbs_row": 17,
+   "description": "Mov. de tierras y plataforma de planta",
+   "work_package_code": "3.2",
+   "score": 0.676,
+   "band": "review"
+  },
+  {
+   "cbs_row": 18,
+   "description": "Comisionamiento de planta",
+   "work_package_code": "3.2",
+   "score": 0.7406,
+   "band": "review"
+  }
+ ],
+ "P03": [
+  {
+   "cbs_row": 1,
+   "description": "Permisos de acceso a macroperas",
+   "work_package_code": null,
+   "score": 0.1905,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 2,
+   "description": "Suministro de codos, tees y accesorios",
+   "work_package_code": null,
+   "score": 0.5732,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 3,
+   "description": "Mov. de tierras excavación de zanja de línea",
+   "work_package_code": "3.1",
+   "score": 0.9301,
+   "band": "high"
+  },
+  {
+   "cbs_row": 4,
+   "description": "Compra de Tub. de línea 6\" con recubrimiento",
+   "work_package_code": null,
+   "score": 0.4605,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 5,
+   "description": "Cuadrilla de soldadores y consumibles",
+   "work_package_code": null,
+   "score": 0.5085,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 6,
+   "description": "Prueba hidrostática de línea de flujo",
+   "work_package_code": "2.2",
+   "score": 0.9198,
+   "band": "high"
+  },
+  {
+   "cbs_row": 7,
+   "description": "Radiografía y ultrasonido de soldaduras",
+   "work_package_code": null,
+   "score": 0.302,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 8,
+   "description": "Limpieza y secado de línea",
+   "work_package_code": "3.2",
+   "score": 0.7067,
+   "band": "review"
+  },
+  {
+   "cbs_row": 9,
+   "description": "Transporte de materiales a la localización",
+   "work_package_code": null,
+   "score": 0.5866,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 10,
+   "description": "Sold. de juntas de línea de flujo 6\"",
+   "work_package_code": "3.2",
+   "score": 0.6061,
+   "band": "review"
+  },
+  {
+   "cbs_row": 11,
+   "description": "Ing. básica y de detalle de línea de flujo",
+   "work_package_code": "3.2",
+   "score": 0.7777,
+   "band": "review"
+  },
+  {
+   "cbs_row": 12,
+   "description": "Inst. de Tub. 20\" en zanja y tapado",
+   "work_package_code": null,
+   "score": 0.4073,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 13,
+   "description": "Señalización y cinta de advertencia de línea",
+   "work_package_code": null,
+   "score": 0.5092,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 14,
+   "description": "Tendido de línea de flujo y relleno",
+   "work_package_code": "3.2",
+   "score": 0.9621,
+   "band": "high"
+  },
+  {
+   "cbs_row": 15,
+   "description": "Suministro y disposición de agua de prueba",
+   "work_package_code": null,
+   "score": 0.3881,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 16,
+   "description": "Estudio de ruta y topografía",
+   "work_package_code": null,
+   "score": 0.4666,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 17,
+   "description": "Entibado y control de agua en zanja",
+   "work_package_code": null,
+   "score": 0.5427,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 18,
+   "description": "Renta de retroexcavadora y operador",
+   "work_package_code": null,
+   "score": 0.3521,
+   "band": "unmatched"
+  }
+ ],
+ "P04": [
+  {
+   "cbs_row": 1,
+   "description": "Inst. de separadores y tanques en cimentación",
+   "work_package_code": "1.2",
+   "score": 0.8364,
+   "band": "high"
+  },
+  {
+   "cbs_row": 2,
+   "description": "Ing. de detalle de batería de separación",
+   "work_package_code": "1.1",
+   "score": 0.9332,
+   "band": "high"
+  },
+  {
+   "cbs_row": 3,
+   "description": "Levantamiento topográfico del predio",
+   "work_package_code": null,
+   "score": 0.5093,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 4,
+   "description": "Cableado e interconexión de instrumentos",
+   "work_package_code": null,
+   "score": 0.5772,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 5,
+   "description": "Cimentaciones de concreto para recipientes",
+   "work_package_code": "2.1",
+   "score": 0.6559,
+   "band": "review"
+  },
+  {
+   "cbs_row": 6,
+   "description": "Pruebas hidrostáticas de recipientes",
+   "work_package_code": "2.2",
+   "score": 0.6888,
+   "band": "review"
+  },
+  {
+   "cbs_row": 7,
+   "description": "Inst. de medidores de flujo y nivel",
+   "work_package_code": null,
+   "score": 0.5488,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 8,
+   "description": "Permisos y licencias de construcción",
+   "work_package_code": null,
+   "score": 0.3123,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 9,
+   "description": "Mov. de tierras y nivelación de patio",
+   "work_package_code": null,
+   "score": 0.4054,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 10,
+   "description": "Suministro de tanques de almacenamiento",
+   "work_package_code": "1.2",
+   "score": 0.7346,
+   "band": "review"
+  },
+  {
+   "cbs_row": 11,
+   "description": "Sistema de control y alarmas",
+   "work_package_code": null,
+   "score": 0.5691,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 12,
+   "description": "Transporte de recipientes a sitio",
+   "work_package_code": "2.2",
+   "score": 0.6414,
+   "band": "review"
+  },
+  {
+   "cbs_row": 13,
+   "description": "Sold. de tubería de proceso en patio",
+   "work_package_code": "2.2",
+   "score": 0.6861,
+   "band": "review"
+  },
+  {
+   "cbs_row": 14,
+   "description": "Arranque y estabilización de producción",
+   "work_package_code": null,
+   "score": 0.4638,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 15,
+   "description": "Compra de separador trifásico",
+   "work_package_code": null,
+   "score": 0.5441,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 16,
+   "description": "Drenajes y fosa de contención",
+   "work_package_code": "1.2",
+   "score": 0.7061,
+   "band": "review"
+  },
+  {
+   "cbs_row": 17,
+   "description": "Prefabricado y montaje de Tub. 4\"",
+   "work_package_code": null,
+   "score": 0.5866,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 18,
+   "description": "Comisionamiento de batería",
+   "work_package_code": "1.1",
+   "score": 0.8348,
+   "band": "high"
+  }
+ ],
+ "P05": [
+  {
+   "cbs_row": 1,
+   "description": "Gestión de permisos ambientales y derecho de vía",
+   "work_package_code": null,
+   "score": 0.5012,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 2,
+   "description": "Mov. de tierras apertura de zanja",
+   "work_package_code": "2.1",
+   "score": 0.784,
+   "band": "review"
+  },
+  {
+   "cbs_row": 3,
+   "description": "Sold. de campo de juntas 12\" SMAW",
+   "work_package_code": null,
+   "score": 0.3399,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 4,
+   "description": "Mov. de tierra relleno y compactación de zanja",
+   "work_package_code": "2.1",
+   "score": 0.7317,
+   "band": "review"
+  },
+  {
+   "cbs_row": 5,
+   "description": "Soldadores, consumibles y electrodos",
+   "work_package_code": null,
+   "score": 0.5787,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 6,
+   "description": "Tendido y bajado de tubería en zanja",
+   "work_package_code": "1.2",
+   "score": 0.7892,
+   "band": "review"
+  },
+  {
+   "cbs_row": 7,
+   "description": "Inst. de Tub. 20\" sobre cama de grava",
+   "work_package_code": null,
+   "score": 0.502,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 8,
+   "description": "Renta de retroexcavadora para zanja",
+   "work_package_code": null,
+   "score": 0.5099,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 9,
+   "description": "Compra Tub. acero API 5L 6\" con costura",
+   "work_package_code": null,
+   "score": 0.4206,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 10,
+   "description": "Comisionamiento y puesta en operación",
+   "work_package_code": null,
+   "score": 0.585,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 11,
+   "description": "Prueba hidrostática del ducto",
+   "work_package_code": "3.2",
+   "score": 0.8733,
+   "band": "high"
+  },
+  {
+   "cbs_row": 12,
+   "description": "Flete de tubería y materiales a patio de acopio",
+   "work_package_code": "1.2",
+   "score": 0.8458,
+   "band": "high"
+  },
+  {
+   "cbs_row": 13,
+   "description": "Limpieza y calibración con diablo",
+   "work_package_code": null,
+   "score": 0.4323,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 14,
+   "description": "Ing. de detalle y planos de trazo",
+   "work_package_code": null,
+   "score": 0.3246,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 15,
+   "description": "Estudio topográfico del trazo",
+   "work_package_code": null,
+   "score": 0.4022,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 16,
+   "description": "Inspección radiográfica de soldaduras",
+   "work_package_code": null,
+   "score": 0.4716,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 17,
+   "description": "Suministro de válvulas de bloqueo y bridas",
+   "work_package_code": "1.2",
+   "score": 0.6749,
+   "band": "review"
+  },
+  {
+   "cbs_row": 18,
+   "description": "Cama de grava y colocación de tubería",
+   "work_package_code": "1.2",
+   "score": 0.8649,
+   "band": "high"
+  }
+ ],
+ "P06": [
+  {
+   "cbs_row": 1,
+   "description": "Ing. de detalle de planta compresora",
+   "work_package_code": "1.1",
+   "score": 0.7966,
+   "band": "review"
+  },
+  {
+   "cbs_row": 2,
+   "description": "Inst. de instrumentos y transmisores",
+   "work_package_code": "3.1",
+   "score": 0.7247,
+   "band": "review"
+  },
+  {
+   "cbs_row": 3,
+   "description": "Cimentación de concreto para compresores",
+   "work_package_code": "1.2",
+   "score": 0.6169,
+   "band": "review"
+  },
+  {
+   "cbs_row": 4,
+   "description": "Mov. de tierras y plataforma de planta",
+   "work_package_code": "3.2",
+   "score": 0.676,
+   "band": "review"
+  },
+  {
+   "cbs_row": 5,
+   "description": "Pruebas de funcionamiento de compresores",
+   "work_package_code": "1.2",
+   "score": 0.8479,
+   "band": "high"
+  },
+  {
+   "cbs_row": 6,
+   "description": "Compra de motocompresor reciprocante",
+   "work_package_code": null,
+   "score": 0.4028,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 7,
+   "description": "Arranque y entrega a operación",
+   "work_package_code": null,
+   "score": 0.4509,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 8,
+   "description": "Acero de refuerzo y cimbra",
+   "work_package_code": "1.2",
+   "score": 0.7025,
+   "band": "review"
+  },
+  {
+   "cbs_row": 9,
+   "description": "Suministro de enfriadores y depuradores de succión",
+   "work_package_code": "1.2",
+   "score": 0.6162,
+   "band": "review"
+  },
+  {
+   "cbs_row": 10,
+   "description": "Estudio geotécnico del sitio",
+   "work_package_code": null,
+   "score": 0.2633,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 11,
+   "description": "Tablero de control y sistema de paro",
+   "work_package_code": null,
+   "score": 0.2947,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 12,
+   "description": "Comisionamiento de planta",
+   "work_package_code": "3.2",
+   "score": 0.7406,
+   "band": "review"
+  },
+  {
+   "cbs_row": 13,
+   "description": "Inst. mecánica de compresores en base",
+   "work_package_code": "1.1",
+   "score": 0.7634,
+   "band": "review"
+  },
+  {
+   "cbs_row": 14,
+   "description": "Flete marítimo y terrestre de equipos",
+   "work_package_code": null,
+   "score": 0.4952,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 15,
+   "description": "Montaje de Tub. de proceso 4\" y soportes",
+   "work_package_code": null,
+   "score": 0.5481,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 16,
+   "description": "Revisión HAZOP y de seguridad",
+   "work_package_code": null,
+   "score": 0.3525,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 17,
+   "description": "Cableado de potencia y control",
+   "work_package_code": "3.1",
+   "score": 0.6837,
+   "band": "review"
+  },
+  {
+   "cbs_row": 18,
+   "description": "Grúa y maniobras de izaje",
+   "work_package_code": null,
+   "score": 0.5946,
+   "band": "unmatched"
+  }
+ ],
+ "P07": [
+  {
+   "cbs_row": 1,
+   "description": "Ing. básica y de detalle de línea de flujo",
+   "work_package_code": "3.2",
+   "score": 0.7777,
+   "band": "review"
+  },
+  {
+   "cbs_row": 2,
+   "description": "Inst. de Tub. 4\" en zanja y tapado",
+   "work_package_code": null,
+   "score": 0.4156,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 3,
+   "description": "Permisos de acceso a macroperas",
+   "work_package_code": null,
+   "score": 0.1905,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 4,
+   "description": "Estudio de ruta y topografía",
+   "work_package_code": null,
+   "score": 0.4666,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 5,
+   "description": "Compra de Tub. de línea 6\" con recubrimiento",
+   "work_package_code": null,
+   "score": 0.4605,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 6,
+   "description": "Tendido de línea de flujo y relleno",
+   "work_package_code": "3.2",
+   "score": 0.9621,
+   "band": "high"
+  },
+  {
+   "cbs_row": 7,
+   "description": "Limpieza y secado de línea",
+   "work_package_code": "3.2",
+   "score": 0.7067,
+   "band": "review"
+  },
+  {
+   "cbs_row": 8,
+   "description": "Sold. de juntas de línea de flujo 10\"",
+   "work_package_code": "3.2",
+   "score": 0.6047,
+   "band": "review"
+  },
+  {
+   "cbs_row": 9,
+   "description": "Mov. de tierras excavación de zanja de línea",
+   "work_package_code": "3.1",
+   "score": 0.9301,
+   "band": "high"
+  },
+  {
+   "cbs_row": 10,
+   "description": "Radiografía y ultrasonido de soldaduras",
+   "work_package_code": null,
+   "score": 0.302,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 11,
+   "description": "Transporte de materiales a la localización",
+   "work_package_code": null,
+   "score": 0.5866,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 12,
+   "description": "Prueba hidrostática de línea de flujo",
+   "work_package_code": "2.2",
+   "score": 0.9198,
+   "band": "high"
+  },
+  {
+   "cbs_row": 13,
+   "description": "Renta de retroexcavadora y operador",
+   "work_package_code": null,
+   "score": 0.3521,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 14,
+   "description": "Cuadrilla de soldadores y consumibles",
+   "work_package_code": null,
+   "score": 0.5085,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 15,
+   "description": "Suministro y disposición de agua de prueba",
+   "work_package_code": null,
+   "score": 0.3881,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 16,
+   "description": "Señalización y cinta de advertencia de línea",
+   "work_package_code": null,
+   "score": 0.5092,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 17,
+   "description": "Suministro de codos, tees y accesorios",
+   "work_package_code": null,
+   "score": 0.5732,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 18,
+   "description": "Entibado y control de agua en zanja",
+   "work_package_code": null,
+   "score": 0.5427,
+   "band": "unmatched"
+  }
+ ],
+ "P08": [
+  {
+   "cbs_row": 1,
+   "description": "Sold. de tubería de proceso en patio",
+   "work_package_code": "2.2",
+   "score": 0.6861,
+   "band": "review"
+  },
+  {
+   "cbs_row": 2,
+   "description": "Prefabricado y montaje de Tub. 10\"",
+   "work_package_code": null,
+   "score": 0.5949,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 3,
+   "description": "Levantamiento topográfico del predio",
+   "work_package_code": null,
+   "score": 0.5093,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 4,
+   "description": "Inst. de separadores y tanques en cimentación",
+   "work_package_code": "1.2",
+   "score": 0.8364,
+   "band": "high"
+  },
+  {
+   "cbs_row": 5,
+   "description": "Drenajes y fosa de contención",
+   "work_package_code": "1.2",
+   "score": 0.7061,
+   "band": "review"
+  },
+  {
+   "cbs_row": 6,
+   "description": "Inst. de medidores de flujo y nivel",
+   "work_package_code": null,
+   "score": 0.5488,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 7,
+   "description": "Sistema de control y alarmas",
+   "work_package_code": null,
+   "score": 0.5691,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 8,
+   "description": "Compra de separador trifásico",
+   "work_package_code": null,
+   "score": 0.5441,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 9,
+   "description": "Transporte de recipientes a sitio",
+   "work_package_code": "2.2",
+   "score": 0.6414,
+   "band": "review"
+  },
+  {
+   "cbs_row": 10,
+   "description": "Mov. de tierras y nivelación de patio",
+   "work_package_code": null,
+   "score": 0.4054,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 11,
+   "description": "Pruebas hidrostáticas de recipientes",
+   "work_package_code": "2.2",
+   "score": 0.6888,
+   "band": "review"
+  },
+  {
+   "cbs_row": 12,
+   "description": "Ing. de detalle de batería de separación",
+   "work_package_code": "1.1",
+   "score": 0.9332,
+   "band": "high"
+  },
+  {
+   "cbs_row": 13,
+   "description": "Arranque y estabilización de producción",
+   "work_package_code": null,
+   "score": 0.4638,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 14,
+   "description": "Cimentaciones de concreto para recipientes",
+   "work_package_code": "2.1",
+   "score": 0.6559,
+   "band": "review"
+  },
+  {
+   "cbs_row": 15,
+   "description": "Comisionamiento de batería",
+   "work_package_code": "1.1",
+   "score": 0.8348,
+   "band": "high"
+  },
+  {
+   "cbs_row": 16,
+   "description": "Suministro de tanques de almacenamiento",
+   "work_package_code": "1.2",
+   "score": 0.7346,
+   "band": "review"
+  },
+  {
+   "cbs_row": 17,
+   "description": "Cableado e interconexión de instrumentos",
+   "work_package_code": null,
+   "score": 0.5772,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 18,
+   "description": "Permisos y licencias de construcción",
+   "work_package_code": null,
+   "score": 0.3123,
+   "band": "unmatched"
+  }
+ ],
+ "P09": [
+  {
+   "cbs_row": 1,
+   "description": "Flete de tubería y materiales a patio de acopio",
+   "work_package_code": "1.2",
+   "score": 0.8458,
+   "band": "high"
+  },
+  {
+   "cbs_row": 2,
+   "description": "Ing. de detalle y planos de trazo",
+   "work_package_code": null,
+   "score": 0.3246,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 3,
+   "description": "Gestión de permisos ambientales y derecho de vía",
+   "work_package_code": null,
+   "score": 0.5012,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 4,
+   "description": "Inspección radiográfica de soldaduras",
+   "work_package_code": null,
+   "score": 0.4716,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 5,
+   "description": "Inst. de Tub. 6\" sobre cama de grava",
+   "work_package_code": null,
+   "score": 0.5277,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 6,
+   "description": "Limpieza y calibración con diablo",
+   "work_package_code": null,
+   "score": 0.4323,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 7,
+   "description": "Compra Tub. acero API 5L 8\" con costura",
+   "work_package_code": null,
+   "score": 0.4311,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 8,
+   "description": "Mov. de tierra relleno y compactación de zanja",
+   "work_package_code": "2.1",
+   "score": 0.7317,
+   "band": "review"
+  },
+  {
+   "cbs_row": 9,
+   "description": "Sold. de campo de juntas 20\" SMAW",
+   "work_package_code": null,
+   "score": 0.3432,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 10,
+   "description": "Prueba hidrostática del ducto",
+   "work_package_code": "3.2",
+   "score": 0.8733,
+   "band": "high"
+  },
+  {
+   "cbs_row": 11,
+   "description": "Tendido y bajado de tubería en zanja",
+   "work_package_code": "1.2",
+   "score": 0.7892,
+   "band": "review"
+  },
+  {
+   "cbs_row": 12,
+   "description": "Renta de retroexcavadora para zanja",
+   "work_package_code": null,
+   "score": 0.5099,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 13,
+   "description": "Comisionamiento y puesta en operación",
+   "work_package_code": null,
+   "score": 0.585,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 14,
+   "description": "Estudio topográfico del trazo",
+   "work_package_code": null,
+   "score": 0.4022,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 15,
+   "description": "Mov. de tierras apertura de zanja",
+   "work_package_code": "2.1",
+   "score": 0.784,
+   "band": "review"
+  },
+  {
+   "cbs_row": 16,
+   "description": "Suministro de válvulas de bloqueo y bridas",
+   "work_package_code": "1.2",
+   "score": 0.6749,
+   "band": "review"
+  },
+  {
+   "cbs_row": 17,
+   "description": "Soldadores, consumibles y electrodos",
+   "work_package_code": null,
+   "score": 0.5787,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 18,
+   "description": "Cama de grava y colocación de tubería",
+   "work_package_code": "1.2",
+   "score": 0.8649,
+   "band": "high"
+  }
+ ],
+ "P10": [
+  {
+   "cbs_row": 1,
+   "description": "Señalización y cinta de advertencia de línea",
+   "work_package_code": null,
+   "score": 0.5092,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 2,
+   "description": "Sold. de juntas de línea de flujo 12\"",
+   "work_package_code": "3.2",
+   "score": 0.6282,
+   "band": "review"
+  },
+  {
+   "cbs_row": 3,
+   "description": "Suministro y disposición de agua de prueba",
+   "work_package_code": null,
+   "score": 0.3881,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 4,
+   "description": "Entibado y control de agua en zanja",
+   "work_package_code": null,
+   "score": 0.5427,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 5,
+   "description": "Radiografía y ultrasonido de soldaduras",
+   "work_package_code": null,
+   "score": 0.302,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 6,
+   "description": "Inst. de Tub. 10\" en zanja y tapado",
+   "work_package_code": null,
+   "score": 0.4131,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 7,
+   "description": "Ing. básica y de detalle de línea de flujo",
+   "work_package_code": "3.2",
+   "score": 0.7777,
+   "band": "review"
+  },
+  {
+   "cbs_row": 8,
+   "description": "Limpieza y secado de línea",
+   "work_package_code": "3.2",
+   "score": 0.7067,
+   "band": "review"
+  },
+  {
+   "cbs_row": 9,
+   "description": "Permisos de acceso a macroperas",
+   "work_package_code": null,
+   "score": 0.1905,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 10,
+   "description": "Transporte de materiales a la localización",
+   "work_package_code": null,
+   "score": 0.5866,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 11,
+   "description": "Mov. de tierras excavación de zanja de línea",
+   "work_package_code": "3.1",
+   "score": 0.9301,
+   "band": "high"
+  },
+  {
+   "cbs_row": 12,
+   "description": "Suministro de codos, tees y accesorios",
+   "work_package_code": null,
+   "score": 0.5732,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 13,
+   "description": "Compra de Tub. de línea 24\" con recubrimiento",
+   "work_package_code": null,
+   "score": 0.4352,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 14,
+   "description": "Renta de retroexcavadora y operador",
+   "work_package_code": null,
+   "score": 0.3521,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 15,
+   "description": "Estudio de ruta y topografía",
+   "work_package_code": null,
+   "score": 0.4666,
+   "band": "unmatched"
+  },
+  {
+   "cbs_row": 16,
+   "description": "Prueba hidrostática de línea de flujo",
+   "work_package_code": "2.2",
+   "score": 0.9198,
+   "band": "high"
+  },
+  {
+   "cbs_row": 17,
+   "description": "Tendido de línea de flujo y relleno",
+   "work_package_code": "3.2",
+   "score": 0.9621,
+   "band": "high"
+  },
+  {
+   "cbs_row": 18,
+   "description": "Cuadrilla de soldadores y consumibles",
+   "work_package_code": null,
+   "score": 0.5085,
+   "band": "unmatched"
+  }
+ ]
+}

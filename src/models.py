@@ -29,6 +29,7 @@ class WorkPackageRecord:
     planned_finish: date
     percent_complete: float
     id: Optional[int] = None
+    scope_description: str = ""  # optional; empty string when absent
 
 
 @dataclass
@@ -40,12 +41,57 @@ class CostItemRecord:
 
 
 @dataclass
+class CbsRow:
+    """BOQ row: a Chapter_Row (row_type "chapter") or a Cost_Item ("item")."""
+    project_id: str
+    code: str                       # "N.", "N.N" or "N.N.N"
+    parent_code: Optional[str]      # None for chapters
+    row_type: Literal["chapter", "item"]
+    description: str
+    unit: Optional[str]             # None for chapters
+    quantity: Optional[float]       # None for chapters
+    unit_price: Optional[float]     # None for chapters
+    total: float
+    amount: Optional[float] = None  # absent or equal to total
+    id: Optional[int] = None
+
+
+@dataclass(frozen=True)
+class Candidate:
+    work_package_code: str
+    score: float
+
+
+@dataclass
 class MatchRecord:
     cost_item_id: int
     work_package_code: Optional[str]
     score: float
     band: Band
     manual: bool = False
+    candidates: tuple[Candidate, ...] = ()  # Top3_Candidates, descending score
+
+
+@dataclass
+class ChangeOrderRecord:
+    project_id: str
+    co_id: str
+    wbs_code: str
+    description: str
+    amount_usd: float               # negative for a deductive order
+    status: Literal["approved", "pending"]
+    date: date
+    id: Optional[int] = None
+
+
+@dataclass
+class SnapshotRecord:
+    project_id: str
+    wbs_code: str
+    snapshot_date: date
+    actual_percent: float
+    actual_cost_usd: float          # cumulative
+    id: Optional[int] = None
 
 
 @dataclass

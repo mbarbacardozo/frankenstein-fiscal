@@ -11,19 +11,32 @@ import csv
 import io as _io
 import math
 import os
+import re
 from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Any, Iterable, Optional
 
 import pandas as pd
 
-from src.models import CostItemRecord, WorkPackageRecord
+from src.models import CbsRow, WorkPackageRecord
 
 WBS_COLUMNS = [
     "project_id", "wbs_code", "wbs_name", "budget",
     "planned_start", "planned_finish", "percent_complete",
 ]
-CBS_COLUMNS = ["project_id", "description", "amount"]
+WBS_PRINT_COLUMNS = [
+    "project_id", "wbs_code", "wbs_name", "scope_description", "budget",
+    "planned_start", "planned_finish", "percent_complete",
+]
+# Required CBS columns; `amount` is optional and never printed.
+CBS_COLUMNS = [
+    "project_id", "code", "description", "unit", "quantity", "unit_price", "total",
+]
+TOLERANCE = 0.01  # USD
+_TOL = TOLERANCE + 1e-9
+_CHAPTER_RE = re.compile(r"^\d+\.$")
+_SUB_RE = re.compile(r"^\d+\.\d+$")
+_ITEM_RE = re.compile(r"^\d+\.\d+\.\d+$")
 ACCEPTED_FORMATS = ("csv", "xlsx")
 
 FORMAT_MESSAGE = (
@@ -184,16 +197,129 @@ def validate_cbs(df: pd.DataFrame, known_project_ids: set[str]) -> list[Validati
     errs = _missing_columns(df, CBS_COLUMNS)
     if errs:
         return errs
+    has_amount = "amount" in set(map(str, df.columns))
     for i, r in enumerate(df.to_dict("records")):
         row = i + 2
         _check_text(row, "project_id", r["project_id"], errs)
+        _check_text(row, "code", r["code"], errs)
         _check_text(row, "description", r["description"], errs)
-        _check_number(row, "amount", r["amount"], 0.0, None, errs)
+        _check_number(row, "total", r["total"], 0.0, None, errs)
+        for col in ("quantity", "unit_price"):
+            if not _is_blank(r[col]):
+                _check_number(row, col, r[col], 0.0, None, errs)
+        if has_amount and not _is_blank(r["amount"]):
+            _check_number(row, "amount", r["amount"], 0.0, None, errs)
         pid = r["project_id"]
         if not _is_blank(pid) and _as_text(pid) not in known_project_ids:
             errs.append(ValidationError(
                 row, "project_id",
                 f"unknown project_id '{_as_text(pid)}' (not present in the WBS data)",
+            ))
+    if not errs:
+        errs.extend(validate_cbs_hierarchy(_cbs_rows(df)))
+    return errs
+
+
+def _form(code: str) -> Optional[str]:
+    """Return "chapter" (N. or N.N), "item" (N.N.N) or None for a bad code."""
+    if _CHAPTER_RE.match(code) or _SUB_RE.match(code):
+        return "chapter"
+    if _ITEM_RE.match(code):
+        return "item"
+    return None
+
+
+def _parent_of(code: str) -> Optional[str]:
+    if _ITEM_RE.match(code):
+        return code.rsplit(".", 1)[0]
+    if _SUB_RE.match(code):
+        return code.split(".", 1)[0] + "."
+    return None
+
+
+def _fmt(v: float) -> str:
+    return f"{v:.2f}"
+
+
+def validate_cbs_hierarchy(rows: list[CbsRow]) -> list[ValidationError]:
+    """Check the BOQ hierarchy of parsed rows (Req 1.14-1.18); collects every error.
+
+    Rows are in file order, so the spreadsheet row of rows[i] is i + 2.
+    """
+    errs: list[ValidationError] = []
+    seen: set[tuple[str, str]] = set()
+    codes: set[tuple[str, str]] = {(r.project_id, r.code) for r in rows}
+    kinds: list[Optional[str]] = []
+
+    # 1. code form and uniqueness, 2. parent existence
+    for i, r in enumerate(rows):
+        row = i + 2
+        kind = _form(r.code)
+        kinds.append(kind)
+        if kind is None:
+            errs.append(ValidationError(
+                row, "code",
+                f"invalid code '{r.code}' (expected N. for a chapter, N.N for a sub-chapter or N.N.N for a line item)",
+            ))
+        key = (r.project_id, r.code)
+        if key in seen:
+            errs.append(ValidationError(
+                row, "code", f"duplicate code '{r.code}' in project '{r.project_id}'"))
+        seen.add(key)
+        if r.parent_code is not None and (r.project_id, r.parent_code) not in codes:
+            errs.append(ValidationError(
+                row, "code",
+                f"parent code '{r.parent_code}' of '{r.code}' does not exist in project '{r.project_id}'",
+            ))
+        elif r.parent_code is None and kind is not None and _parent_of(r.code) is not None:
+            errs.append(ValidationError(
+                row, "code", f"code '{r.code}' needs a parent row but none is given"))
+
+    # 3. row fields, 4. item totals
+    for i, r in enumerate(rows):
+        row = i + 2
+        kind = kinds[i] or r.row_type
+        if kind == "chapter":
+            for col, v in (("unit", r.unit), ("quantity", r.quantity), ("unit_price", r.unit_price)):
+                if v is not None and not _is_blank(v):
+                    errs.append(ValidationError(
+                        row, col, f"a chapter row must have an empty {col} (code '{r.code}')"))
+        else:
+            if _is_blank(r.unit):
+                errs.append(ValidationError(row, "unit", "value is required for a cost item (expected non-empty text)"))
+            if r.quantity is None or not r.quantity > 0:
+                errs.append(ValidationError(row, "quantity", "a cost item needs a quantity greater than 0"))
+            if r.unit_price is None:
+                errs.append(ValidationError(row, "unit_price", "value is required for a cost item (expected a number >= 0)"))
+            if r.quantity is not None and r.unit_price is not None:
+                expected = r.quantity * r.unit_price
+                if abs(r.total - expected) > _TOL:
+                    errs.append(ValidationError(
+                        row, "total",
+                        f"total {_fmt(r.total)} differs from quantity x unit_price (expected {_fmt(expected)})",
+                    ))
+
+    # 5. chapter totals against direct children
+    sums: dict[tuple[str, str], float] = {}
+    for r in rows:
+        if r.parent_code is not None:
+            k = (r.project_id, r.parent_code)
+            sums[k] = sums.get(k, 0.0) + r.total
+    for i, r in enumerate(rows):
+        if (kinds[i] or r.row_type) == "chapter":
+            expected = sums.get((r.project_id, r.code), 0.0)
+            if abs(r.total - expected) > _TOL:
+                errs.append(ValidationError(
+                    row=i + 2, column="total",
+                    message=f"chapter total {_fmt(r.total)} differs from the sum of its direct children (expected {_fmt(expected)})",
+                ))
+
+    # 6. optional amount
+    for i, r in enumerate(rows):
+        if r.amount is not None and abs(r.amount - r.total) > _TOL:
+            errs.append(ValidationError(
+                i + 2, "amount",
+                f"amount {_fmt(r.amount)} differs from total {_fmt(r.total)}",
             ))
     return errs
 
@@ -255,20 +381,44 @@ def _wbs_records(df: pd.DataFrame) -> list[WorkPackageRecord]:
             planned_start=_to_date(r["planned_start"]),
             planned_finish=_to_date(r["planned_finish"]),
             percent_complete=float(_to_number(r["percent_complete"])),
+            scope_description="" if _is_blank(r.get("scope_description")) else _as_text(r["scope_description"]),
         )
         for r in df.to_dict("records")
     ]
 
 
-def _cbs_records(df: pd.DataFrame) -> list[CostItemRecord]:
-    return [
-        CostItemRecord(
+def _opt_number(v: Any) -> Optional[float]:
+    return None if _is_blank(v) else _to_number(v)
+
+
+def _cbs_rows(df: pd.DataFrame) -> list[CbsRow]:
+    """Build rows from a table whose cells passed the type and range checks."""
+    has_amount = "amount" in set(map(str, df.columns))
+    out: list[CbsRow] = []
+    for r in df.to_dict("records"):
+        code = _as_text(r["code"]).strip()
+        total = float(_to_number(r["total"]))
+        amount = _opt_number(r["amount"]) if has_amount else None
+        out.append(CbsRow(
             project_id=_as_text(r["project_id"]),
+            code=code,
+            parent_code=_parent_of(code),
+            row_type="chapter" if _form(code) == "chapter" else "item",
             description=_as_text(r["description"]),
-            amount=float(_to_number(r["amount"])),
-        )
-        for r in df.to_dict("records")
-    ]
+            unit=None if _is_blank(r["unit"]) else _as_text(r["unit"]),
+            quantity=_opt_number(r["quantity"]),
+            unit_price=_opt_number(r["unit_price"]),
+            total=total,
+            amount=amount,
+        ))
+    return out
+
+
+def _cbs_records(df: pd.DataFrame) -> list[CbsRow]:
+    rows = _cbs_rows(df)
+    for r in rows:
+        r.amount = r.total  # stored amount always equals total (Req 1.18)
+    return rows
 
 
 def parse_wbs_file(file: Any, filename: Optional[str] = None) -> list[WorkPackageRecord]:
@@ -284,10 +434,18 @@ def parse_cbs_file(
     file: Any,
     known_project_ids: Optional[Iterable[str]] = None,
     filename: Optional[str] = None,
-) -> list[CostItemRecord]:
-    """Parse a CBS CSV/.xlsx file against the known (stored or uploaded) project ids."""
+) -> list[CbsRow]:
+    """Parse a CBS CSV/.xlsx file into Chapter_Rows and Cost_Items.
+
+    Unknown project ids are checked against `known_project_ids`; when it is None,
+    the project ids of the file itself are accepted.
+    """
     df = read_table(file, filename)
-    errs = validate_cbs(df, set(known_project_ids or ()))
+    if known_project_ids is None:
+        known = {_as_text(p) for p in df["project_id"]} if "project_id" in df.columns else set()
+    else:
+        known = set(known_project_ids)
+    errs = validate_cbs(df, known)
     if errs:
         raise SchemaValidationError(errs)
     return _cbs_records(df)
@@ -305,16 +463,43 @@ def _print_csv(header: list[str], rows: list[list[Any]]) -> str:
 
 def print_wbs(records: list[WorkPackageRecord]) -> str:
     """Write WBS records as CSV text that follows the fixed schema."""
-    return _print_csv(WBS_COLUMNS, [
-        [r.project_id, r.wbs_code, r.wbs_name, repr(float(r.budget)),
+    return _print_csv(WBS_PRINT_COLUMNS, [
+        [r.project_id, r.wbs_code, r.wbs_name, r.scope_description or "", repr(float(r.budget)),
          r.planned_start.isoformat(), r.planned_finish.isoformat(),
          repr(float(r.percent_complete))]
         for r in records
     ])
 
 
-def print_cbs(records: list[CostItemRecord]) -> str:
-    """Write CBS records as CSV text that follows the fixed schema."""
+def _parent_first(rows: list[CbsRow]) -> list[CbsRow]:
+    """Order rows so each Chapter_Row precedes its children; otherwise keep input order."""
+    by_key = {(r.project_id, r.code): r for r in rows}
+    out: list[CbsRow] = []
+    done: set[tuple[str, str]] = set()
+
+    def emit(r: CbsRow) -> None:
+        key = (r.project_id, r.code)
+        if key in done:
+            return
+        done.add(key)
+        parent = by_key.get((r.project_id, r.parent_code)) if r.parent_code else None
+        if parent is not None:
+            emit(parent)
+        out.append(r)
+
+    for r in rows:
+        emit(r)
+    return out
+
+
+def _num_or_empty(v: Optional[float]) -> str:
+    return "" if v is None else repr(float(v))
+
+
+def print_cbs(rows: list[CbsRow]) -> str:
+    """Write CBS rows as CSV text in the fixed column order, parents before children."""
     return _print_csv(CBS_COLUMNS, [
-        [r.project_id, r.description, repr(float(r.amount))] for r in records
+        [r.project_id, r.code, r.description, r.unit or "",
+         _num_or_empty(r.quantity), _num_or_empty(r.unit_price), repr(float(r.total))]
+        for r in _parent_first(rows)
     ])

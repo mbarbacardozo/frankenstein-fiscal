@@ -5,6 +5,9 @@ elsewhere, only from environment variables or Streamlit secrets.
 """
 from __future__ import annotations
 
+import re
+from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import date
 
 # --- Project_State thresholds (see design: classify_state) ---
@@ -42,3 +45,48 @@ DEFAULT_STATUS_DATE: date = date(2026, 11, 30)
 SYNTHETIC_DIR: str = "data/synthetic"
 CACHE_DIR: str = "data/synthetic/cache"
 PHOTOS_DIR: str = "data/photos"
+
+# --- Calendarized PV (see src/pv.py): linear | front_loaded | back_loaded | s_curve ---
+PV_DISTRIBUTION: str = "linear"
+
+# --- Matcher accuracy target (Top3_Accuracy). Reported, never lowered. ---
+TOP3_ACCURACY_TARGET: float = 0.85
+
+
+# --- Abbreviation list used by the Abbreviation_Normalizer ---
+class ConfigError(ValueError):
+    """Raised when the Threshold_Config holds an invalid value."""
+
+
+@dataclass(frozen=True)
+class AbbreviationEntry:
+    abbr: str             # e.g. "Sold."
+    expansion: str        # e.g. "soldadura"
+    case_sensitive: bool  # True for "END"
+
+
+ABBREVIATIONS: tuple[AbbreviationEntry, ...] = (
+    AbbreviationEntry("Sold.", "soldadura", False),
+    AbbreviationEntry("Mov.", "movimiento", False),
+    AbbreviationEntry("Inst.", "instalacion", False),
+    AbbreviationEntry("Tub.", "tuberia", False),
+    AbbreviationEntry("END", "ensayos no destructivos", True),
+    AbbreviationEntry("Ing.", "ingenieria", False),
+)
+
+
+def validate_abbreviations(entries: Sequence[AbbreviationEntry]) -> None:
+    """Raise ConfigError naming the first entry whose expansion contains an
+    abbreviation of the list as a whole token (keeps the normalizer idempotent)."""
+    for entry in entries:
+        for other in entries:
+            flags = 0 if other.case_sensitive else re.IGNORECASE
+            pattern = r"(?<!\w)" + re.escape(other.abbr) + r"(?!\w)"
+            if re.search(pattern, entry.expansion, flags):
+                raise ConfigError(
+                    f"Abbreviation entry {entry.abbr!r}: its expansion "
+                    f"{entry.expansion!r} contains the abbreviation {other.abbr!r}"
+                )
+
+
+validate_abbreviations(ABBREVIATIONS)

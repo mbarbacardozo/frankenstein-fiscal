@@ -185,6 +185,68 @@ SCENARIOS = [
     ("P10", "Línea de Flujo Sintética Kappa", "flowline", 0.99, 1.02),            # alive
 ]
 PIPE_SIZES = [4, 6, 8, 10, 12, 16, 20, 24]
+INTENDED_STATE = {
+    "P01": "alive", "P07": "alive", "P10": "alive",
+    "P02": "zombie", "P04": "zombie", "P05": "zombie", "P08": "zombie",
+    "P03": "flatline", "P06": "flatline", "P09": "flatline",
+}
+
+# Construction stages, in required percent_complete order (non-increasing, here strictly
+# decreasing): 1 Engineering, 2 Procurement, 3 Civil/Earthworks, 4 Installation,
+# 5 Welding/NDT (or post-installation instrumentation), 6 Hydrostatic/pressure testing.
+STAGE_NAMES = {1: "Engineering", 2: "Procurement", 3: "Civil/Earthworks",
+               4: "Installation", 5: "Welding/NDT", 6: "Hydrostatic testing"}
+_COMMON = {"1.1": 1, "1.2": 2}
+STAGE_OF: dict[tuple[str, str], int] = {}
+for _t, _rest in {
+    "pipeline": {"2.1": 3, "2.2": 4, "3.1": 5, "3.2": 6},
+    "flowline": {"3.1": 3, "3.2": 4, "2.1": 5, "2.2": 6},
+    "compressor_plant": {"2.1": 3, "2.2": 4, "3.1": 5, "3.2": 6},
+    "separation_battery": {"2.1": 3, "2.2": 4, "3.1": 5, "3.2": 6},
+}.items():
+    for _c, _s in {**_COMMON, **_rest}.items():
+        STAGE_OF[(_t, _c)] = _s
+STAGE_CURVE = {1: 1.00, 2: 0.92, 3: 0.80, 4: 0.64, 5: 0.46, 6: 0.28}
+STAGE_CAP = {s: 101.0 - s for s in STAGE_CURVE}   # 100, 99, ... 95
+GAP = 1.0                                          # minimum step between adjacent stages
+
+
+def stage_percents(scale: float, fixed: dict[int, float]) -> dict[int, float]:
+    """Strictly decreasing percent per stage; photo-linked stages stay exactly as reported."""
+    v = {s: round(min(scale * w, STAGE_CAP[s]), 1) for s, w in STAGE_CURVE.items()}
+    v.update(fixed)
+    for s in range(1, 7):                       # upstream of a fixed stage: raise as needed
+        if s in fixed:
+            for u in range(s - 1, 0, -1):
+                if u not in fixed:
+                    v[u] = max(v[u], round(v[u + 1] + GAP, 1))
+    for s in range(1, 7):                       # downstream of a fixed stage: lower as needed
+        if s in fixed:
+            for d in range(s + 1, 7):
+                if d not in fixed:
+                    v[d] = min(v[d], round(v[d - 1] - GAP, 1))
+    for s in range(2, 7):                       # keep the rest strictly ordered
+        if s not in fixed and v[s] >= v[s - 1]:
+            v[s] = round(max(v[s - 1] - GAP, 0.0), 1)
+    return v
+
+
+def check_precedence(pid: str, packages: list[dict], photo_links: dict) -> None:
+    """Abort unless percent_complete obeys construction precedence and photo values."""
+    by_stage = {p["stage"]: p for p in packages}
+    for s in range(1, 6):
+        a, b = by_stage[s], by_stage[s + 1]
+        if not (0 <= b["percent_complete"] < a["percent_complete"] <= 100):
+            fail(f"{pid}: precedence violated: {STAGE_NAMES[s]} ({a['wbs_code']}="
+                 f"{a['percent_complete']}) must exceed {STAGE_NAMES[s + 1]} "
+                 f"({b['wbs_code']}={b['percent_complete']}). A photo-linked value makes the "
+                 "ordering impossible; fix the scenario, not the photo number.")
+    if by_stage[6]["percent_complete"] > by_stage[4]["percent_complete"]:
+        fail(f"{pid}: test package exceeds Installation.")
+    for p in packages:
+        key = (pid, p["wbs_code"])
+        if key in photo_links and p["percent_complete"] != photo_links[key]:
+            fail(f"{pid}: photo-linked {key[1]} changed from its reported_progress.")
 
 
 def fail(msg: str) -> None:
@@ -258,15 +320,39 @@ def build_project(index: int, spec: tuple, photo_links: dict[tuple[str, str], fl
 
     bac = sum(p["budget"] for p in packages)
     pv = sum(p["budget"] * p["pv_frac"] for p in packages)
-    ev_photo = sum(p["budget"] * photo_links[(pid, p["wbs_code"])] / 100
-                   for p in packages if p["fixed"])
-    free_budget = sum(p["budget"] for p in packages if not p["fixed"])
-    free_pct = round((spi_t * pv - ev_photo) / free_budget * 100, 1)
-    if not 0 < free_pct <= 100:
-        fail(f"{pid}: cannot reach target SPI {spi_t} with the photo-linked percent_complete "
-             f"(needs {free_pct}% on free packages). Adjust the scenario.")
     for p in packages:
-        p["percent_complete"] = (photo_links[(pid, p["wbs_code"])] if p["fixed"] else free_pct)
+        p["stage"] = STAGE_OF[(ptype, p["wbs_code"])]
+    fixed_pct = {p["stage"]: photo_links[(pid, p["wbs_code"])] for p in packages if p["fixed"]}
+
+    def pcts_for(scale: float) -> dict[int, float]:
+        return stage_percents(scale, fixed_pct)
+
+    def ev_for(scale: float) -> float:
+        pc = pcts_for(scale)
+        return sum(p["budget"] * pc[p["stage"]] / 100 for p in packages)
+
+    # If the photo-pinned stage caps the reachable EV below the target SPI, start the
+    # project later (planned dates only) until the target becomes reachable.
+    shift = 0
+    while ev_for(400.0) < spi_t * pv and shift < 240:
+        shift += 10
+        for p in packages:
+            s0, f0 = p["planned_start"] + timedelta(days=10), p["planned_finish"] + timedelta(days=10)
+            p["planned_start"], p["planned_finish"] = s0, f0
+            p["pv_frac"] = pv_fraction(s0, f0, STATUS_DATE)
+        pv = sum(p["budget"] * p["pv_frac"] for p in packages)
+    # Bisection on the progress scale: EV is non-decreasing in scale.
+    lo, hi = 0.0, 400.0
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if ev_for(mid) < spi_t * pv:
+            lo = mid
+        else:
+            hi = mid
+    pc = pcts_for(hi)
+    for p in packages:
+        p["percent_complete"] = pc[p["stage"]]
+    check_precedence(pid, packages, photo_links)
 
     ev = sum(p["budget"] * p["percent_complete"] / 100 for p in packages)
     ac_total = ev / cpi_t
@@ -295,9 +381,17 @@ def build_project(index: int, spec: tuple, photo_links: dict[tuple[str, str], fl
             })
     rng.shuffle(cost_rows)
 
-    ac = sum(r["amount"] for r in cost_rows)
-    cpi, spi = ev / ac, ev / pv
-    state = classify(cpi, spi, bac / cpi, bac)
+    # Validate with the real EVM engine and thresholds.
+    from src.evm import CostItemInput, WorkPackageInput, compute_project_metrics
+    m = compute_project_metrics(
+        [WorkPackageInput(p["wbs_code"], p["budget"], p["planned_start"], p["planned_finish"],
+                          p["percent_complete"]) for p in packages],
+        [CostItemInput(r["amount"], r["wbs_code"]) for r in cost_rows], STATUS_DATE)
+    cpi, spi = m.cpi, m.spi
+    state = classify(cpi, spi, m.eac, m.bac)
+    if state != INTENDED_STATE[pid]:
+        fail(f"{pid}: resulting state {state} (CPI={cpi:.3f}, SPI={spi:.3f}) differs from "
+             f"intended {INTENDED_STATE[pid]}.")
     return {"id": pid, "name": name, "type": ptype, "packages": packages,
             "cost_rows": cost_rows, "state": state, "cpi": cpi, "spi": spi, "bac": bac}
 
@@ -369,6 +463,9 @@ def main() -> None:
           f"Status_Date {STATUS_DATE.isoformat()}, seed {args.seed})")
     for p in projects:
         print(f"  {p['id']} {p['type']:<19} {p['state']:<9} CPI={p['cpi']:.3f} SPI={p['spi']:.3f}")
+        for k in sorted(p["packages"], key=lambda k: k["stage"]):
+            print(f"      {STAGE_NAMES[k['stage']]:<20} {k['wbs_code']}  {k['percent_complete']:>5}%"
+                  f"{'  (photo)' if k['fixed'] else ''}")
 
     if args.caches:
         script = ROOT / "scripts" / "generate_caches.py"

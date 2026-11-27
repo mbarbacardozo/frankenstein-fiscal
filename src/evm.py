@@ -9,7 +9,8 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Optional
 
-from src.models import PackageMetrics, ProjectMetrics
+from src import config
+from src.models import PackageMetrics, ProjectMetrics, ProjectState
 
 
 @dataclass(frozen=True)
@@ -115,3 +116,37 @@ def compute_project_metrics(
         cpi=cpi, spi=spi, eac=eac, etc=etc, vac=vac, tcpi=tcpi,
         packages=pkg_metrics,
     )
+
+def classify_state(
+    cpi: Optional[float], spi: Optional[float], eac: Optional[float], bac: float
+) -> ProjectState:
+    """Classify a project from min(CPI, SPI) and EAC vs BAC.
+
+    Thresholds are read from src.config at call time. A single defined index
+    is used alone; both undefined gives "undetermined".
+    """
+    defined = [v for v in (cpi, spi) if v is not None]
+    if not defined:
+        return "undetermined"
+    worst = min(defined)
+    if eac is not None and eac > config.EAC_OVERRUN_RATIO * bac:
+        return "flatline"
+    if worst < config.ZOMBIE_THRESHOLD:
+        return "flatline"
+    if worst < config.ALIVE_THRESHOLD:
+        return "zombie"
+    return "alive"
+
+
+def top_k_by_variance(packages: list[PackageMetrics], k: int) -> list[PackageMetrics]:
+    """The k packages with the largest absolute CV (stable for ties), largest first."""
+    if k <= 0:
+        return []
+    return sorted(packages, key=lambda m: abs(m.cv), reverse=True)[:k]
+
+
+def main_variance_driver(packages: list[PackageMetrics]) -> PackageMetrics:
+    """The package with the largest absolute CV. Raises ValueError if empty."""
+    if not packages:
+        raise ValueError("packages must not be empty")
+    return top_k_by_variance(packages, 1)[0]
