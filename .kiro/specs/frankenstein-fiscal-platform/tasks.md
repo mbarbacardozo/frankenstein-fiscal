@@ -15,7 +15,7 @@ Sequencing notes:
 ## Tasks
 
 - [ ] 1. Project scaffolding and configuration
-  - [ ] 1.1 Create project structure, Threshold_Config and shared record types
+  - [x] 1.1 Create project structure, Threshold_Config and shared record types
     - Create `app/`, `app/pages/`, `src/`, `scripts/`, `tests/tier1/`, `tests/tier2/`, `data/synthetic/cache/`, `data/photos/`, `.streamlit/`
     - Write `src/config.py` with thresholds 0.95/0.85/1.15, band limits 0.80/0.60, discrepancy margin 15, Session_Rate_Limit, `MAX_SESSIONS`=20, `SESSION_TTL_SECONDS`=1800, `SESSION_DB_MODE`, Embedding_Model name, Bedrock provider and model ids, default Status_Date 2026-11-30
     - Write `src/models.py` with dataclasses for the project, work package, cost item, match, metrics and photo check records used across modules
