@@ -46,4 +46,4 @@ frankenstein-fiscal/
 
 Rules:
 - Logic in `src/`, UI only in `app/`. Pages call `src/` functions; no business logic in pages.
-- Never put real company data in `data/`. `data/app.db` is git-ignored.
+- Never put real company data in `data/`. Session databases live in memory (no shared `data/app.db`); any local `.db` file stays git-ignored.

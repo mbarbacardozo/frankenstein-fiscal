@@ -2,7 +2,7 @@
 
 ## Introduction
 
-Frankenstein Fiscal is an AI project-control platform for oil and gas capital projects, built as a Streamlit multipage web app on Streamlit Community Cloud. It stitches together semantic matching (NLP), earned value management (EVM), and vision-based photo checks. The platform contains six modules that share one SQLite data store:
+Frankenstein Fiscal is an AI project-control platform for oil and gas capital projects, built as a Streamlit multipage web app on Streamlit Community Cloud. It stitches together semantic matching (NLP), earned value management (EVM), and vision-based photo checks. The platform contains six modules that share one SQLite data store per user session (each Streamlit session has its own private store):
 
 1. Carga de proyecto (upload)
 2. Match semántico (CBS to WBS matching)
@@ -32,7 +32,11 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 ## Glossary
 
 - **Platform**: The Frankenstein Fiscal Streamlit multipage web application.
-- **Data_Store**: The shared SQLite database (`data/app.db`) used by all modules.
+- **Data_Store**: The private in-memory SQLite database of one Session, used by all modules within that Session. No Data_Store is shared between Sessions.
+- **Session**: One Streamlit user session, identified by a session id.
+- **Session_Registry**: The component in `src/db.py` that maps each session id to its Data_Store and enforces MAX_SESSIONS and SESSION_TTL_SECONDS.
+- **MAX_SESSIONS**: The maximum number of Data_Stores held at one time (default 20), set in the Threshold_Config.
+- **SESSION_TTL_SECONDS**: The idle time after which a Data_Store is evicted (default 1800), set in the Threshold_Config.
 - **WBS**: Work Breakdown Structure; the list of work packages of a project.
 - **Work_Package**: One WBS row with code, name, budget, planned start, planned finish and physical percent complete.
 - **CBS**: Cost Breakdown Structure; the list of cost items of a project.
@@ -115,10 +119,10 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 #### Acceptance Criteria
 
 1. THE Platform SHALL display a single "Load demo portfolio" action on the upload page.
-2. WHEN the user activates the "Load demo portfolio" action, THE Platform SHALL load the 10 Demo_Portfolio projects from `data/synthetic/` into the Data_Store.
+2. WHEN the user activates the "Load demo portfolio" action, THE Platform SHALL copy the 10 Demo_Portfolio projects from `data/synthetic/` into the Data_Store of the current Session.
 3. WHEN the Demo_Portfolio is loaded, THE Platform SHALL load the Demo_Portfolio matches from the Embedding_Cache without loading the Embedding_Model.
 4. WHEN the Demo_Portfolio is loaded, THE Platform SHALL activate Demo_Mode for Demo_Portfolio projects.
-5. IF the Demo_Portfolio is already loaded, THEN THE Platform SHALL replace the Demo_Portfolio records with the bundled originals and keep records of non-demo projects.
+5. IF the Demo_Portfolio is already loaded in the current Session, THEN THE Platform SHALL replace the Demo_Portfolio records in the Data_Store of that Session with the bundled originals and keep the records of non-demo projects in that Data_Store.
 6. IF the files in `data/synthetic/` are missing, THEN THE Platform SHALL display a message that tells the user to run `python scripts/generate_synthetic.py`.
 7. WHEN the Demo_Portfolio is loaded, THE Platform SHALL set the Status_Date to the value stored with the dataset (2026-11-30).
 8. IF the Demo_Photo or its Photo_Metadata_File entry is missing, THEN THE Platform SHALL load the rest of the Demo_Portfolio and display a message that tells the user to add the photo to `data/photos/` and list it in the Photo_Metadata_File.
@@ -251,7 +255,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 2. THE Dashboard SHALL list all projects in Severity_Order.
 3. THE Dashboard SHALL display for each listed project: name, type, Project_State, CPI, SPI, EAC and BAC.
 4. WHEN the user selects a project in the list, THE Platform SHALL open the Project_Detail_View for that project.
-5. WHEN a Progress_Report, a reassignment or an upload changes project data, THE Dashboard SHALL show updated metrics on its next render.
+5. WHEN a Progress_Report, a reassignment or an upload in a Session changes project data, THE Dashboard of that Session SHALL show updated metrics on its next render and SHALL show no change made in any other Session.
 6. IF the Data_Store contains no projects, THEN THE Dashboard SHALL display a message that tells the user to load the demo portfolio or upload files, with a link to the upload page.
 7. THE Dashboard SHALL display the Status_Date used for the metrics.
 8. THE Dashboard SHALL display every monetary amount (EAC and BAC) in USD with the label "USD".
@@ -309,12 +313,19 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 
 #### Acceptance Criteria
 
-1. THE Data_Store SHALL hold projects, Work_Packages, Cost_Items, matches, Progress_Reports and photo metadata in one SQLite file.
-2. WHEN the Data_Store file does not exist, THE Platform SHALL create it with the full schema on first start.
+1. THE Data_Store SHALL hold the projects, Work_Packages, Cost_Items, matches, Progress_Reports and photo metadata of one Session in one private in-memory SQLite database keyed by the session id.
+2. WHEN a Session first accesses the Data_Store, THE Platform SHALL create an empty Data_Store with the full schema for that Session.
 3. THE Platform SHALL access the Data_Store only through functions in `src/db.py`.
-4. WHEN a module writes data, THE Platform SHALL make that data visible to all other modules without restarting the app.
-5. IF a write operation fails, THEN THE Platform SHALL roll back the operation, keep earlier data unchanged, and display a message that tells the user to retry.
-6. THE Platform SHALL exclude `data/app.db` from version control.
+4. WHEN a module writes data in a Session, THE Platform SHALL make that data visible to all other modules of the same Session without restarting the app.
+5. IF a write operation fails, THEN THE Platform SHALL roll back the operation, keep earlier data of that Session unchanged, and display a message that tells the user to retry.
+6. THE Platform SHALL keep no database file that is shared between Sessions, and THE repository SHALL exclude `data/app.db` from version control.
+7. THE Platform SHALL prevent every Session from reading or modifying the Data_Store of any other Session.
+8. WHEN the user loads the Demo_Portfolio, THE Platform SHALL seed the Data_Store of the current Session by copying the bundled demo data.
+9. THE Session_Registry SHALL hold at most MAX_SESSIONS Data_Stores at one time.
+10. WHEN a new Session needs a Data_Store and the Session_Registry holds MAX_SESSIONS Data_Stores, THE Session_Registry SHALL evict the least recently used Data_Store and close its connection.
+11. WHEN a Data_Store has been idle for more than SESSION_TTL_SECONDS, THE Session_Registry SHALL evict that Data_Store and close its connection.
+12. THE Platform SHALL read MAX_SESSIONS and SESSION_TTL_SECONDS from the Threshold_Config.
+13. THE Embedding_Cache and the Output_Cache SHALL stay global, read-only and immutable, and THE Platform SHALL let every Session read them without any Session writing to them.
 
 ### Requirement 15: Halloween theme, Fiscal_Fantasma, i18n and friendly errors [Tier 1]
 
@@ -369,6 +380,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 10. THE repository SHALL contain a test that loads the Demo_Portfolio and asserts that the Embedding_Model is not loaded (Requirement 19).
 11. THE repository SHALL contain a test that checks that the Embedding_Cache has one match record for every Demo_Portfolio Cost_Item (Requirement 19).
 12. THE repository SHALL contain a test that checks that the Dataset_Generator sets the reported percent of each Demo_Photo-linked Work_Package more than 15 points above the visible progress in the Photo_Metadata_File (Requirement 3).
+13. THE repository SHALL contain a session-isolation test that applies writes (upload, demo load, reassignment, Progress_Report) in one Session and asserts that the Data_Store of a second Session, the Embedding_Cache and the Output_Cache stay unchanged (Requirement 14).
 
 ### Requirement 18: Deployment on Streamlit Community Cloud [Tier 1]
 
@@ -379,9 +391,10 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 1. THE Platform SHALL run on Streamlit Community Cloud from `app/Home.py`.
 2. THE Platform SHALL be reachable at a public HTTPS URL.
 3. THE repository SHALL list all dependencies in `requirements.txt`.
-4. WHEN the Platform starts on Streamlit Community Cloud with an empty Data_Store, THE Platform SHALL display the empty-state message and the "Load demo portfolio" action.
-5. WHEN the user loads the demo portfolio on the deployed Platform, THE Platform SHALL show the Dashboard populated within 60 seconds, reading matches from the Embedding_Cache.
+4. WHEN a Session starts on Streamlit Community Cloud with an empty Data_Store, THE Platform SHALL display the empty-state message and the "Load demo portfolio" action.
+5. WHEN the user loads the demo portfolio on the deployed Platform, THE Platform SHALL show the Dashboard of that Session populated within 60 seconds, reading matches from the Embedding_Cache.
 6. THE Platform SHALL stay available until 2027-01-29.
+7. IF the Data_Store of a Session has been evicted, THEN THE Platform SHALL create an empty Data_Store for that Session and display a friendly message that states the session timed out and its data was cleared, and that tells the user to load the demo portfolio or upload the files again.
 
 ### Requirement 19: Stay within the Streamlit Community Cloud memory limit [Tier 1]
 
@@ -448,8 +461,8 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 
 #### Acceptance Criteria
 
-1. THE Data_Store SHALL keep every Progress_Report as a separate record.
-2. WHEN a new Progress_Report is saved for a Work_Package, THE Data_Store SHALL keep all earlier Progress_Reports for that Work_Package unchanged.
+1. THE Data_Store of a Session SHALL keep every Progress_Report saved in that Session as a separate record, and THE Platform SHALL not show those Progress_Reports in any other Session.
+2. WHEN a new Progress_Report is saved for a Work_Package in a Session, THE Data_Store of that Session SHALL keep all earlier Progress_Reports of that Session for that Work_Package unchanged.
 3. THE Platform SHALL display the Report_History filtered by project and Work_Package, ordered by report date, newest first.
 4. THE Platform SHALL display for each history entry the date, project, Work_Package, percent complete, comment, and the photo check result when one exists.
 5. THE Platform SHALL provide no action that edits or deletes a Progress_Report.

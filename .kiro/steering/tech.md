@@ -8,7 +8,7 @@ inclusion: always
 - Python 3.11+
 - UI: Streamlit multipage app (one page per module), dark Halloween theme via `.streamlit/config.toml` + custom CSS, Plotly for charts
 - Data: pandas, numpy, openpyxl
-- Storage: SQLite (`data/app.db`) for projects, matches, progress reports and photos metadata. Demo data reloads from `data/synthetic/` with one click.
+- Storage: **per-session in-memory SQLite** (one private database per Streamlit session, managed by a Session_Registry in `src/db.py` with MAX_SESSIONS and an idle TTL) for projects, matches, progress reports and photo metadata. No database file is shared between visitors. Demo data is copied into the session database from `data/synthetic/` with one click.
 - Matching: sentence-transformers, multilingual model (e.g. `paraphrase-multilingual-MiniLM-L12-v2`), runs in the cloud app on upload
 - LLM: one provider behind a thin wrapper in `src/llm.py` (text + vision). API key from `.env` / Streamlit secrets (`LLM_API_KEY`), never hard-coded.
 - Report export: Markdown rendered in the app + download as .md and .html
