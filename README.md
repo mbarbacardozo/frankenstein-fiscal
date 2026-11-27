@@ -39,4 +39,7 @@ All data in this repository is **synthetic**. No real company data is included.
 Montserrat — Petroleum & Gas Engineer, Energy Data and AI Specialist (LATAM).
 
 ## License
-MIT
+Copyright (c) 2026 Montserrat Barba.
+
+Licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. See [LICENSE](LICENSE).
+If you want to use Frankenstein Fiscal in a closed-source or commercial product, contact the author for a commercial license.
