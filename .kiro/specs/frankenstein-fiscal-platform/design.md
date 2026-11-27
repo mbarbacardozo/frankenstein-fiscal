@@ -162,7 +162,7 @@ def run_in_transaction(store: SessionStore, fn: Callable[[sqlite3.Connection], T
 ```
 - All callers go through this module only (Req 14.3). No function in `db.py` opens a connection by path or reads a global connection; the only way to reach data is a `SessionStore` obtained from `get_store(session_id)`. A connection is never passed between sessions.
 - The app layer helper `current_store()` (in `app/`) reads or creates `session_id` (a `uuid4` string) in `st.session_state` and calls `get_store`. If `created_new` is true for a session that already had data (evicted or restarted), it shows the session-expired message.
-- Storage mode: in-memory SQLite (`sqlite3.connect(":memory:", check_same_thread=False)`) by default. If a configuration flag `SESSION_DB_MODE="file"` is set, the store uses a temp file under a dedicated directory created with `tempfile.mkdtemp`, named by session id. `close_store`, TTL eviction and a sweep of that directory at process start delete the files. No absolute path is committed or stored in a table (Req 16.7).
+- Storage mode: in-memory SQLite (`sqlite3.connect(":memory:", check_same_thread=False)`) by default. If a configuration flag `SESSION_DB_MODE="file"` is set, the store uses a temp file under a dedicated directory created with `tempfile.mkdtemp`, named by session id. `close_store`, TTL eviction and a sweep of that directory at process start delete the files. No absolute path is committed or stored in a table (Req 16.10).
 - `run_in_transaction` holds `store.lock` and wraps multi-table writes so a failure leaves prior data of that session untouched (Req 14.5).
 - `seed_demo` copies rows from the immutable `DemoBundle` into the session database. The bundle (demo WBS/CBS rows, Embedding_Cache matches, Output_Cache outputs) is loaded once per process, held as tuples and read-only mappings, and is never written to by any session.
 
@@ -548,7 +548,7 @@ File-level records (not in SQLite, read-only and shared by all sessions, loaded 
 | Data_Store write fails | Roll back via `run_in_transaction` on that session's store; keep earlier data; message to retry | 14.5 |
 | Session store lost (idle TTL eviction, LRU eviction at capacity, server restart or reconnect with a new session) | `current_store()` creates a new empty store and shows a friendly message: the session timed out and its uploads were cleared; use "Load demo portfolio" or upload the files again. Other sessions are unaffected | 14.2, 15.9, 15.11 |
 | Session capacity reached (`MAX_SESSIONS`) | Evict the least recently used store; the evicted user gets the session-lost message on the next action | 14.2, 19.10 |
-| Temp file cleanup fails (`SESSION_DB_MODE="file"` only) | Log internally without paths in the UI; sweep the temp directory at next process start | 16.7 |
+| Temp file cleanup fails (`SESSION_DB_MODE="file"` only) | Log internally without paths in the UI; sweep the temp directory at next process start | 16.10 |
 | Unexpected exception on any page | Friendly, lightly humorous message with next step; no raw stack trace | 15.10 |
 | Page has no data | Empty-state message with link/instruction (e.g. "load demo portfolio") | 10.6, 15.11 |
 | Vision_Analyzer returns out-of-range/missing Visible_Progress | Discard result; message to retry | 20.11 |

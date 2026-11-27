@@ -74,7 +74,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 - **Bedrock_Provider**: The Amazon Bedrock implementation behind the LLM_Client; the provider and model identifiers are set in the Threshold_Config.
 - **LLM_Credentials**: The AWS access key id, secret access key and region of an IAM user whose policy allows only `bedrock:InvokeModel`. LLM_Credentials come only from environment variables or Streamlit secrets.
 - **Diagnosis_Generator**: The component that produces the one-paragraph project diagnosis.
-- **Diagnosis_Validator**: The component that checks that a generated text contains only numbers present in its input context.
+- **Diagnosis_Validator**: The component that checks that every monetary amount, percentage and EVM index (CPI, SPI, TCPI) in a generated text appears in its input context, and that accepts any number that appears in the WBS codes, package names or cost descriptions passed in that context. The Diagnosis_Validator does not check other numbers, such as WBS codes, kilometers or pipe sizes.
 - **Output_Cache**: Precomputed LLM outputs (diagnoses, photo checks, site reports) in `data/synthetic/cache/`, stored next to the Embedding_Cache.
 - **Demo_Mode**: The state in which Demo_Portfolio projects use Output_Cache instead of live LLM calls.
 - **Vision_Analyzer**: The component that sends a photo to the LLM_Client and returns a visible-progress estimate.
@@ -284,8 +284,8 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 2. THE Diagnosis_Generator SHALL pass to the LLM_Client the Project_State, CPI, SPI, EAC, BAC (in USD), the main variance driver package, and any photo Discrepancy, all computed by Python.
 3. THE Diagnosis_Generator SHALL instruct the LLM_Client to quote only the numbers provided and to end with one concrete recommended action.
 4. THE Diagnosis_Generator SHALL produce the diagnosis in the UI language selected by the user (Spanish or English).
-5. WHEN the LLM_Client returns text, THE Diagnosis_Validator SHALL check that every number in the text appears in the input context after rounding to the displayed precision.
-6. IF the Diagnosis_Validator finds a number that is not in the input context, THEN THE Diagnosis_Generator SHALL discard the text, retry once, and if the retry also fails, display a template-based diagnosis built only from the computed values.
+5. WHEN the LLM_Client returns text, THE Diagnosis_Validator SHALL check that every monetary amount, percentage and EVM index (CPI, SPI, TCPI) in the text equals a value of the same kind in the input context after rounding to the displayed precision, and SHALL accept any number that appears in the WBS codes, package names or cost descriptions passed in the input context.
+6. IF the Diagnosis_Validator finds a monetary amount, percentage or EVM index (CPI, SPI, TCPI) that is not in the input context, THEN THE Diagnosis_Generator SHALL discard the text, retry once, and if the retry also fails, display a template-based diagnosis built only from the computed values.
 7. IF the LLM_Client call fails or times out, THEN THE Platform SHALL display the template-based diagnosis and a message that tells the user to press "Regenerate" later.
 8. WHEN the user presses "Regenerate", THE Diagnosis_Generator SHALL create a new diagnosis through the LLM_Client, subject to the Session_Rate_Limit.
 9. THE Diagnosis_Generator SHALL not change any progress, cost or metric value stored in the Data_Store.
@@ -359,8 +359,8 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 6. THE project documentation SHALL state that the LLM_Credentials belong to an IAM user whose policy allows only the action `bedrock:InvokeModel`.
 7. IF a Bedrock_Provider call returns an authorization error, THEN THE Platform SHALL display a message that tells the user to check the credentials and the IAM permission, without displaying the credential values or the raw error text.
 8. WHILE Demo_Mode is active for a project, THE Platform SHALL make no call to the Bedrock_Provider for that project.
-6. THE repository SHALL contain only synthetic data.
-7. THE Platform SHALL not store absolute local file paths in committed files or in the Data_Store.
+9. THE repository SHALL contain only synthetic data.
+10. THE Platform SHALL not store absolute local file paths in committed files or in the Data_Store.
 
 ### Requirement 17: Automated tests [Tier 1]
 
@@ -375,7 +375,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 5. THE repository SHALL contain unit tests for the Confidence_Band limits (0.60 and 0.80) in Requirement 5.
 6. THE repository SHALL contain unit tests for the Schema_Validator that cover each error type in Requirement 1.
 7. THE repository SHALL contain a test that checks the Dataset_Generator output against the counts in Requirement 3 (10 projects, at least 2 Flatline, at least 3 Zombie).
-8. THE repository SHALL contain a test for the Diagnosis_Validator in Requirement 12 with one passing and one failing text.
+8. THE repository SHALL contain a test for the Diagnosis_Validator in Requirement 12 with one passing text and one failing text, where the failing text contains a monetary amount, percentage or EVM index (CPI, SPI, TCPI) that is not in the input context, and the passing text contains a WBS code, kilometers or a pipe size that the Diagnosis_Validator does not check.
 9. WHEN the command `pytest -q` runs, THE test suite SHALL run without live LLM calls, without LLM_Credentials and without network access.
 10. THE repository SHALL contain a test that loads the Demo_Portfolio and asserts that the Embedding_Model is not loaded (Requirement 19).
 11. THE repository SHALL contain a test that checks that the Embedding_Cache has one match record for every Demo_Portfolio Cost_Item (Requirement 19).
@@ -482,7 +482,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 6. THE Site_Report SHALL list in section 3 each photo Discrepancy of the period, or state that none exist.
 7. THE Site_Report SHALL list in section 4 the Unmatched Cost_Items of the project, or state that none exist.
 8. THE Site_Report SHALL contain at most 3 recommended actions in section 5.
-9. THE Platform SHALL pass all numbers to the LLM_Client as computed values and SHALL apply the Diagnosis_Validator check to the generated text.
+9. THE Platform SHALL pass all monetary amounts, percentages and EVM indices (CPI, SPI, TCPI) to the LLM_Client as computed values and SHALL apply the Diagnosis_Validator to the generated text, which checks only those three kinds of numbers and accepts any number that appears in the WBS codes, package names or cost descriptions passed in the context.
 10. WHILE Demo_Mode is active, THE Platform SHALL display the Site_Report from the Output_Cache and add the footer "Generado con datos sintéticos".
 11. IF the LLM_Client call fails or the Session_Rate_Limit is reached, THEN THE Platform SHALL display a template-based report built from computed values and a message that tells the user what to do next.
 12. THE Platform SHALL display the generated Site_Report in the app.
