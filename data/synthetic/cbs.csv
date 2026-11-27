@@ -1,0 +1,181 @@
+project_id,description,amount
+P01,Limpieza y calibración con diablo,360061.61
+P01,Ing. de detalle y planos de trazo,173796.50
+P01,Suministro de válvulas de bloqueo y bridas,244014.43
+P01,"Sold. de campo de juntas 12"" SMAW",745261.42
+P01,Flete de tubería y materiales a patio de acopio,190355.68
+P01,Mov. de tierra relleno y compactación de zanja,237098.26
+P01,"Soldadores, consumibles y electrodos",450346.33
+P01,"Compra Tub. acero API 5L 16"" con costura",347947.78
+P01,Prueba hidrostática del ducto,559031.53
+P01,Estudio topográfico del trazo,137322.71
+P01,"Inst. de Tub. 12"" sobre cama de grava",106382.64
+P01,Gestión de permisos ambientales y derecho de vía,133027.56
+P01,Inspección radiográfica de soldaduras,337698.30
+P01,Tendido y bajado de tubería en zanja,151235.00
+P01,Comisionamiento y puesta en operación,390042.29
+P01,Renta de retroexcavadora para zanja,232951.37
+P01,Mov. de tierras apertura de zanja,242880.37
+P01,Cama de grava y colocación de tubería,90193.28
+P02,Estudio geotécnico del sitio,320895.54
+P02,Compra de motocompresor reciprocante,105068.88
+P02,"Montaje de Tub. de proceso 6"" y soportes",493755.16
+P02,Pruebas de funcionamiento de compresores,614934.24
+P02,Cableado de potencia y control,131654.69
+P02,Arranque y entrega a operación,322897.88
+P02,Inst. mecánica de compresores en base,290955.05
+P02,Cimentación de concreto para compresores,85383.82
+P02,Tablero de control y sistema de paro,124340.70
+P02,Ing. de detalle de planta compresora,328740.41
+P02,Grúa y maniobras de izaje,339631.89
+P02,Acero de refuerzo y cimbra,86317.73
+P02,Revisión HAZOP y de seguridad,456168.97
+P02,Inst. de instrumentos y transmisores,198788.20
+P02,Flete marítimo y terrestre de equipos,77806.35
+P02,Suministro de enfriadores y depuradores de succión,182509.27
+P02,Mov. de tierras y plataforma de planta,178015.94
+P02,Comisionamiento de planta,581957.50
+P03,Permisos de acceso a macroperas,654002.98
+P03,"Suministro de codos, tees y accesorios",139987.23
+P03,Mov. de tierras excavación de zanja de línea,180229.99
+P03,"Compra de Tub. de línea 6"" con recubrimiento",205917.97
+P03,Cuadrilla de soldadores y consumibles,437816.73
+P03,Prueba hidrostática de línea de flujo,500725.98
+P03,Radiografía y ultrasonido de soldaduras,443833.27
+P03,Limpieza y secado de línea,732846.10
+P03,Transporte de materiales a la localización,110035.47
+P03,"Sold. de juntas de línea de flujo 6""",661577.69
+P03,Ing. básica y de detalle de línea de flujo,676819.23
+P03,"Inst. de Tub. 20"" en zanja y tapado",823625.98
+P03,Señalización y cinta de advertencia de línea,376022.07
+P03,Tendido de línea de flujo y relleno,434906.96
+P03,Suministro y disposición de agua de prueba,468967.43
+P03,Estudio de ruta y topografía,641557.89
+P03,Entibado y control de agua en zanja,362236.60
+P03,Renta de retroexcavadora y operador,159557.10
+P04,Inst. de separadores y tanques en cimentación,84543.30
+P04,Ing. de detalle de batería de separación,180012.92
+P04,Levantamiento topográfico del predio,283237.55
+P04,Cableado e interconexión de instrumentos,290159.89
+P04,Cimentaciones de concreto para recipientes,467213.07
+P04,Pruebas hidrostáticas de recipientes,170729.80
+P04,Inst. de medidores de flujo y nivel,689693.38
+P04,Permisos y licencias de construcción,478621.27
+P04,Mov. de tierras y nivelación de patio,253441.78
+P04,Suministro de tanques de almacenamiento,319364.06
+P04,Sistema de control y alarmas,289873.84
+P04,Transporte de recipientes a sitio,327714.59
+P04,Sold. de tubería de proceso en patio,218124.79
+P04,Arranque y estabilización de producción,127777.56
+P04,Compra de separador trifásico,202272.59
+P04,Drenajes y fosa de contención,343299.47
+P04,"Prefabricado y montaje de Tub. 4""",150108.29
+P04,Comisionamiento de batería,126682.82
+P05,Gestión de permisos ambientales y derecho de vía,481415.33
+P05,Mov. de tierras apertura de zanja,114508.65
+P05,"Sold. de campo de juntas 12"" SMAW",136866.31
+P05,Mov. de tierra relleno y compactación de zanja,104090.29
+P05,"Soldadores, consumibles y electrodos",309073.27
+P05,Tendido y bajado de tubería en zanja,112204.05
+P05,"Inst. de Tub. 20"" sobre cama de grava",117141.38
+P05,Renta de retroexcavadora para zanja,123461.86
+P05,"Compra Tub. acero API 5L 6"" con costura",769231.96
+P05,Comisionamiento y puesta en operación,191755.57
+P05,Prueba hidrostática del ducto,395678.95
+P05,Flete de tubería y materiales a patio de acopio,328999.61
+P05,Limpieza y calibración con diablo,349028.26
+P05,Ing. de detalle y planos de trazo,359848.59
+P05,Estudio topográfico del trazo,373540.58
+P05,Inspección radiográfica de soldaduras,345496.74
+P05,Suministro de válvulas de bloqueo y bridas,339083.20
+P05,Cama de grava y colocación de tubería,49370.85
+P06,Ing. de detalle de planta compresora,162920.75
+P06,Inst. de instrumentos y transmisores,293311.61
+P06,Cimentación de concreto para compresores,97636.19
+P06,Mov. de tierras y plataforma de planta,123877.52
+P06,Pruebas de funcionamiento de compresores,261636.41
+P06,Compra de motocompresor reciprocante,346301.31
+P06,Arranque y entrega a operación,101772.68
+P06,Acero de refuerzo y cimbra,160739.44
+P06,Suministro de enfriadores y depuradores de succión,268216.41
+P06,Estudio geotécnico del sitio,118832.53
+P06,Tablero de control y sistema de paro,344094.66
+P06,Comisionamiento de planta,129009.73
+P06,Inst. mecánica de compresores en base,315880.15
+P06,Flete marítimo y terrestre de equipos,232434.09
+P06,"Montaje de Tub. de proceso 4"" y soportes",174615.88
+P06,Revisión HAZOP y de seguridad,99638.19
+P06,Cableado de potencia y control,226204.95
+P06,Grúa y maniobras de izaje,247877.50
+P07,Ing. básica y de detalle de línea de flujo,130189.61
+P07,"Inst. de Tub. 4"" en zanja y tapado",167792.11
+P07,Permisos de acceso a macroperas,96287.71
+P07,Estudio de ruta y topografía,127109.76
+P07,"Compra de Tub. de línea 6"" con recubrimiento",167341.32
+P07,Tendido de línea de flujo y relleno,361947.07
+P07,Limpieza y secado de línea,128206.20
+P07,"Sold. de juntas de línea de flujo 10""",248603.67
+P07,Mov. de tierras excavación de zanja de línea,322738.29
+P07,Radiografía y ultrasonido de soldaduras,239851.66
+P07,Transporte de materiales a la localización,238966.36
+P07,Prueba hidrostática de línea de flujo,113873.38
+P07,Renta de retroexcavadora y operador,501494.61
+P07,Cuadrilla de soldadores y consumibles,179915.49
+P07,Suministro y disposición de agua de prueba,165209.77
+P07,Señalización y cinta de advertencia de línea,252712.90
+P07,"Suministro de codos, tees y accesorios",248487.14
+P07,Entibado y control de agua en zanja,219303.88
+P08,Sold. de tubería de proceso en patio,283256.01
+P08,"Prefabricado y montaje de Tub. 10""",263770.65
+P08,Levantamiento topográfico del predio,164033.64
+P08,Inst. de separadores y tanques en cimentación,244287.16
+P08,Drenajes y fosa de contención,120161.80
+P08,Inst. de medidores de flujo y nivel,155677.63
+P08,Sistema de control y alarmas,114477.14
+P08,Compra de separador trifásico,157302.67
+P08,Transporte de recipientes a sitio,106448.28
+P08,Mov. de tierras y nivelación de patio,185178.19
+P08,Pruebas hidrostáticas de recipientes,205375.98
+P08,Ing. de detalle de batería de separación,100466.10
+P08,Arranque y estabilización de producción,226858.23
+P08,Cimentaciones de concreto para recipientes,172738.98
+P08,Comisionamiento de batería,217484.91
+P08,Suministro de tanques de almacenamiento,182869.03
+P08,Cableado e interconexión de instrumentos,202508.13
+P08,Permisos y licencias de construcción,165746.77
+P09,Flete de tubería y materiales a patio de acopio,72670.70
+P09,Ing. de detalle y planos de trazo,124856.68
+P09,Gestión de permisos ambientales y derecho de vía,113594.18
+P09,Inspección radiográfica de soldaduras,90506.27
+P09,"Inst. de Tub. 6"" sobre cama de grava",118736.58
+P09,Limpieza y calibración con diablo,54723.58
+P09,"Compra Tub. acero API 5L 8"" con costura",65962.58
+P09,Mov. de tierra relleno y compactación de zanja,356884.96
+P09,"Sold. de campo de juntas 20"" SMAW",110060.15
+P09,Prueba hidrostática del ducto,65439.53
+P09,Tendido y bajado de tubería en zanja,245434.64
+P09,Renta de retroexcavadora para zanja,268695.58
+P09,Comisionamiento y puesta en operación,87792.29
+P09,Estudio topográfico del trazo,76653.12
+P09,Mov. de tierras apertura de zanja,269416.90
+P09,Suministro de válvulas de bloqueo y bridas,87306.59
+P09,"Soldadores, consumibles y electrodos",45941.13
+P09,Cama de grava y colocación de tubería,232371.05
+P10,Señalización y cinta de advertencia de línea,161546.72
+P10,"Sold. de juntas de línea de flujo 12""",167841.08
+P10,Suministro y disposición de agua de prueba,132264.32
+P10,Entibado y control de agua en zanja,52527.91
+P10,Radiografía y ultrasonido de soldaduras,204220.28
+P10,"Inst. de Tub. 10"" en zanja y tapado",168702.33
+P10,Ing. básica y de detalle de línea de flujo,114110.08
+P10,Limpieza y secado de línea,234606.48
+P10,Permisos de acceso a macroperas,212862.59
+P10,Transporte de materiales a la localización,128096.88
+P10,Mov. de tierras excavación de zanja de línea,65244.90
+P10,"Suministro de codos, tees y accesorios",135365.11
+P10,"Compra de Tub. de línea 24"" con recubrimiento",106360.44
+P10,Renta de retroexcavadora y operador,63593.48
+P10,Estudio de ruta y topografía,74991.30
+P10,Prueba hidrostática de línea de flujo,165138.57
+P10,Tendido de línea de flujo y relleno,196934.71
+P10,Cuadrilla de soldadores y consumibles,337289.79

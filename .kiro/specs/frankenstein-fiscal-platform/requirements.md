@@ -50,7 +50,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 - **Dataset_Generator**: The script `scripts/generate_synthetic.py` that creates the Demo_Portfolio data files. The Dataset_Generator does not create photos.
 - **Currency**: United States dollars (USD), the single currency of every monetary amount in the Platform.
 - **Demo_Photo**: A free-license stock image or AI-generated image that the project owner adds manually to `data/photos/`.
-- **Photo_Metadata_File**: The file `data/photos/metadata.json` that records, for each Demo_Photo, its source, license, AI-generated flag, linked project, linked Work_Package and visible progress.
+- **Photo_Metadata_File**: The file `data/photos/metadata.json` that records, for each Demo_Photo, its source, license, AI-generated flag, linked project, linked Work_Package, visible progress (the human expert ground-truth estimate), reported progress (the synthetic contractor report) and a description.
 - **Embedding_Model**: The small multilingual sentence-transformers model (`paraphrase-multilingual-MiniLM-L12-v2`) that runs on CPU only.
 - **Embedding_Cache**: The precomputed Demo_Portfolio embeddings and matches stored in `data/synthetic/cache/`.
 - **Memory_Limit**: The approximately 1 GB RAM available to the Platform on Streamlit Community Cloud.
@@ -139,8 +139,8 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 4. THE Dataset_Generator SHALL produce a portfolio in which, at the Status_Date of 2026-11-30, at least 2 projects are classified Flatline, at least 3 projects are classified Zombie, and at least 1 project is classified Alive, using the Threshold_Config values.
 5. THE Dataset_Generator SHALL produce a fixed output for a given random seed.
 6. THE Dataset_Generator SHALL include in each CBS_File a ground-truth column or companion file that maps each Cost_Item to its intended Work_Package, for use in matching tests.
-7. WHEN the Dataset_Generator runs, THE Dataset_Generator SHALL read the Photo_Metadata_File and set the `percent_complete` of each linked Work_Package to a value more than 15 percentage points above the visible progress recorded for its Demo_Photo.
-8. THE Photo_Metadata_File SHALL record for each Demo_Photo the file name, the source, the license, an AI-generated flag, the linked project id, the linked `wbs_code` and the visible progress from 0 to 100.
+7. WHEN the Dataset_Generator runs, THE Dataset_Generator SHALL read the Photo_Metadata_File and set the `percent_complete` of each photo-linked Work_Package to the `reported_progress` of its Photo_Metadata_File entry, unchanged, using the project ids P01 to P10 so that P01, P03, P05 and P07 match the Photo_Metadata_File entries.
+8. THE Photo_Metadata_File SHALL record for each Demo_Photo the file name, the source, the license, an AI-generated flag, the linked project id, the linked `wbs_code`, the `visible_progress` from 0 to 100 as the human expert ground-truth estimate, the `reported_progress` from 0 to 100 as the synthetic contractor report, and a description.
 9. THE repository SHALL contain at least one Demo_Photo in `data/photos/`, added manually as a free-license stock image or an AI-generated image, and labeled in the Photo_Metadata_File.
 10. IF the Photo_Metadata_File is missing or has no entry with a linked project and `wbs_code`, THEN THE Dataset_Generator SHALL stop with a message that names the missing metadata and tells the owner to add it.
 11. THE Dataset_Generator SHALL write the Status_Date 2026-11-30 into the dataset.
@@ -344,6 +344,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 9. IF an error occurs, THEN THE Platform SHALL display a message in a friendly, lightly humorous tone that states what happened and what the user should do next.
 10. IF an unexpected exception occurs in a page, THEN THE Platform SHALL display a friendly message with a next step and SHALL not display a raw stack trace.
 11. WHEN a page has no data to show, THE Platform SHALL display an empty-state message with a link or instruction for the next action.
+12. WHILE Demo_Mode is active, THE Platform SHALL label all Demo_Portfolio data shown in the UI with the text "Synthetic demo scenario".
 
 ### Requirement 16: Secrets, synthetic data and configuration [Tier 1]
 
@@ -379,7 +380,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 9. WHEN the command `pytest -q` runs, THE test suite SHALL run without live LLM calls, without LLM_Credentials and without network access.
 10. THE repository SHALL contain a test that loads the Demo_Portfolio and asserts that the Embedding_Model is not loaded (Requirement 19).
 11. THE repository SHALL contain a test that checks that the Embedding_Cache has one match record for every Demo_Portfolio Cost_Item (Requirement 19).
-12. THE repository SHALL contain a test that checks that the Dataset_Generator sets the reported percent of each Demo_Photo-linked Work_Package more than 15 points above the visible progress in the Photo_Metadata_File (Requirement 3).
+12. THE repository SHALL contain a test that checks that the Dataset_Generator sets the `percent_complete` of each Demo_Photo-linked Work_Package equal to the `reported_progress` in the Photo_Metadata_File, without requiring a Discrepancy for every photo (Requirement 3).
 13. THE repository SHALL contain a session-isolation test that applies writes (upload, demo load, reassignment, Progress_Report) in one Session and asserts that the Data_Store of a second Session, the Embedding_Cache and the Output_Cache stay unchanged (Requirement 14).
 
 ### Requirement 18: Deployment on Streamlit Community Cloud [Tier 1]
@@ -434,8 +435,10 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 9. WHILE Demo_Mode is active for the project of the demo photo, THE Platform SHALL show the photo check result from the Output_Cache.
 10. IF the LLM_Client call fails or the photo format is unsupported, THEN THE Platform SHALL keep the photo stored and display a message that tells the user to retry or to upload a JPG or PNG file.
 11. IF the Visible_Progress returned by the LLM_Client is outside 0 to 100 or missing, THEN THE Vision_Analyzer SHALL discard the result and display a message that tells the user to retry.
-12. THE Output_Cache SHALL contain, for each Demo_Photo listed in the Photo_Metadata_File, a photo check whose Visible_Progress equals the visible progress in the Photo_Metadata_File and that produces a Discrepancy against the reported percent complete set by the Dataset_Generator (Requirement 3).
+12. THE Output_Cache SHALL contain, for each Demo_Photo listed in the Photo_Metadata_File, a photo check that stores the real output of the Bedrock vision model run on that photo, with the model id recorded as provenance, and never a value copied from the Photo_Metadata_File. THE Platform SHALL show the AI Visible_Progress next to the human ground-truth `visible_progress` from the Photo_Metadata_File, and SHALL compute the Discrepancy from the AI Visible_Progress against the reported percent complete (Requirement 3).
 13. FOR ALL pairs of reported percent and Visible_Progress from 0 to 100, THE Platform SHALL flag a Discrepancy if and only if reported minus Visible_Progress is greater than 15 (property of the discrepancy rule).
+14. THE cache generation script SHALL call the real Bedrock vision model for each Demo_Photo, SHALL record the model id with each cached photo check, and SHALL not use the `visible_progress` of the Photo_Metadata_File as the cached value (integrity rule).
+15. THE Platform SHALL label every demo photo check shown in the UI with the text "Synthetic demo scenario".
 
 ### Requirement 21: Progress report form [Tier 2]
 

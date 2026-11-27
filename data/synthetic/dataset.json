@@ -1,0 +1,58 @@
+{
+  "status_date": "2026-11-30",
+  "currency": "USD",
+  "seed": 42,
+  "label": "Synthetic demo scenario",
+  "projects": [
+    {
+      "project_id": "P01",
+      "name": "Gasoducto Troncal Sintético Alfa",
+      "type": "pipeline"
+    },
+    {
+      "project_id": "P02",
+      "name": "Planta Compresora Sintética Beta",
+      "type": "compressor_plant"
+    },
+    {
+      "project_id": "P03",
+      "name": "Línea de Flujo Sintética Gamma",
+      "type": "flowline"
+    },
+    {
+      "project_id": "P04",
+      "name": "Batería de Separación Sintética Delta",
+      "type": "separation_battery"
+    },
+    {
+      "project_id": "P05",
+      "name": "Oleoducto Sintético Épsilon",
+      "type": "pipeline"
+    },
+    {
+      "project_id": "P06",
+      "name": "Planta Compresora Sintética Zeta",
+      "type": "compressor_plant"
+    },
+    {
+      "project_id": "P07",
+      "name": "Línea de Flujo Sintética Eta",
+      "type": "flowline"
+    },
+    {
+      "project_id": "P08",
+      "name": "Batería de Separación Sintética Theta",
+      "type": "separation_battery"
+    },
+    {
+      "project_id": "P09",
+      "name": "Gasoducto Sintético Iota",
+      "type": "pipeline"
+    },
+    {
+      "project_id": "P10",
+      "name": "Línea de Flujo Sintética Kappa",
+      "type": "flowline"
+    }
+  ]
+}

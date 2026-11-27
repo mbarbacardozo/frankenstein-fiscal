@@ -1,0 +1,11 @@
+project_id,name,type
+P01,Gasoducto Troncal Sintético Alfa,pipeline
+P02,Planta Compresora Sintética Beta,compressor_plant
+P03,Línea de Flujo Sintética Gamma,flowline
+P04,Batería de Separación Sintética Delta,separation_battery
+P05,Oleoducto Sintético Épsilon,pipeline
+P06,Planta Compresora Sintética Zeta,compressor_plant
+P07,Línea de Flujo Sintética Eta,flowline
+P08,Batería de Separación Sintética Theta,separation_battery
+P09,Gasoducto Sintético Iota,pipeline
+P10,Línea de Flujo Sintética Kappa,flowline

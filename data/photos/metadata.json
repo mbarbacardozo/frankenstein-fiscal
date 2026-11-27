@@ -1,0 +1,46 @@
+[
+  {
+    "file": "P03_3.2.jpg",
+    "source": "https://www.pexels.com/ (photographer: Estonian Stalker, photo id 10965346)",
+    "license": "Pexels License (free to use, no attribution required)",
+    "ai_generated": false,
+    "project_id": "P03",
+    "wbs_code": "3.2",
+    "visible_progress": 5,
+    "description": "Open trench excavated, no pipe laid yet; industrial stacks in the background.",
+    "reported_progress": 80
+  },
+  {
+    "file": "P01_2.2.jpg",
+    "source": "https://www.pexels.com/ (photographer: D. Goug, photo id 37627673)",
+    "license": "Pexels License (free to use, no attribution required)",
+    "ai_generated": false,
+    "project_id": "P01",
+    "wbs_code": "2.2",
+    "visible_progress": 60,
+    "description": "Pipe laid on gravel bedding along the trench, not yet backfilled.",
+    "reported_progress": 60
+  },
+  {
+    "file": "P05_2.2.jpg",
+    "source": "https://www.pexels.com/ (photographer: D. Goug, photo id 37627672)",
+    "license": "Pexels License (free to use, no attribution required)",
+    "ai_generated": false,
+    "project_id": "P05",
+    "wbs_code": "2.2",
+    "visible_progress": 25,
+    "description": "Long trench with gravel bedding; pipe installed only in the foreground, pipe stock waiting on site.",
+    "reported_progress": 35
+  },
+  {
+    "file": "P07_3.1.jpg",
+    "source": "https://www.pexels.com/ (photographer: Jan Zakelj, photo id 13628574)",
+    "license": "Pexels License (free to use, no attribution required)",
+    "ai_generated": false,
+    "project_id": "P07",
+    "wbs_code": "3.1",
+    "visible_progress": 50,
+    "description": "Backhoe excavating trench; yellow PE gas pipe entering the trench.",
+    "reported_progress": 55
+  }
+]

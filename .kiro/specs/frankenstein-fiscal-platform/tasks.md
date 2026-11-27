@@ -14,7 +14,7 @@ Sequencing notes:
 
 ## Tasks
 
-- [ ] 1. Project scaffolding and configuration
+- [x] 1. Project scaffolding and configuration
   - [x] 1.1 Create project structure, Threshold_Config and shared record types
     - Create `app/`, `app/pages/`, `src/`, `scripts/`, `tests/tier1/`, `tests/tier2/`, `data/synthetic/cache/`, `data/photos/`, `.streamlit/`
     - Write `src/config.py` with thresholds 0.95/0.85/1.15, band limits 0.80/0.60, discrepancy margin 15, Session_Rate_Limit, `MAX_SESSIONS`=20, `SESSION_TTL_SECONDS`=1800, `SESSION_DB_MODE`, Embedding_Model name, Bedrock provider and model ids, default Status_Date 2026-11-30
@@ -22,18 +22,18 @@ Sequencing notes:
     - Add `pytest.ini` (markers for tier1/tier2) and keep `data/app.db`, `.env` and `.streamlit/secrets.toml` in `.gitignore`
     - _Requirements: 9.7, 14.6, 16.3, 16.5, 19.6, 19.7_
 
-  - [ ] 1.2 Create shared Hypothesis strategies
+  - [x] 1.2 Create shared Hypothesis strategies
     - Write `tests/strategies.py` with `percent()`, `money()`, `date_pair()`, `work_package()`, `cost_item()`, `project_inputs()`, `match_score()`
     - Register a Hypothesis profile with 100 examples and no network access
     - _Requirements: 17.2, 17.9_
 
 - [ ] 2. Synthetic dataset generator and caches
-  - [ ] 2.1 Implement the Dataset_Generator and photo metadata handling
+  - [x] 2.1 Implement the Dataset_Generator and photo metadata handling
     - Write `scripts/generate_synthetic.py` with a fixed seed: 10 projects (pipelines, flowlines, compressor plants, separation batteries), WBS and CBS CSV files, USD amounts, Currency "USD", Status_Date 2026-11-30 stored with the dataset
     - Write Spanish Cost_Item descriptions with abbreviations ("Sold.", "Mov.", "Inst.", "Tub.") and a ground-truth mapping file
     - Choose project parameters so the portfolio has at least 2 Flatline, 3 Zombie and 1 Alive project
-    - Read `data/photos/metadata.json`; stop with a clear message if it is missing or has no entry with project and `wbs_code`; set linked package `percent_complete` more than 15 points above `visible_progress`
-    - Add the Photo_Metadata_File with the required fields (file, source, license, ai_generated, project_id, wbs_code, visible_progress) and a README note for adding at least one Demo_Photo manually
+    - Read `data/photos/metadata.json`; stop with a clear message if it is missing or has no entry with project and `wbs_code`; set each linked package `percent_complete` to the entry's `reported_progress`, unchanged (project ids P01-P10 so P01, P03, P05, P07 match the metadata)
+    - Add the Photo_Metadata_File with the required fields (file, source, license, ai_generated, project_id, wbs_code, visible_progress as the human expert ground truth, reported_progress as the synthetic contractor report, description) and a README note for adding at least one Demo_Photo manually
     - Use synthetic data only
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11, 3.12, 3.13_
 
@@ -45,24 +45,26 @@ Sequencing notes:
 
   - [ ] 2.3 Create the Output_Cache script skeleton and photo checks
     - Write `scripts/generate_output_cache.py` with sections `diagnoses`, `photo_checks`, `site_reports` and the JSON file layouts keyed by `project_id` (plus `wbs_code` for photo checks)
-    - Implement the `photo_checks` section from the Photo_Metadata_File: Visible_Progress equals the metadata value and the result produces a Discrepancy against the generated reported percent
+    - Implement the `photo_checks` section so that, for each Demo_Photo, it calls the real Bedrock vision model (`llm.analyze_image`) and stores the real AI Visible_Progress, description, model id and the discrepancy flag computed with `is_discrepancy(reported, AI value)`
+    - Integrity rule: never copy `visible_progress` from the Photo_Metadata_File into the cache; the script records the model id with each entry
+    - Label cached photo checks as "Synthetic demo scenario"
     - Leave `diagnoses` and `site_reports` to tasks 8.6 and 14.3
-    - _Requirements: 13.1, 20.12_
+    - _Requirements: 13.1, 20.12, 20.14, 20.15_
 
   - [ ] 2.4 Write unit tests for the dataset generator output
     - Test 10 projects, at least 2 Flatline, at least 3 Zombie, at least 1 Alive at 2026-11-30 using the EVM engine and Threshold_Config
     - Test fixed output for a fixed seed, USD currency, Status_Date value, Spanish abbreviations present, ground truth covers every Cost_Item
-    - Test that each photo-linked Work_Package has reported percent more than 15 points above the metadata visible progress
+    - Test that each photo-linked Work_Package `percent_complete` equals `reported_progress` in the metadata (no Discrepancy required for every photo)
     - _Requirements: 17.7, 17.12, 3.4, 3.5, 3.7, 3.11, 3.12_
 
   - [ ] 2.5 Write unit tests for the caches
     - Test exactly one match record per Demo_Portfolio Cost_Item in the Embedding_Cache
     - Test that every cached band equals `band_for_score(score)` and that match accuracy against ground truth is at least 85 percent on High and Review bands combined
-    - Test that each photo check entry has a Discrepancy per the margin
-    - _Requirements: 17.11, 19.12, 4.10, 20.12_
+    - Test that each photo check entry has an AI Visible_Progress that is present and within 0-100, carries the model id, and has a discrepancy flag equal to `is_discrepancy(reported, AI value, margin)`; do not assert equality with the metadata `visible_progress`
+    - _Requirements: 17.11, 19.12, 4.10, 20.12, 20.14_
 
 - [ ] 3. EVM engine with required tests
-  - [ ] 3.1 Implement project and package metrics in `src/evm.py`
+  - [x] 3.1 Implement project and package metrics in `src/evm.py`
     - Pure, typed functions: `compute_package_metrics`, `compute_project_metrics` with BAC, PV (linear, clamped 0 to 1), EV, AC (matched per package, unmatched in project AC), CV, SV, CPI, SPI, EAC, ETC, VAC, TCPI
     - Return `None` for every Undefined_Metric and never raise on zero denominators
     - Raise `ValueError` naming the field for negative amounts or percent outside 0 to 100
@@ -114,7 +116,7 @@ Sequencing notes:
     - **Validates: Requirements 11.4**
 
 - [ ] 4. File I/O and semantic matching
-  - [ ] 4.1 Implement Schema_Validator, File_Parser and File_Printer in `src/io.py`
+  - [x] 4.1 Implement Schema_Validator, File_Parser and File_Printer in `src/io.py`
     - `validate_wbs`, `validate_cbs` (known project ids), `parse_wbs_file`, `parse_cbs_file` for CSV and .xlsx, `print_wbs`, `print_cbs`
     - Return the complete error list with row, column and message; reject non-CSV/.xlsx files with a message naming accepted formats
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.10, 1.12_
@@ -143,7 +145,7 @@ Sequencing notes:
     - **Property 5: Unknown project_id detection**
     - **Validates: Requirements 1.8**
 
-  - [ ] 4.8 Implement matching core in `src/matching.py`
+  - [x] 4.8 Implement matching core in `src/matching.py`
     - `band_for_score` from Threshold_Config; cosine top-1 matcher over in-memory records; one `MatchRecord` per Cost_Item; no packages means all Unmatched; manual matches preserved
     - Lazy `st.cache_resource` Embedding_Model loader on CPU, imported only on the live path
     - Cache path reads the Embedding_Cache without importing `sentence_transformers`, and marks matching pending when a cache entry is missing
@@ -171,7 +173,7 @@ Sequencing notes:
     - **Validates: Requirements 6.3, 6.4, 6.5**
 
 - [ ] 5. Per-session Data_Store
-  - [ ] 5.1 Implement `src/db.py` with SessionStore and SessionRegistry
+  - [x] 5.1 Implement `src/db.py` with SessionStore and SessionRegistry
     - `init_schema` for projects, work packages, cost items, matches, progress reports and photo checks
     - `get_store`, `close_store`, `evict_expired` with `MAX_SESSIONS` and idle TTL, LRU eviction, in-memory default and optional temp-file mode with cleanup at process start
     - Data access functions that all take a `SessionStore`, and `run_in_transaction` holding `store.lock` with rollback on error
@@ -253,7 +255,7 @@ Sequencing notes:
     - _Requirements: 8.5, 10.6, 10.8_
 
 - [ ] 8. Diagnosis, LLM client and validator
-  - [ ] 8.1 Implement `src/llm.py` with the Bedrock provider
+  - [x] 8.1 Implement `src/llm.py` with the Bedrock provider
     - `generate_text` and `analyze_image` through the boto3 `bedrock-runtime` Converse API; provider and model ids from Threshold_Config
     - Credentials only from environment variables or `st.secrets`; message for missing credentials; `LLMAuthError` with a sanitized message (no key values or raw error text)
     - Session_Rate_Limit counter per session
@@ -294,12 +296,14 @@ Sequencing notes:
   - [ ] 9.2 Implement `src/i18n.py` and `app/chrome.py`
     - `STRINGS` with English and Spanish for every key, `t(key, lang)`, English default, sidebar EN/ES toggle in session state
     - `fiscal_fantasma(page_key, lang)` one-line caption, `friendly_error(exc, lang)` that logs internally and shows a humorous message with a next step and no stack trace, empty-state helper
-    - _Requirements: 15.2, 15.4, 15.5, 15.6, 15.7, 15.8, 15.9, 15.10, 15.11_
+    - `demo_label(lang)` helper that renders the "Synthetic demo scenario" label, with an i18n key in English and Spanish
+    - _Requirements: 15.2, 15.4, 15.5, 15.6, 15.7, 15.8, 15.9, 15.10, 15.11, 15.12_
 
   - [ ] 9.3 Apply the theme, i18n, ghost and error wrapper to the Tier 1 pages
     - Update `Home.py` and pages 1, 2 and 3 to use `t()`, `fiscal_fantasma`, the language toggle, and the page-level `friendly_error` wrapper
     - Keep Spanish synthetic descriptions unchanged
-    - _Requirements: 15.2, 15.5, 15.6, 15.8, 15.10, 15.11_
+    - Show the "Synthetic demo scenario" label on pages that display Demo_Portfolio data while Demo_Mode is active
+    - _Requirements: 15.2, 15.5, 15.6, 15.8, 15.10, 15.11, 15.12_
 
   - [ ]* 9.4 Write property test for i18n completeness and selection
     - **Property 22: i18n completeness and selection**
@@ -344,8 +348,9 @@ Sequencing notes:
     - **Validates: Requirements 20.4, 20.5, 20.13**
 
   - [ ] 12.4 Build `app/pages/4_Inspeccion_visual.py`
-    - Photo and Work_Package selection, analysis action, result with reported percent, Visible_Progress, difference and Discrepancy flag, evidence-only wording
-    - _Requirements: 20.1, 20.2, 20.7, 20.8, 20.9, 20.10, 20.11_
+    - Photo and Work_Package selection, analysis action, result with reported percent, AI Visible_Progress shown next to the human ground-truth `visible_progress` from the Photo_Metadata_File, difference and Discrepancy flag computed from the AI value, evidence-only wording
+    - Show the "Synthetic demo scenario" label on demo photo checks
+    - _Requirements: 20.1, 20.2, 20.7, 20.8, 20.9, 20.10, 20.11, 20.12, 20.15_
 
   - [ ] 12.5 Pass photo Discrepancy into the diagnosis on the detail page
     - Update `app/pages/3_Control_EVM.py` and `build_context` call so the latest `DiscrepancyInfo` is included in the diagnosis context

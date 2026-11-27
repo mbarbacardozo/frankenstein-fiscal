@@ -1,0 +1,181 @@
+project_id,cbs_row,description,wbs_code
+P01,1,Limpieza y calibración con diablo,3.2
+P01,2,Ing. de detalle y planos de trazo,1.1
+P01,3,Suministro de válvulas de bloqueo y bridas,1.2
+P01,4,"Sold. de campo de juntas 12"" SMAW",3.1
+P01,5,Flete de tubería y materiales a patio de acopio,1.2
+P01,6,Mov. de tierra relleno y compactación de zanja,2.1
+P01,7,"Soldadores, consumibles y electrodos",3.1
+P01,8,"Compra Tub. acero API 5L 16"" con costura",1.2
+P01,9,Prueba hidrostática del ducto,3.2
+P01,10,Estudio topográfico del trazo,1.1
+P01,11,"Inst. de Tub. 12"" sobre cama de grava",2.2
+P01,12,Gestión de permisos ambientales y derecho de vía,1.1
+P01,13,Inspección radiográfica de soldaduras,3.1
+P01,14,Tendido y bajado de tubería en zanja,2.2
+P01,15,Comisionamiento y puesta en operación,3.2
+P01,16,Renta de retroexcavadora para zanja,2.1
+P01,17,Mov. de tierras apertura de zanja,2.1
+P01,18,Cama de grava y colocación de tubería,2.2
+P02,1,Estudio geotécnico del sitio,1.1
+P02,2,Compra de motocompresor reciprocante,1.2
+P02,3,"Montaje de Tub. de proceso 6"" y soportes",2.2
+P02,4,Pruebas de funcionamiento de compresores,3.2
+P02,5,Cableado de potencia y control,3.1
+P02,6,Arranque y entrega a operación,3.2
+P02,7,Inst. mecánica de compresores en base,2.2
+P02,8,Cimentación de concreto para compresores,2.1
+P02,9,Tablero de control y sistema de paro,3.1
+P02,10,Ing. de detalle de planta compresora,1.1
+P02,11,Grúa y maniobras de izaje,2.2
+P02,12,Acero de refuerzo y cimbra,2.1
+P02,13,Revisión HAZOP y de seguridad,1.1
+P02,14,Inst. de instrumentos y transmisores,3.1
+P02,15,Flete marítimo y terrestre de equipos,1.2
+P02,16,Suministro de enfriadores y depuradores de succión,1.2
+P02,17,Mov. de tierras y plataforma de planta,2.1
+P02,18,Comisionamiento de planta,3.2
+P03,1,Permisos de acceso a macroperas,1.1
+P03,2,"Suministro de codos, tees y accesorios",1.2
+P03,3,Mov. de tierras excavación de zanja de línea,3.1
+P03,4,"Compra de Tub. de línea 6"" con recubrimiento",1.2
+P03,5,Cuadrilla de soldadores y consumibles,2.1
+P03,6,Prueba hidrostática de línea de flujo,2.2
+P03,7,Radiografía y ultrasonido de soldaduras,2.1
+P03,8,Limpieza y secado de línea,2.2
+P03,9,Transporte de materiales a la localización,1.2
+P03,10,"Sold. de juntas de línea de flujo 6""",2.1
+P03,11,Ing. básica y de detalle de línea de flujo,1.1
+P03,12,"Inst. de Tub. 20"" en zanja y tapado",3.2
+P03,13,Señalización y cinta de advertencia de línea,3.2
+P03,14,Tendido de línea de flujo y relleno,3.2
+P03,15,Suministro y disposición de agua de prueba,2.2
+P03,16,Estudio de ruta y topografía,1.1
+P03,17,Entibado y control de agua en zanja,3.1
+P03,18,Renta de retroexcavadora y operador,3.1
+P04,1,Inst. de separadores y tanques en cimentación,2.2
+P04,2,Ing. de detalle de batería de separación,1.1
+P04,3,Levantamiento topográfico del predio,1.1
+P04,4,Cableado e interconexión de instrumentos,3.1
+P04,5,Cimentaciones de concreto para recipientes,2.1
+P04,6,Pruebas hidrostáticas de recipientes,3.2
+P04,7,Inst. de medidores de flujo y nivel,3.1
+P04,8,Permisos y licencias de construcción,1.1
+P04,9,Mov. de tierras y nivelación de patio,2.1
+P04,10,Suministro de tanques de almacenamiento,1.2
+P04,11,Sistema de control y alarmas,3.1
+P04,12,Transporte de recipientes a sitio,1.2
+P04,13,Sold. de tubería de proceso en patio,2.2
+P04,14,Arranque y estabilización de producción,3.2
+P04,15,Compra de separador trifásico,1.2
+P04,16,Drenajes y fosa de contención,2.1
+P04,17,"Prefabricado y montaje de Tub. 4""",2.2
+P04,18,Comisionamiento de batería,3.2
+P05,1,Gestión de permisos ambientales y derecho de vía,1.1
+P05,2,Mov. de tierras apertura de zanja,2.1
+P05,3,"Sold. de campo de juntas 12"" SMAW",3.1
+P05,4,Mov. de tierra relleno y compactación de zanja,2.1
+P05,5,"Soldadores, consumibles y electrodos",3.1
+P05,6,Tendido y bajado de tubería en zanja,2.2
+P05,7,"Inst. de Tub. 20"" sobre cama de grava",2.2
+P05,8,Renta de retroexcavadora para zanja,2.1
+P05,9,"Compra Tub. acero API 5L 6"" con costura",1.2
+P05,10,Comisionamiento y puesta en operación,3.2
+P05,11,Prueba hidrostática del ducto,3.2
+P05,12,Flete de tubería y materiales a patio de acopio,1.2
+P05,13,Limpieza y calibración con diablo,3.2
+P05,14,Ing. de detalle y planos de trazo,1.1
+P05,15,Estudio topográfico del trazo,1.1
+P05,16,Inspección radiográfica de soldaduras,3.1
+P05,17,Suministro de válvulas de bloqueo y bridas,1.2
+P05,18,Cama de grava y colocación de tubería,2.2
+P06,1,Ing. de detalle de planta compresora,1.1
+P06,2,Inst. de instrumentos y transmisores,3.1
+P06,3,Cimentación de concreto para compresores,2.1
+P06,4,Mov. de tierras y plataforma de planta,2.1
+P06,5,Pruebas de funcionamiento de compresores,3.2
+P06,6,Compra de motocompresor reciprocante,1.2
+P06,7,Arranque y entrega a operación,3.2
+P06,8,Acero de refuerzo y cimbra,2.1
+P06,9,Suministro de enfriadores y depuradores de succión,1.2
+P06,10,Estudio geotécnico del sitio,1.1
+P06,11,Tablero de control y sistema de paro,3.1
+P06,12,Comisionamiento de planta,3.2
+P06,13,Inst. mecánica de compresores en base,2.2
+P06,14,Flete marítimo y terrestre de equipos,1.2
+P06,15,"Montaje de Tub. de proceso 4"" y soportes",2.2
+P06,16,Revisión HAZOP y de seguridad,1.1
+P06,17,Cableado de potencia y control,3.1
+P06,18,Grúa y maniobras de izaje,2.2
+P07,1,Ing. básica y de detalle de línea de flujo,1.1
+P07,2,"Inst. de Tub. 4"" en zanja y tapado",3.2
+P07,3,Permisos de acceso a macroperas,1.1
+P07,4,Estudio de ruta y topografía,1.1
+P07,5,"Compra de Tub. de línea 6"" con recubrimiento",1.2
+P07,6,Tendido de línea de flujo y relleno,3.2
+P07,7,Limpieza y secado de línea,2.2
+P07,8,"Sold. de juntas de línea de flujo 10""",2.1
+P07,9,Mov. de tierras excavación de zanja de línea,3.1
+P07,10,Radiografía y ultrasonido de soldaduras,2.1
+P07,11,Transporte de materiales a la localización,1.2
+P07,12,Prueba hidrostática de línea de flujo,2.2
+P07,13,Renta de retroexcavadora y operador,3.1
+P07,14,Cuadrilla de soldadores y consumibles,2.1
+P07,15,Suministro y disposición de agua de prueba,2.2
+P07,16,Señalización y cinta de advertencia de línea,3.2
+P07,17,"Suministro de codos, tees y accesorios",1.2
+P07,18,Entibado y control de agua en zanja,3.1
+P08,1,Sold. de tubería de proceso en patio,2.2
+P08,2,"Prefabricado y montaje de Tub. 10""",2.2
+P08,3,Levantamiento topográfico del predio,1.1
+P08,4,Inst. de separadores y tanques en cimentación,2.2
+P08,5,Drenajes y fosa de contención,2.1
+P08,6,Inst. de medidores de flujo y nivel,3.1
+P08,7,Sistema de control y alarmas,3.1
+P08,8,Compra de separador trifásico,1.2
+P08,9,Transporte de recipientes a sitio,1.2
+P08,10,Mov. de tierras y nivelación de patio,2.1
+P08,11,Pruebas hidrostáticas de recipientes,3.2
+P08,12,Ing. de detalle de batería de separación,1.1
+P08,13,Arranque y estabilización de producción,3.2
+P08,14,Cimentaciones de concreto para recipientes,2.1
+P08,15,Comisionamiento de batería,3.2
+P08,16,Suministro de tanques de almacenamiento,1.2
+P08,17,Cableado e interconexión de instrumentos,3.1
+P08,18,Permisos y licencias de construcción,1.1
+P09,1,Flete de tubería y materiales a patio de acopio,1.2
+P09,2,Ing. de detalle y planos de trazo,1.1
+P09,3,Gestión de permisos ambientales y derecho de vía,1.1
+P09,4,Inspección radiográfica de soldaduras,3.1
+P09,5,"Inst. de Tub. 6"" sobre cama de grava",2.2
+P09,6,Limpieza y calibración con diablo,3.2
+P09,7,"Compra Tub. acero API 5L 8"" con costura",1.2
+P09,8,Mov. de tierra relleno y compactación de zanja,2.1
+P09,9,"Sold. de campo de juntas 20"" SMAW",3.1
+P09,10,Prueba hidrostática del ducto,3.2
+P09,11,Tendido y bajado de tubería en zanja,2.2
+P09,12,Renta de retroexcavadora para zanja,2.1
+P09,13,Comisionamiento y puesta en operación,3.2
+P09,14,Estudio topográfico del trazo,1.1
+P09,15,Mov. de tierras apertura de zanja,2.1
+P09,16,Suministro de válvulas de bloqueo y bridas,1.2
+P09,17,"Soldadores, consumibles y electrodos",3.1
+P09,18,Cama de grava y colocación de tubería,2.2
+P10,1,Señalización y cinta de advertencia de línea,3.2
+P10,2,"Sold. de juntas de línea de flujo 12""",2.1
+P10,3,Suministro y disposición de agua de prueba,2.2
+P10,4,Entibado y control de agua en zanja,3.1
+P10,5,Radiografía y ultrasonido de soldaduras,2.1
+P10,6,"Inst. de Tub. 10"" en zanja y tapado",3.2
+P10,7,Ing. básica y de detalle de línea de flujo,1.1
+P10,8,Limpieza y secado de línea,2.2
+P10,9,Permisos de acceso a macroperas,1.1
+P10,10,Transporte de materiales a la localización,1.2
+P10,11,Mov. de tierras excavación de zanja de línea,3.1
+P10,12,"Suministro de codos, tees y accesorios",1.2
+P10,13,"Compra de Tub. de línea 24"" con recubrimiento",1.2
+P10,14,Renta de retroexcavadora y operador,3.1
+P10,15,Estudio de ruta y topografía,1.1
+P10,16,Prueba hidrostática de línea de flujo,2.2
+P10,17,Tendido de línea de flujo y relleno,3.2
+P10,18,Cuadrilla de soldadores y consumibles,2.1

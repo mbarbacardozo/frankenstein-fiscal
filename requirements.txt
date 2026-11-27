@@ -6,4 +6,5 @@ plotly>=5.24
 sentence-transformers>=3.0
 python-dotenv>=1.0
 pytest>=8.0
-# LLM provider SDK: add the one you choose (text + vision), e.g. anthropic or openai
+boto3>=1.35
+hypothesis>=6.100
