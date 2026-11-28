@@ -43,3 +43,11 @@ Copyright (c) 2026 Montserrat Barba.
 
 Licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. See [LICENSE](LICENSE).
 If you want to use Frankenstein Fiscal in a closed-source or commercial product, contact the author for a commercial license.
+
+## Matcher accuracy
+
+<!-- ACCURACY:START -->
+- Top1 accuracy: 71.2% (306 Cost_Items)
+- Top3 accuracy: 91.5% (target 85%, met)
+- Last cache run: 2026-11-27
+<!-- ACCURACY:END -->

@@ -1,61 +1,61 @@
-project_id,wbs_code,wbs_name,budget,planned_start,planned_finish,percent_complete
-P01,1.1,Ingeniería y permisos,580000.00,2026-03-13,2026-12-28,100.0
-P01,1.2,Procura de tubería y materiales,1000000.00,2026-04-02,2026-12-09,99.0
-P01,2.1,Movimiento de tierras y zanja,870000.00,2026-04-22,2027-01-12,98.0
-P01,2.2,Instalación de tubería,560000.00,2026-05-12,2027-01-25,60.0
-P01,3.1,Soldadura y ensayos no destructivos,1690000.00,2026-06-01,2027-03-21,59.0
-P01,3.2,Pruebas hidrostáticas y arranque,1380000.00,2026-06-21,2027-03-03,53.3
-P02,1.1,Ingeniería de planta compresora,1130000.00,2026-02-16,2026-12-06,100.0
-P02,1.2,Procura de compresores y equipos,440000.00,2026-03-08,2027-01-01,99.0
-P02,2.1,Cimentaciones y obra civil,380000.00,2026-03-28,2026-12-17,98.0
-P02,2.2,Montaje mecánico,1320000.00,2026-04-17,2027-01-12,97.0
-P02,3.1,Instrumentación y electricidad,460000.00,2026-05-07,2027-01-29,79.4
-P02,3.2,Pruebas y arranque de planta,1750000.00,2026-05-27,2027-02-14,48.4
-P03,1.1,Ingeniería de línea de flujo,1750000.00,2026-03-03,2026-11-23,100.0
-P03,1.2,Procura de materiales de línea,510000.00,2026-03-23,2026-12-03,99.0
-P03,2.1,Soldadura y END de línea,1540000.00,2026-04-12,2027-02-02,79.0
-P03,2.2,Pruebas hidrostáticas de línea,1660000.00,2026-05-02,2027-01-11,58.1
-P03,3.1,Excavación de zanja de línea,620000.00,2026-05-22,2027-03-17,98.0
-P03,3.2,Tendido y tapado de línea de flujo,1510000.00,2026-06-11,2027-02-24,80.0
-P04,1.1,Ingeniería de batería de separación,1010000.00,2026-03-18,2026-12-04,100.0
-P04,1.2,Procura de separadores y tanques,930000.00,2026-04-07,2027-01-11,99.0
-P04,2.1,Obra civil y cimentaciones,1430000.00,2026-04-27,2027-01-06,90.0
-P04,2.2,Montaje de recipientes y tuberías,550000.00,2026-05-17,2027-02-26,72.0
-P04,3.1,Instrumentación y control,1680000.00,2026-06-06,2027-02-14,51.8
-P04,3.2,Pruebas y puesta en marcha,530000.00,2026-06-26,2027-03-03,31.5
-P05,1.1,Ingeniería y permisos,1470000.00,2026-04-02,2026-12-08,99.7
-P05,1.2,Procura de tubería y materiales,1740000.00,2026-04-22,2027-02-05,91.7
-P05,2.1,Movimiento de tierras y zanja,480000.00,2026-05-12,2027-01-23,79.8
-P05,2.2,Instalación de tubería,840000.00,2026-06-01,2027-03-12,35.0
-P05,3.1,Soldadura y ensayos no destructivos,970000.00,2026-06-21,2027-03-30,34.0
-P05,3.2,Pruebas hidrostáticas y arranque,1190000.00,2026-07-11,2027-03-26,27.9
-P06,1.1,Ingeniería de planta compresora,710000.00,2026-04-17,2027-01-07,71.0
-P06,1.2,Procura de compresores y equipos,1350000.00,2026-05-07,2027-01-23,65.4
-P06,2.1,Cimentaciones y obra civil,750000.00,2026-05-27,2027-02-02,56.8
-P06,2.2,Montaje mecánico,1150000.00,2026-06-16,2027-04-09,45.5
-P06,3.1,Instrumentación y electricidad,1350000.00,2026-07-06,2027-05-02,32.7
-P06,3.2,Pruebas y arranque de planta,930000.00,2026-07-26,2027-05-14,19.9
-P07,1.1,Ingeniería de línea de flujo,620000.00,2026-05-02,2027-02-11,80.3
-P07,1.2,Procura de materiales de línea,1370000.00,2026-05-22,2027-02-08,73.9
-P07,2.1,Soldadura y END de línea,1270000.00,2026-06-11,2027-03-30,37.0
-P07,2.2,Pruebas hidrostáticas de línea,740000.00,2026-07-01,2027-04-20,22.5
-P07,3.1,Excavación de zanja de línea,1750000.00,2026-07-21,2027-05-06,55.0
-P07,3.2,Tendido y tapado de línea de flujo,1330000.00,2026-08-10,2027-05-06,51.4
-P08,1.1,Ingeniería de batería de separación,960000.00,2026-05-17,2027-02-19,67.2
-P08,1.2,Procura de separadores y tanques,930000.00,2026-06-06,2027-03-31,61.8
-P08,2.1,Obra civil y cimentaciones,1000000.00,2026-06-26,2027-04-12,53.7
-P08,2.2,Montaje de recipientes y tuberías,1630000.00,2026-07-16,2027-05-11,43.0
-P08,3.1,Instrumentación y control,910000.00,2026-08-05,2027-05-13,30.9
-P08,3.2,Pruebas y puesta en marcha,1420000.00,2026-08-25,2027-05-19,18.8
-P09,1.1,Ingeniería y permisos,500000.00,2026-06-01,2027-02-22,65.9
-P09,1.2,Procura de tubería y materiales,340000.00,2026-06-21,2027-03-28,60.7
-P09,2.1,Movimiento de tierras y zanja,1680000.00,2026-07-11,2027-05-04,52.8
-P09,2.2,Instalación de tubería,1190000.00,2026-07-31,2027-04-10,42.2
-P09,3.1,Soldadura y ensayos no destructivos,470000.00,2026-08-20,2027-05-11,30.3
-P09,3.2,Pruebas hidrostáticas y arranque,400000.00,2026-09-09,2027-07-05,18.5
-P10,1.1,Ingeniería de línea de flujo,1010000.00,2026-06-16,2027-02-26,68.9
-P10,1.2,Procura de materiales de línea,920000.00,2026-07-06,2027-04-10,63.4
-P10,2.1,Soldadura y END de línea,1480000.00,2026-07-26,2027-05-20,31.7
-P10,2.2,Pruebas hidrostáticas de línea,1270000.00,2026-08-15,2027-05-28,19.3
-P10,3.1,Excavación de zanja de línea,370000.00,2026-09-04,2027-06-02,55.1
-P10,3.2,Tendido y tapado de línea de flujo,1130000.00,2026-09-24,2027-07-02,44.1
+project_id,wbs_code,wbs_name,scope_description,budget,planned_start,planned_finish,percent_complete
+P01,1.1,Ingeniería y permisos,"Ingeniería de detalle, levantamiento topográfico del trazo, permisos ambientales y derecho de vía del ducto.",999887.05,2026-03-03,2026-11-09,100.0
+P01,1.2,Procura de tubería y materiales,"Compra, transporte y recepción de tubería de acero, válvulas, bridas y accesorios para el ducto.",649515.92,2026-03-25,2026-12-14,99.0
+P01,2.1,Movimiento de tierras y zanja,"Movilización de equipos, mantenimiento de camino de acceso, excavación, relleno y compactación de la zanja del ducto.",1690183.18,2026-04-12,2027-01-30,98.0
+P01,2.2,Instalación de tubería,"Tendido, bajado y colocación de tubería 6"" sobre cama de grava dentro de la zanja.",1380016.2,2026-04-29,2027-02-10,60.0
+P01,3.1,Soldadura y ensayos no destructivos,"Soldadura de campo de juntas de tubería, inspección radiográfica y ensayos no destructivos de soldaduras.",529946.61,2026-05-15,2027-02-10,59.0
+P01,3.2,Pruebas hidrostáticas y arranque,"Prueba hidrostática, limpieza con diablo, comisionamiento del ducto y desmovilización final.",1589856.31,2026-06-05,2027-02-24,56.9
+P02,1.1,Ingeniería de planta compresora,"Ingeniería de detalle de la planta compresora, estudio geotécnico del sitio y revisión HAZOP.",979979.04,2026-02-16,2026-11-18,100.0
+P02,1.2,Procura de compresores y equipos,"Compra de motocompresores, enfriadores y depuradores de succión, con flete marítimo y terrestre a sitio.",1750022.21,2026-03-05,2026-11-23,99.0
+P02,2.1,Cimentaciones y obra civil,"Movilización, mantenimiento de camino y planchada, movimiento de tierras, cimentaciones de concreto y drenajes de la planta.",1569304.12,2026-03-30,2026-12-18,98.0
+P02,2.2,Montaje mecánico,"Instalación mecánica de compresores sobre base, montaje de tubería de proceso 16"" y soportes, con grúa para izaje.",1470080.6,2026-04-26,2027-02-11,85.3
+P02,3.1,Instrumentación y electricidad,"Instalación de instrumentos y transmisores, cableado de potencia y control, tablero de control y sistema de paro.",650124.48,2026-05-15,2027-02-11,61.3
+P02,3.2,Pruebas y arranque de planta,"Pruebas de funcionamiento de compresores, comisionamiento de la planta, arranque y desmovilización final.",1730365.1,2026-06-06,2027-03-30,37.3
+P03,1.1,Ingeniería de línea de flujo,"Ingeniería básica y de detalle de la línea de flujo, estudio de ruta y permisos de acceso a macroperas.",1079940.06,2026-03-03,2026-12-01,100.0
+P03,1.2,Procura de materiales de línea,"Compra de tubería con recubrimiento, codos, tees y accesorios para la línea de flujo y su transporte a la localización.",909992.88,2026-03-25,2026-12-03,99.0
+P03,2.1,Soldadura y END de línea,"Soldadura de juntas de la línea de flujo, radiografía y ultrasonido de soldaduras.",1509782.42,2026-05-17,2027-02-20,77.9
+P03,2.2,Pruebas hidrostáticas de línea,"Prueba hidrostática de la línea de flujo, agua de prueba, limpieza y secado, y desmovilización final.",1650474.28,2026-06-06,2027-02-27,47.4
+P03,3.1,Excavación de zanja de línea,"Movilización de equipos, mantenimiento de camino y planchada y excavación de la zanja de la línea de flujo.",1539327.05,2026-04-11,2026-12-22,98.0
+P03,3.2,Tendido y tapado de línea de flujo,"Tendido de la línea de flujo 6"" en zanja, relleno, tapado y señalización.",1660019.7,2026-04-28,2027-02-20,80.0
+P04,1.1,Ingeniería de batería de separación,"Ingeniería de detalle de la batería de separación, levantamiento topográfico del predio y permisos de construcción.",550114.85,2026-03-18,2026-12-28,100.0
+P04,1.2,Procura de separadores y tanques,"Compra de separadores trifásicos y tanques de almacenamiento, y transporte de recipientes a sitio.",1680010.88,2026-04-03,2027-01-19,99.0
+P04,2.1,Obra civil y cimentaciones,"Movilización, mantenimiento de camino y planchada, nivelación de patio, cimentaciones de recipientes, drenajes y fosa de contención.",900210.63,2026-04-18,2027-01-19,88.7
+P04,2.2,Montaje de recipientes y tuberías,"Instalación de separadores y tanques sobre cimentación, prefabricado y montaje de tubería 24"" y soldadura de tubería de proceso.",1540062.32,2026-05-08,2027-02-08,71.0
+P04,3.1,Instrumentación y control,"Instalación de medidores de flujo y nivel, cableado e interconexión de instrumentos, sistema de control y alarmas.",1320354.59,2026-06-07,2027-02-25,51.0
+P04,3.2,Pruebas y puesta en marcha,"Pruebas hidrostáticas de recipientes, comisionamiento de la batería, estabilización de producción y desmovilización final.",1268988.2,2026-06-23,2027-03-10,31.1
+P05,1.1,Ingeniería y permisos,"Ingeniería de detalle, levantamiento topográfico del trazo, permisos ambientales y derecho de vía del ducto.",1189815.88,2026-04-02,2026-12-16,100.0
+P05,1.2,Procura de tubería y materiales,"Compra, transporte y recepción de tubería de acero, válvulas, bridas y accesorios para el ducto.",1239163.58,2026-04-19,2027-01-09,98.5
+P05,2.1,Movimiento de tierras y zanja,"Movilización de equipos, mantenimiento de camino de acceso, excavación, relleno y compactación de la zanja del ducto.",1419889.86,2026-05-13,2027-01-28,85.6
+P05,2.2,Instalación de tubería,"Tendido, bajado y colocación de tubería 12"" sobre cama de grava dentro de la zanja.",1649984.64,2026-06-06,2027-03-22,35.0
+P05,3.1,Soldadura y ensayos no destructivos,"Soldadura de campo de juntas de tubería, inspección radiográfica y ensayos no destructivos de soldaduras.",1710158.16,2026-06-21,2027-04-09,34.0
+P05,3.2,Pruebas hidrostáticas y arranque,"Prueba hidrostática, limpieza con diablo, comisionamiento del ducto y desmovilización final.",559870.87,2026-07-15,2027-05-03,30.0
+P06,1.1,Ingeniería de planta compresora,"Ingeniería de detalle de la planta compresora, estudio geotécnico del sitio y revisión HAZOP.",700010.96,2026-04-17,2027-01-09,69.3
+P06,1.2,Procura de compresores y equipos,"Compra de motocompresores, enfriadores y depuradores de succión, con flete marítimo y terrestre a sitio.",389981.49,2026-05-05,2027-02-03,63.7
+P06,2.1,Cimentaciones y obra civil,"Movilización, mantenimiento de camino y planchada, movimiento de tierras, cimentaciones de concreto y drenajes de la planta.",810563.86,2026-06-04,2027-02-23,55.4
+P06,2.2,Montaje mecánico,"Instalación mecánica de compresores sobre base, montaje de tubería de proceso 10"" y soportes, con grúa para izaje.",1080188.26,2026-07-03,2027-04-01,44.3
+P06,3.1,Instrumentación y electricidad,"Instalación de instrumentos y transmisores, cableado de potencia y control, tablero de control y sistema de paro.",360102.79,2026-07-25,2027-04-15,31.9
+P06,3.2,Pruebas y arranque de planta,"Pruebas de funcionamiento de compresores, comisionamiento de la planta, arranque y desmovilización final.",1139949.24,2026-08-15,2027-05-17,19.4
+P07,1.1,Ingeniería de línea de flujo,"Ingeniería básica y de detalle de la línea de flujo, estudio de ruta y permisos de acceso a macroperas.",1700065.4,2026-05-02,2027-02-01,81.7
+P07,1.2,Procura de materiales de línea,"Compra de tubería con recubrimiento, codos, tees y accesorios para la línea de flujo y su transporte a la localización.",1029878.32,2026-05-17,2027-02-10,75.1
+P07,2.1,Soldadura y END de línea,"Soldadura de juntas de la línea de flujo, radiografía y ultrasonido de soldaduras.",840134.04,2026-07-31,2027-05-20,37.6
+P07,2.2,Pruebas hidrostáticas de línea,"Prueba hidrostática de la línea de flujo, agua de prueba, limpieza y secado, y desmovilización final.",730046.29,2026-08-30,2027-06-26,22.9
+P07,3.1,Excavación de zanja de línea,"Movilización de equipos, mantenimiento de camino y planchada y excavación de la zanja de la línea de flujo.",1780318.08,2026-06-07,2027-03-11,55.0
+P07,3.2,Tendido y tapado de línea de flujo,"Tendido de la línea de flujo 12"" en zanja, relleno, tapado y señalización.",1429978.82,2026-07-02,2027-04-07,52.3
+P08,1.1,Ingeniería de batería de separación,"Ingeniería de detalle de la batería de separación, levantamiento topográfico del predio y permisos de construcción.",1419832.1,2026-05-17,2027-02-08,66.3
+P08,1.2,Procura de separadores y tanques,"Compra de separadores trifásicos y tanques de almacenamiento, y transporte de recipientes a sitio.",1029994.69,2026-06-03,2027-03-25,61.0
+P08,2.1,Obra civil y cimentaciones,"Movilización, mantenimiento de camino y planchada, nivelación de patio, cimentaciones de recipientes, drenajes y fosa de contención.",1150323.9,2026-06-25,2027-03-25,53.1
+P08,2.2,Montaje de recipientes y tuberías,"Instalación de separadores y tanques sobre cimentación, prefabricado y montaje de tubería 10"" y soldadura de tubería de proceso.",499986.43,2026-07-20,2027-04-30,42.4
+P08,3.1,Instrumentación y control,"Instalación de medidores de flujo y nivel, cableado e interconexión de instrumentos, sistema de control y alarmas.",889505.05,2026-08-08,2027-04-30,30.5
+P08,3.2,Pruebas y puesta en marcha,"Pruebas hidrostáticas de recipientes, comisionamiento de la batería, estabilización de producción y desmovilización final.",689219.59,2026-09-04,2027-06-25,18.6
+P09,1.1,Ingeniería y permisos,"Ingeniería de detalle, levantamiento topográfico del trazo, permisos ambientales y derecho de vía del ducto.",500070.91,2026-06-01,2027-02-22,67.6
+P09,1.2,Procura de tubería y materiales,"Compra, transporte y recepción de tubería de acero, válvulas, bridas y accesorios para el ducto.",1680707.12,2026-07-01,2027-03-09,62.2
+P09,2.1,Movimiento de tierras y zanja,"Movilización de equipos, mantenimiento de camino de acceso, excavación, relleno y compactación de la zanja del ducto.",870622.06,2026-07-17,2027-04-15,54.1
+P09,2.2,Instalación de tubería,"Tendido, bajado y colocación de tubería 20"" sobre cama de grava dentro de la zanja.",399988.4,2026-08-03,2027-05-29,43.2
+P09,3.1,Soldadura y ensayos no destructivos,"Soldadura de campo de juntas de tubería, inspección radiográfica y ensayos no destructivos de soldaduras.",809976.93,2026-08-18,2027-05-29,31.1
+P09,3.2,Pruebas hidrostáticas y arranque,"Prueba hidrostática, limpieza con diablo, comisionamiento del ducto y desmovilización final.",690445.45,2026-09-02,2027-06-18,18.9
+P10,1.1,Ingeniería de línea de flujo,"Ingeniería básica y de detalle de la línea de flujo, estudio de ruta y permisos de acceso a macroperas.",1269967.27,2026-06-16,2027-03-29,59.6
+P10,1.2,Procura de materiales de línea,"Compra de tubería con recubrimiento, codos, tees y accesorios para la línea de flujo y su transporte a la localización.",1559770.26,2026-07-11,2027-03-29,54.8
+P10,2.1,Soldadura y END de línea,"Soldadura de juntas de la línea de flujo, radiografía y ultrasonido de soldaduras.",1000026.97,2026-09-20,2027-06-14,27.4
+P10,2.2,Pruebas hidrostáticas de línea,"Prueba hidrostática de la línea de flujo, agua de prueba, limpieza y secado, y desmovilización final.",780342.45,2026-10-05,2027-07-15,16.7
+P10,3.1,Excavación de zanja de línea,"Movilización de equipos, mantenimiento de camino y planchada y excavación de la zanja de la línea de flujo.",1540261.53,2026-08-05,2027-04-23,47.7
+P10,3.2,Tendido y tapado de línea de flujo,"Tendido de la línea de flujo 24"" en zanja, relleno, tapado y señalización.",959989.54,2026-08-26,2027-05-25,38.1

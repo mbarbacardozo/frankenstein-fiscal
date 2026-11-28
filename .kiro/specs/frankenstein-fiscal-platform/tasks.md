@@ -66,21 +66,21 @@ Sequencing notes:
     - Leave `diagnoses` and `site_reports` to tasks 8.6 and 14.3
     - _Requirements: 13.1, 20.12, 20.14, 20.15_
 
-  - [ ] 2.4 Write unit tests for the dataset generator output
+  - [x] 2.4 Write unit tests for the dataset generator output
     - Test 10 projects, at least 2 Flatline, at least 3 Zombie, at least 1 Alive, with P03 Flatline, at 2026-11-30 using the EVM engine with BAC_current (approved Change_Orders dated on or before the Status_Date) and Threshold_Config
     - Test fixed output for a fixed seed, USD currency, Status_Date value, Spanish abbreviations present, ground truth covers every Cost_Item and maps each Work_Package to its Construction_Stage
     - Test that each photo-linked Work_Package `percent_complete` equals `reported_progress` in the metadata (no Discrepancy required for every photo) and that the metadata file is unchanged
     - Runs after the generator rework (2.6)
     - _Requirements: 17.7, 17.12, 3.4, 3.5, 3.7, 3.11, 3.12, 3.23, 3.25_
 
-  - [ ] 2.5 Write unit tests for the caches
+  - [-] 2.5 Write unit tests for the caches
     - Test exactly one match record per Demo_Portfolio Cost_Item in the Embedding_Cache, each with up to 3 candidates in descending order whose first entry is the top-1
     - Test that every cached band equals `band_for_score(score)`
     - Test that each photo check entry has an AI Visible_Progress that is present and within 0-100, carries the model id, and has a discrepancy flag equal to `is_discrepancy(reported, AI value, margin)`; do not assert equality with the metadata `visible_progress` (skipped while 2.3 is on hold)
     - The accuracy figures are tested in 2.9, not here
     - _Requirements: 17.11, 19.12, 4.3, 4.5, 20.12, 20.14_
 
-  - [ ] 2.6 Rework the Dataset_Generator for the revised requirements (rework of completed 2.1)
+  - [x] 2.6 Rework the Dataset_Generator for the revised requirements (rework of completed 2.1)
     - Task 2.1 stays marked complete; this task replaces its CBS, WBS, and ground-truth output in `scripts/generate_synthetic.py`
     - CBS as a BOQ hierarchy: chapters such as preliminary activities, road and pad maintenance, civil works, pipeline laying or mechanical installations, testing and commissioning, demobilization; resource lines (heavy equipment in hours, crews in days, materials in m3, transport in ton-km or m3-km) and, for pipelines and flowlines, welding, NDT and hydrostatic test lines; `total = quantity x unit_price`, chapter totals as the sum of children, sum of Cost_Item totals equal to BAC_original within 0.01 USD; Spanish descriptions with abbreviations
     - WBS with a non-empty `scope_description` for each package, realistic names, never renamed to raise a Match_Score
@@ -92,7 +92,7 @@ Sequencing notes:
     - Write the files with the reworked `io.py` printers
     - _Requirements: 3.1, 3.4, 3.5, 3.6, 3.7, 3.15, 3.16, 3.17, 3.18, 3.19, 3.20, 3.21, 3.22, 3.23, 3.24, 3.25_
 
-  - [ ] 2.7 Rework the cache generation script (rework of completed 2.2)
+  - [x] 2.7 Rework the cache generation script (rework of completed 2.2)
     - Task 2.2 stays marked complete; this task rewrites `scripts/generate_caches.py`
     - Build embedding texts only with `package_embedding_text` (normalized name followed by normalized scope, name alone when the scope is empty) and `item_embedding_text`, the same functions the live Matcher calls; embed on CPU
     - Write `matches.json` with one record per Cost_Item (top-1 code, Match_Score, band, Top3_Candidates with scores), `embeddings.npz`, and `accuracy.json` (n, top1, top3, target, meets_target) computed by `compute_accuracy` against the ground truth
@@ -122,32 +122,32 @@ Sequencing notes:
     - `main_variance_driver` and `top_k_by_variance` by absolute CV
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 11.3, 23.5_
 
-  - [ ] 3.3 Write unit tests for every EVM function
+  - [x] 3.3 Write unit tests for every EVM function
     - Hand-computed expected values for each metric, each Undefined_Metric case, invalid input errors, `main_variance_driver` and `top_k_by_variance`
     - Written against the reworked engine (3.15): AC taken from the latest snapshot, BAC_current at the Status_Date, a deductive and a future-dated Change_Order, `compute_weekly_series` (3.16) values for a small project
     - _Requirements: 7.8, 8.1, 8.2, 8.3, 8.4, 8.7, 17.1, 25.6, 26.5_
 
-  - [ ] 3.4 Write unit tests for threshold boundaries
+  - [x] 3.4 Write unit tests for threshold boundaries
     - Test min(CPI, SPI) at 0.95 and 0.85 and EAC at exactly 1.15 x BAC, and a changed Threshold_Config value
     - _Requirements: 9.8, 9.12_
 
-  - [ ] 3.5 Write property test for EVM algebraic identities
+  - [x] 3.5 Write property test for EVM algebraic identities
     - **Property 12: EVM algebraic identities**
     - **Validates: Requirements 7.9**
 
-  - [ ] 3.6 Write property test for EV aggregation
+  - [x] 3.6 Write property test for EV aggregation
     - **Property 13: EV aggregation**
     - **Validates: Requirements 7.10, 7.11**
 
-  - [ ] 3.7 Write property test for zero denominators
+  - [x] 3.7 Write property test for zero denominators
     - **Property 14: No crash on zero denominators**
     - **Validates: Requirements 8.1, 8.2, 8.3, 8.4, 8.8**
 
-  - [ ] 3.8 Write property test for classification totality and idempotence
+  - [x] 3.8 Write property test for classification totality and idempotence
     - **Property 16: Classification totality and idempotence**
     - **Validates: Requirements 9.9, 9.11**
 
-  - [ ] 3.9 Write property test for classification monotonicity
+  - [x] 3.9 Write property test for classification monotonicity
     - **Property 17: Classification monotonicity**
     - **Validates: Requirements 9.10**
 
@@ -168,19 +168,19 @@ Sequencing notes:
     - Read `PV_DISTRIBUTION` from Threshold_Config; no I/O
     - _Requirements: 7.6, 7.12, 7.13, 7.14, 7.16, 7.17, 7.18, 5.7_
 
-  - [ ] 3.14 Implement Change_Order budget functions in `src/evm.py`
+  - [x] 3.14 Implement Change_Order budget functions in `src/evm.py`
     - `bac_current(bac_original, change_orders, on)` and `current_budget(package, change_orders, on)`: only approved orders with `date` on or before `on`; negative amounts allowed; pending and later-dated orders ignored
     - Return `BAC_current` equal to `BAC_original` when there are no Change_Orders
     - _Requirements: 25.6, 25.7, 25.8, 7.18_
 
-  - [ ] 3.15 Rework project and package metrics in `src/evm.py` (rework of completed 3.1)
+  - [x] 3.15 Rework project and package metrics in `src/evm.py` (rework of completed 3.1)
     - Task 3.1 stays marked complete; this task replaces its PV and AC logic and signatures
     - AC of a package is the `actual_cost_usd` of its latest snapshot at or before the Status_Date (0 without one, so CPI is undefined); project AC is the sum
     - BAC is BAC_current at the Status_Date; package budget is the current budget at the Status_Date; EV uses current budgets; PV comes from `pv.project_pv` including Unmatched Cost_Items over the project duration; Chapter_Rows contribute nothing
     - Extend `ProjectMetrics` with `bac_original`, `approved_total` (may be negative), `pending_total` and `pv_unmatched`; keep `None` for Undefined_Metrics and the `ValueError` rules (Change_Order amounts are the only signed input)
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.13, 7.14, 7.17, 7.18, 8.1, 8.2, 8.3, 8.4, 8.7, 8.8, 25.6, 25.7, 26.6_
 
-  - [ ] 3.16 Implement the weekly series in `src/evm.py`
+  - [x] 3.16 Implement the weekly series in `src/evm.py`
     - `compute_weekly_series` returns, for each snapshot date of a project, BAC_current at that date, PV, EV, AC, CPI and SPI, using each package's latest snapshot on or before the date (0 percent and 0 USD without one) and its current budget at that date
     - Return an empty list for a project with no snapshots, with AC 0 at the Status_Date
     - _Requirements: 26.5, 26.6, 26.9, 26.10_
@@ -288,7 +288,7 @@ Sequencing notes:
     - Expand at least "Sold." to "soldadura", "Mov." to "movimiento", "Inst." to "instalacion", "Tub." to "tuberia", "END" to "ensayos no destructivos", "Ing." to "ingenieria"
     - _Requirements: 27.1, 27.2, 27.4, 27.5, 27.6_
 
-  - [ ] 4.17 Rework matching core for top-3 candidates, text composition and accuracy (rework of completed 4.8)
+  - [x] 4.17 Rework matching core for top-3 candidates, text composition and accuracy (rework of completed 4.8)
     - Task 4.8 stays marked complete; this task reworks `src/matching.py`
     - `package_embedding_text(name, scope)` (normalized name followed by normalized scope, name alone when the scope is blank) and `item_embedding_text(description)`, both through the normalizer; the only functions that build embedding input
     - `MatchRecord` carries `candidates` (Top3_Candidates with scores, descending, top-1 first); `top_candidates`; each Cost_Item gets exactly one package, Chapter_Rows are skipped; manual matches preserved
@@ -296,12 +296,12 @@ Sequencing notes:
     - Cache path reads candidates from `matches.json` without importing `sentence_transformers`; update the fixtures of tests 4.9 and 4.10 (band limits and Property 9 stay valid because `band_for_score` is unchanged)
     - _Requirements: 4.2, 4.3, 4.4, 4.5, 4.12, 4.15, 4.18, 5.1, 5.2, 5.3, 5.4, 19.2, 19.13, 27.3, 27.7_
 
-  - [ ] 4.18 Rework the parse-print round trip test for BOQ hierarchies and optional scope (rework of completed 4.2)
+  - [x] 4.18 Rework the parse-print round trip test for BOQ hierarchies and optional scope (rework of completed 4.2)
     - Task 4.2 stays marked complete; write the extended test in a new module under `tests/tier1/` so the completed test file is not edited
     - **Property 6: Parse-print round trip**, over WBS records with and without `scope_description` and CBS hierarchies with Chapter_Rows, `unit`, `quantity` and `unit_price`
     - **Validates: Requirements 1.9, 1.10, 1.11, 1.19, 1.20, 1.21**
 
-  - [ ] 4.19 Rework the Schema_Validator unit tests (rework of completed 4.3)
+  - [-] 4.19 Rework the Schema_Validator unit tests (rework of completed 4.3)
     - Task 4.3 stays marked complete; in a new test module under `tests/tier1/`, add tests for each BOQ rule (code form, duplicate code, missing parent, Cost_Item total, chapter sum, `amount` conflict, chapter and item field rules), WBS without `scope_description` (column absent and value empty), Change_Order rules (negative amount accepted, bad status, duplicate `co_id`, unknown `wbs_code`, negative resulting budget) and Snapshot rules (range, duplicate date, last-percent consistency)
     - _Requirements: 1.14, 1.15, 1.16, 1.17, 1.18, 1.20, 17.6, 17.16, 25.2, 25.3, 25.12, 25.13, 26.2, 26.3_
 
@@ -341,7 +341,7 @@ Sequencing notes:
     - Difference of 0.02 USD warns with both totals and the signed difference; differences of 0.00 and 0.01 USD give no warning; a project with a CBS larger and one with a CBS smaller than the WBS; Chapter_Row totals are not double counted; storage still happens when a warning is returned
     - _Requirements: 1.22, 1.23, 17.17_
 
-- [ ] 5. Per-session Data_Store
+- [x] 5. Per-session Data_Store
   - [x] 5.1 Implement `src/db.py` with SessionStore and SessionRegistry
     - `init_schema` for projects, work packages, cost items, matches, progress reports and photo checks
     - `get_store`, `close_store`, `evict_expired` with `MAX_SESSIONS` and idle TTL, LRU eviction, in-memory default and optional temp-file mode with cleanup at process start
@@ -371,7 +371,7 @@ Sequencing notes:
     - Keep per-session isolation, `run_in_transaction` and the absence of stored absolute paths
     - _Requirements: 1.9, 2.2, 2.5, 14.1, 14.2, 14.3, 14.5, 25.4, 26.4_
 
-  - [ ] 5.6 Rework the session and Data_Store unit tests for the new schema (rework of completed 5.4)
+  - [x] 5.6 Rework the session and Data_Store unit tests for the new schema (rework of completed 5.4)
     - Task 5.4 stays marked complete; add tests in a new module for: schema contains the new tables on first access, rollback of a failed multi-table write including Change_Orders and snapshots, no function can update or delete a Weekly_Snapshot, demo seeding copies CBS rows, candidates, Change_Orders and snapshots, a second Session stays unchanged after these writes (extends the check of property 30)
     - _Requirements: 14.1, 14.2, 14.4, 14.5, 26.4_
 

@@ -1,4 +1,4 @@
-"""Matcher: assigns each Cost_Item to a Work_Package (CBS -> WBS).
+﻿"""Matcher: assigns each Cost_Item to a Work_Package (CBS -> WBS).
 
 The core works on in-memory records, so it does not touch the Data_Store.
 Callers read records through `src/db.py` and save the returned MatchRecords.
@@ -14,10 +14,11 @@ import json
 import logging
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable, Iterable, Optional, Sequence
+from typing import Callable, Iterable, Mapping, Optional, Sequence
 
 from src import config
-from src.models import Band, CostItemRecord, MatchRecord, WorkPackageRecord
+from src.models import Band, Candidate, CbsRow, MatchRecord, WorkPackageRecord
+from src.normalizer import normalize
 
 logger = logging.getLogger(__name__)
 
@@ -41,9 +42,67 @@ def band_for_score(score: float) -> Band:
     return "unmatched"
 
 
-def _unmatched(cost_item_id: int) -> MatchRecord:
+def package_embedding_text(name: str, scope_description: Optional[str]) -> str:
+    """Embedding input of a Work_Package: normalized name, then normalized scope.
+
+    The name alone is used when the scope is missing or blank. The only place
+    that builds package embedding input (shared with scripts/generate_caches.py).
+    """
+    text = normalize(name or "")
+    scope = normalize(scope_description or "")
+    return f"{text}. {scope}" if scope else text
+
+
+def item_embedding_text(description: str) -> str:
+    """Embedding input of a Cost_Item: its normalized description."""
+    return normalize(description or "")
+
+
+def top_candidates(scores: Sequence[float], codes: Sequence[str],
+                   k: int = 3) -> tuple[Candidate, ...]:
+    """Top-k candidates by descending score (ties keep input order)."""
+    order = sorted(range(len(codes)), key=lambda i: (-scores[i], i))[:k]
+    return tuple(Candidate(codes[i], float(min(1.0, max(0.0, scores[i])))) for i in order)
+
+
+@dataclass(frozen=True)
+class AccuracyReport:
+    n: int
+    top1: float
+    top3: float
+    target: float
+    meets_target: bool
+
+
+def compute_accuracy(matches: Mapping[str, MatchRecord],
+                     ground_truth: Mapping[str, str]) -> AccuracyReport:
+    """Top1 and Top3 against the ground truth, over keys present in both."""
+    keys = [k for k in ground_truth if k in matches]
+    n = len(keys)
+    if n == 0:
+        return AccuracyReport(0, 0.0, 0.0, config.TOP3_ACCURACY_TARGET, False)
+    hit1 = hit3 = 0
+    for k in keys:
+        truth = ground_truth[k]
+        codes = [c.work_package_code for c in matches[k].candidates[:3]]
+        if codes and codes[0] == truth:
+            hit1 += 1
+        if truth in codes:
+            hit3 += 1
+    top1, top3 = hit1 / n, hit3 / n
+    return AccuracyReport(n, top1, top3, config.TOP3_ACCURACY_TARGET,
+                          top3 >= config.TOP3_ACCURACY_TARGET)
+
+
+def _unmatched(cost_item_id: int, candidates: tuple[Candidate, ...] = ()) -> MatchRecord:
     return MatchRecord(cost_item_id=cost_item_id, work_package_code=None,
-                       score=0.0, band="unmatched", manual=False)
+                       score=0.0, band="unmatched", manual=False,
+                       candidates=candidates)
+
+
+def _only_items(rows: Sequence) -> list:
+    """Skip Chapter_Rows; plain CostItemRecords have no row_type and are items."""
+    return [r for r in rows if getattr(r, "row_type", "item") == "item"]
 
 
 def _merge_manual(computed: list[MatchRecord],
@@ -55,26 +114,41 @@ def _merge_manual(computed: list[MatchRecord],
     return [manual.get(r.cost_item_id, r) for r in computed]
 
 
+def _record_from_candidates(item_id: int,
+                            cands: tuple[Candidate, ...]) -> MatchRecord:
+    """One MatchRecord from Top3_Candidates; the top-1 is masked when Unmatched."""
+    if not cands:
+        return _unmatched(item_id)
+    score = cands[0].score
+    band = band_for_score(score)
+    code = cands[0].work_package_code if band != "unmatched" else None
+    return MatchRecord(item_id, code, score, band, False, cands)
+
+
 def match_with_embeddings(
-    cost_items: Sequence[CostItemRecord],
+    cost_items: Sequence[CbsRow],
     packages: Sequence[WorkPackageRecord],
     embed: Callable[[list[str]], "object"],
     existing: Optional[Iterable[MatchRecord]] = None,
 ) -> list[MatchRecord]:
-    """Cosine top-1 matcher. `embed` maps texts to a 2-D array of vectors.
+    """Cosine top-3 matcher. `embed` maps texts to a 2-D array of vectors.
 
-    Returns exactly one MatchRecord per Cost_Item. With no packages every
-    item is Unmatched and `embed` is not called (Req 4.9).
+    Returns exactly one MatchRecord per Cost_Item (Chapter_Rows are skipped),
+    with Top3_Candidates. With no packages every item is Unmatched and `embed`
+    is not called (Req 4.9).
     """
-    if not cost_items:
+    items = _only_items(cost_items)
+    if not items:
         return []
     if not packages:
-        return _merge_manual([_unmatched(c.id) for c in cost_items], existing)
+        return _merge_manual([_unmatched(c.id) for c in items], existing)
 
     import numpy as np
 
-    pkg_vecs = np.asarray(embed([p.wbs_name for p in packages]), dtype=float)
-    item_vecs = np.asarray(embed([c.description for c in cost_items]), dtype=float)
+    pkg_vecs = np.asarray(embed([package_embedding_text(p.wbs_name, p.scope_description)
+                                 for p in packages]), dtype=float)
+    item_vecs = np.asarray(embed([item_embedding_text(c.description) for c in items]),
+                           dtype=float)
 
     def _norm(m):
         n = np.linalg.norm(m, axis=1, keepdims=True)
@@ -82,29 +156,27 @@ def match_with_embeddings(
         return m / n
 
     sims = _norm(item_vecs) @ _norm(pkg_vecs).T
-    out: list[MatchRecord] = []
-    for i, item in enumerate(cost_items):
-        j = int(np.argmax(sims[i]))
-        score = float(min(1.0, max(0.0, sims[i, j])))
-        band = band_for_score(score)
-        code = packages[j].wbs_code if band != "unmatched" else None
-        out.append(MatchRecord(item.id, code, score, band, False))
+    codes = [p.wbs_code for p in packages]
+    out = [_record_from_candidates(item.id, top_candidates(sims[i].tolist(), codes, 3))
+           for i, item in enumerate(items)]
     return _merge_manual(out, existing)
 
 
 def match_from_cache(
     project_key: str,
-    cost_items: Sequence[CostItemRecord],
+    cost_items: Sequence[CbsRow],
     packages: Sequence[WorkPackageRecord],
     cache_dir: str | Path | None = None,
     existing: Optional[Iterable[MatchRecord]] = None,
 ) -> MatchOutcome:
     """Read matches for a demo project from the Embedding_Cache.
 
-    Expected matches.json: {project_id: [{"cost_item_id"?, "description"?,
-    "work_package_code", "score", "band"?}, ...]}. Entries are linked to
-    Cost_Items by cost_item_id, else by description. If the project entry is
-    missing or does not cover every Cost_Item, matching is pending (Req 19.9).
+    Expected matches.json: {project_id: [{"code", "description"?,
+    "work_package_code", "score", "band"?, "candidates": [{"work_package_code",
+    "score"}, ...]}, ...]}. Entries are linked to Cost_Items by cost_item_id,
+    else by code, else by description. If the project entry is missing or does
+    not cover every Cost_Item, matching is pending (Req 19.9). Entries without
+    `candidates` fall back to a single candidate from the top-1 fields.
     Never imports sentence_transformers.
     """
     path = Path(cache_dir or config.CACHE_DIR) / MATCHES_FILE
@@ -116,28 +188,30 @@ def match_from_cache(
     if not isinstance(entries, list):
         return MatchOutcome(pending=True, reason="cache_missing")
 
-    by_id = {e["cost_item_id"]: e for e in entries
-             if isinstance(e, dict) and e.get("cost_item_id") is not None}
-    by_desc = {e["description"]: e for e in entries
-               if isinstance(e, dict) and e.get("description") is not None}
+    dicts = [e for e in entries if isinstance(e, dict)]
+    by_id = {e["cost_item_id"]: e for e in dicts if e.get("cost_item_id") is not None}
+    by_code = {e["code"]: e for e in dicts if e.get("code") is not None}
+    by_desc = {e["description"]: e for e in dicts if e.get("description") is not None}
     valid_codes = {p.wbs_code for p in packages}
 
     out: list[MatchRecord] = []
-    for item in cost_items:
-        e = by_id.get(item.id) or by_desc.get(item.description)
+    for item in _only_items(cost_items):
+        e = (by_id.get(item.id) or by_code.get(getattr(item, "code", None))
+             or by_desc.get(item.description))
         if e is None:
             return MatchOutcome(pending=True, reason="cache_missing")
         try:
-            score = float(min(1.0, max(0.0, float(e.get("score", 0.0)))))
-        except (TypeError, ValueError):
+            raw = e.get("candidates")
+            if not raw:
+                raw = [{"work_package_code": e.get("work_package_code"),
+                        "score": e.get("score", 0.0)}] if e.get("work_package_code") else []
+            cands = tuple(
+                Candidate(k["work_package_code"], float(min(1.0, max(0.0, float(k["score"])))))
+                for k in raw if k["work_package_code"] in valid_codes)[:3]
+        except (TypeError, ValueError, KeyError):
             return MatchOutcome(pending=True, reason="cache_missing")
-        code = e.get("work_package_code")
-        band = band_for_score(score)
-        if band == "unmatched" or code not in valid_codes:
-            code, band = None, "unmatched"
-        out.append(MatchRecord(item.id, code, score, band, False))
+        out.append(_record_from_candidates(item.id, cands))
     return MatchOutcome(records=_merge_manual(out, existing))
-
 
 def load_embedding_model():
     """Lazy CPU Embedding_Model, cached for the process via st.cache_resource.
@@ -155,13 +229,13 @@ def load_embedding_model():
 
 
 def match_live(
-    cost_items: Sequence[CostItemRecord],
+    cost_items: Sequence[CbsRow],
     packages: Sequence[WorkPackageRecord],
     existing: Optional[Iterable[MatchRecord]] = None,
     model_loader: Callable[[], object] = load_embedding_model,
 ) -> MatchOutcome:
     """Live matching for user uploads. A load failure yields a pending state."""
-    if not cost_items or not packages:
+    if not _only_items(cost_items) or not packages:
         # No model needed: nothing to embed or nothing to match against.
         return MatchOutcome(records=match_with_embeddings(
             cost_items, packages, embed=lambda t: [], existing=existing))
@@ -184,7 +258,7 @@ def match_live(
 
 def match_records(
     project_key: str,
-    cost_items: Sequence[CostItemRecord],
+    cost_items: Sequence[CbsRow],
     packages: Sequence[WorkPackageRecord],
     use_cache: bool,
     existing: Optional[Iterable[MatchRecord]] = None,
@@ -193,6 +267,7 @@ def match_records(
     """Dispatch to the cache path (demo) or the live path (uploads)."""
     if use_cache:
         if not packages:
-            return MatchOutcome(records=[_unmatched(c.id) for c in cost_items])
+            return MatchOutcome(records=[_unmatched(c.id) for c in _only_items(cost_items)])
         return match_from_cache(project_key, cost_items, packages, cache_dir, existing)
     return match_live(cost_items, packages, existing)
+

@@ -7,9 +7,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
-from typing import Optional
+from typing import Mapping, Optional, Sequence
 
 from src import config
+from src.pv import ChangeOrderInput, project_pv
 from src.models import PackageMetrics, ProjectMetrics, ProjectState
 
 
@@ -26,6 +27,15 @@ class WorkPackageInput:
 class CostItemInput:
     amount: float
     package_code: Optional[str] = None  # None = Unmatched
+    item_id: str = ""                   # key into the `matches` mapping (optional)
+
+
+@dataclass(frozen=True)
+class SnapshotInput:
+    wbs_code: str
+    snapshot_date: date
+    actual_percent: float
+    actual_cost_usd: float              # cumulative
 
 
 def _check_non_negative(value: float, field: str) -> None:
@@ -41,13 +51,23 @@ def _validate_package(package: WorkPackageInput) -> None:
         )
 
 
-def _planned_fraction(start: date, finish: date, status_date: date) -> float:
-    """Elapsed fraction of the planned interval at status_date, clamped to 0..1."""
-    total = (finish - start).days
-    if total <= 0:
-        return 1.0 if status_date >= start else 0.0
-    elapsed = (status_date - start).days
-    return min(1.0, max(0.0, elapsed / total))
+def _approved_sum(change_orders: Sequence[ChangeOrderInput], on: date, code: Optional[str] = None) -> float:
+    """Sum of approved amounts dated on or before `on` (optionally for one wbs_code)."""
+    return sum(
+        co.amount
+        for co in change_orders
+        if co.status == "approved" and co.date <= on and (code is None or co.wbs_code == code)
+    )
+
+
+def bac_current(bac_original: float, change_orders: Sequence[ChangeOrderInput], on: date) -> float:
+    """BAC_original plus approved Change_Orders dated on or before `on` (negative allowed)."""
+    return bac_original + _approved_sum(change_orders, on)
+
+
+def current_budget(package: WorkPackageInput, change_orders: Sequence[ChangeOrderInput], on: date) -> float:
+    """Package budget plus approved Change_Orders of that package (wbs_code == code) dated on or before `on`."""
+    return package.budget + _approved_sum(change_orders, on, package.code)
 
 
 def _ratios(
@@ -63,59 +83,187 @@ def _ratios(
     return cpi, spi, eac, etc, vac, tcpi
 
 
-def compute_package_metrics(
-    package: WorkPackageInput, ac: float, status_date: date
+def latest_snapshot_on_or_before(
+    snapshots: Sequence[SnapshotInput], code: str, on: date
+) -> Optional[SnapshotInput]:
+    """Latest snapshot of package `code` dated on or before `on`, or None."""
+    candidates = [s for s in snapshots if s.wbs_code == code and s.snapshot_date <= on]
+    return max(candidates, key=lambda s: s.snapshot_date) if candidates else None
+
+
+def _validate_snapshot(s: SnapshotInput) -> None:
+    _check_non_negative(s.actual_cost_usd, "actual_cost_usd")
+    if not 0 <= s.actual_percent <= 100:
+        raise ValueError(f"actual_percent must be between 0 and 100, got {s.actual_percent}")
+
+
+def _package_dates(packages: Sequence[WorkPackageInput], fallback: date) -> tuple[date, date]:
+    if not packages:
+        return fallback, fallback
+    return min(p.planned_start for p in packages), max(p.planned_finish for p in packages)
+
+
+def _package_metrics(
+    package: WorkPackageInput,
+    matched_total: float,
+    change_orders: Sequence[ChangeOrderInput],
+    ac: float,
+    percent: float,
+    on: date,
+    dist: str,
 ) -> PackageMetrics:
-    """Metrics for one Work_Package given its matched AC."""
-    _validate_package(package)
-    _check_non_negative(ac, "ac")
-    bac = package.budget
-    pv = bac * _planned_fraction(package.planned_start, package.planned_finish, status_date)
-    ev = bac * package.percent_complete / 100
+    bac = current_budget(package, change_orders, on)
+    own_orders = [c for c in change_orders if c.wbs_code == package.code]
+    pv = project_pv(
+        on, {package.code: matched_total}, {package.code: (package.planned_start, package.planned_finish)},
+        0.0, (package.planned_start, package.planned_finish), own_orders, dist,
+    ).total
+    ev = bac * percent / 100
     cpi, spi, eac, etc, vac, tcpi = _ratios(bac, pv, ev, ac)
     return PackageMetrics(
-        code=package.code, bac=bac, pv=pv, ev=ev, ac=ac,
-        cv=ev - ac, sv=ev - pv,
+        code=package.code, bac=bac, pv=pv, ev=ev, ac=ac, cv=ev - ac, sv=ev - pv,
         cpi=cpi, spi=spi, eac=eac, etc=etc, vac=vac, tcpi=tcpi,
     )
+
+
+def compute_package_metrics(
+    package: WorkPackageInput,
+    matched_total: float,
+    change_orders: Sequence[ChangeOrderInput],
+    snapshot: Optional[SnapshotInput],
+    status_date: date,
+    dist: str = config.PV_DISTRIBUTION,
+) -> PackageMetrics:
+    """Package metrics at the Status_Date. AC comes from `snapshot` (0 when None)."""
+    _validate_package(package)
+    _check_non_negative(matched_total, "matched_total")
+    if snapshot is not None:
+        _validate_snapshot(snapshot)
+    ac = snapshot.actual_cost_usd if snapshot is not None else 0.0
+    return _package_metrics(package, matched_total, change_orders, ac,
+                            package.percent_complete, status_date, dist)
+
+
+def _matched_totals(
+    packages: Sequence[WorkPackageInput],
+    cost_items: Sequence[CostItemInput],
+    matches: Optional[Mapping[str, Optional[str]]],
+) -> tuple[dict[str, float], float]:
+    """Cost_Item totals per known package and the Unmatched total.
+
+    A Cost_Item with an `item_id` present in `matches` uses that code;
+    otherwise its own `package_code`. Unknown codes count as Unmatched.
+    """
+    known = {p.code for p in packages}
+    totals = {code: 0.0 for code in known}
+    unmatched = 0.0
+    for item in cost_items:
+        _check_non_negative(item.amount, "amount")
+        code = matches[item.item_id] if matches and item.item_id in matches else item.package_code
+        if code in known:
+            totals[code] += item.amount
+        else:
+            unmatched += item.amount
+    return totals, unmatched
 
 
 def compute_project_metrics(
     packages: list[WorkPackageInput],
     cost_items: list[CostItemInput],
+    matches: Optional[Mapping[str, Optional[str]]],
+    change_orders: list[ChangeOrderInput],
+    snapshots: list[SnapshotInput],
     status_date: date,
+    dist: str = config.PV_DISTRIBUTION,
 ) -> ProjectMetrics:
-    """Project metrics. Unmatched AC (and AC matched to unknown codes) counts in project AC only."""
+    """Project metrics at the Status_Date (see design: EVM_Engine)."""
     for pkg in packages:
         _validate_package(pkg)
-    for item in cost_items:
-        _check_non_negative(item.amount, "amount")
+    for snap in snapshots:
+        _validate_snapshot(snap)
+    totals, unmatched_total = _matched_totals(packages, cost_items, matches)
+    project_dates = _package_dates(packages, status_date)
 
-    known = {p.code for p in packages}
-    ac_by_code: dict[str, float] = {code: 0.0 for code in known}
-    ac_unmatched = 0.0
-    for item in cost_items:
-        if item.package_code in known:
-            ac_by_code[item.package_code] += item.amount
-        else:
-            ac_unmatched += item.amount
+    pkg_metrics = []
+    for p in packages:
+        snap = latest_snapshot_on_or_before(snapshots, p.code, status_date)
+        pkg_metrics.append(compute_package_metrics(p, totals[p.code], change_orders, snap, status_date, dist))
 
-    pkg_metrics = [
-        compute_package_metrics(p, ac_by_code[p.code], status_date) for p in packages
-    ]
-    bac = sum(m.bac for m in pkg_metrics)
-    pv = sum(m.pv for m in pkg_metrics)
+    bac_original = sum(p.budget for p in packages)
+    bac = bac_current(bac_original, change_orders, status_date)
+    breakdown = project_pv(
+        status_date, totals, {p.code: (p.planned_start, p.planned_finish) for p in packages},
+        unmatched_total, project_dates, change_orders, dist,
+    )
+    pv = breakdown.total
     ev = sum(m.ev for m in pkg_metrics)
-    ac_matched = sum(m.ac for m in pkg_metrics)
-    ac = ac_matched + ac_unmatched
+    ac = sum(m.ac for m in pkg_metrics)
     cpi, spi, eac, etc, vac, tcpi = _ratios(bac, pv, ev, ac)
     return ProjectMetrics(
         bac=bac, pv=pv, ev=ev, ac=ac,
-        ac_matched=ac_matched, ac_unmatched=ac_unmatched,
+        ac_matched=ac, ac_unmatched=0.0,
         cv=ev - ac, sv=ev - pv,
         cpi=cpi, spi=spi, eac=eac, etc=etc, vac=vac, tcpi=tcpi,
         packages=pkg_metrics,
+        bac_original=bac_original,
+        approved_total=_approved_sum(change_orders, status_date),
+        pending_total=sum(c.amount for c in change_orders if c.status == "pending"),
+        pv_unmatched=breakdown.unmatched,
     )
+
+@dataclass(frozen=True)
+class WeeklyPoint:
+    date: date
+    bac: float
+    pv: float
+    ev: float
+    ac: float
+    cpi: Optional[float]
+    spi: Optional[float]
+
+
+def compute_weekly_series(
+    packages: list[WorkPackageInput],
+    cost_items: list[CostItemInput],
+    matches: Optional[Mapping[str, Optional[str]]],
+    change_orders: list[ChangeOrderInput],
+    snapshots: list[SnapshotInput],
+    status_date: date,
+    dist: str = config.PV_DISTRIBUTION,
+) -> list[WeeklyPoint]:
+    """Project metrics at each snapshot date, in ascending date order.
+
+    Per package: latest snapshot on or before the date (0 percent and 0 USD
+    without one), current budget at that date, BAC_current at that date.
+    Returns [] when the project has no snapshots (AC is 0 at the Status_Date).
+    """
+    for pkg in packages:
+        _validate_package(pkg)
+    for snap in snapshots:
+        _validate_snapshot(snap)
+    codes = {p.code for p in packages}
+    dates = sorted({s.snapshot_date for s in snapshots if s.wbs_code in codes})
+    if not dates:
+        return []
+    totals, unmatched_total = _matched_totals(packages, cost_items, matches)
+    project_dates = _package_dates(packages, status_date)
+    ranges = {p.code: (p.planned_start, p.planned_finish) for p in packages}
+    bac_original = sum(p.budget for p in packages)
+
+    series = []
+    for d in dates:
+        ev = ac = 0.0
+        for p in packages:
+            snap = latest_snapshot_on_or_before(snapshots, p.code, d)
+            percent = snap.actual_percent if snap is not None else 0.0
+            ac += snap.actual_cost_usd if snap is not None else 0.0
+            ev += current_budget(p, change_orders, d) * percent / 100
+        pv = project_pv(d, totals, ranges, unmatched_total, project_dates, change_orders, dist).total
+        bac = bac_current(bac_original, change_orders, d)
+        cpi, spi, *_ = _ratios(bac, pv, ev, ac)
+        series.append(WeeklyPoint(d, bac, pv, ev, ac, cpi, spi))
+    return series
+
 
 def classify_state(
     cpi: Optional[float], spi: Optional[float], eac: Optional[float], bac: float

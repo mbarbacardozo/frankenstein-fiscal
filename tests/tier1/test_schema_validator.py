@@ -12,7 +12,6 @@ from src.io import (
     SchemaValidationError,
     parse_cbs_file,
     parse_wbs_file,
-    validate_cbs,
     validate_wbs,
 )
 
@@ -31,10 +30,6 @@ def _wbs(*rows):
     return pd.DataFrame(list(rows))
 
 
-def _cbs(*rows):
-    return pd.DataFrame(list(rows))
-
-
 def test_valid_wbs_has_no_errors():
     assert validate_wbs(_wbs(_wbs_row())) == []
 
@@ -45,12 +40,6 @@ def test_missing_column_is_reported_with_column_name():
     assert len(errs) == 1
     assert errs[0].column == "budget"
     assert "missing" in errs[0].message
-
-
-def test_missing_cbs_column_is_reported():
-    df = _cbs({"project_id": "P01", "description": "x"})
-    errs = validate_cbs(df, {"P01"})
-    assert [e.column for e in errs] == ["amount"]
 
 
 def test_wrong_type_names_row_and_column():
@@ -84,13 +73,6 @@ def test_range_boundaries_are_accepted():
     assert validate_wbs(df) == []
 
 
-def test_negative_cbs_amount_is_out_of_range():
-    df = _cbs({"project_id": "P01", "description": "x", "amount": "-5"})
-    errs = validate_cbs(df, {"P01"})
-    assert (errs[0].row, errs[0].column) == (2, "amount")
-    assert "out of range" in errs[0].message
-
-
 def test_date_order_violation_names_row():
     errs = validate_wbs(_wbs(
         _wbs_row(),
@@ -104,17 +86,6 @@ def test_date_order_violation_names_row():
 def test_equal_start_and_finish_is_valid():
     df = _wbs(_wbs_row(planned_start="2024-01-01", planned_finish="2024-01-01"))
     assert validate_wbs(df) == []
-
-
-def test_unknown_project_id_is_reported():
-    df = _cbs(
-        {"project_id": "P01", "description": "x", "amount": "10"},
-        {"project_id": "P99", "description": "y", "amount": "10"},
-    )
-    errs = validate_cbs(df, {"P01"})
-    assert len(errs) == 1
-    assert (errs[0].row, errs[0].column) == (3, "project_id")
-    assert "P99" in errs[0].message
 
 
 def test_all_errors_are_collected_not_just_first():

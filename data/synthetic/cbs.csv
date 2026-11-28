@@ -1,181 +1,457 @@
-project_id,description,amount
-P01,Limpieza y calibración con diablo,220734.83
-P01,Ing. de detalle y planos de trazo,199897.73
-P01,Suministro de válvulas de bloqueo y bridas,277854.57
-P01,"Sold. de campo de juntas 12"" SMAW",505740.21
-P01,Flete de tubería y materiales a patio de acopio,216754.37
-P01,Mov. de tierra relleno y compactación de zanja,267252.18
-P01,"Soldadores, consumibles y electrodos",305608.53
-P01,"Compra Tub. acero API 5L 16"" con costura",396201.48
-P01,Prueba hidrostática del ducto,342712.82
-P01,Estudio topográfico del trazo,157946.21
-P01,"Inst. de Tub. 12"" sobre cama de grava",108532.86
-P01,Gestión de permisos ambientales y derecho de vía,153005.99
-P01,Inspección radiográfica de soldaduras,229164.69
-P01,Tendido y bajado de tubería en zanja,154291.76
-P01,Comisionamiento y puesta en operación,239114.40
-P01,Renta de retroexcavadora para zanja,262577.91
-P01,Mov. de tierras apertura de zanja,273769.66
-P01,Cama de grava y colocación de tubería,92016.27
-P02,Estudio geotécnico del sitio,395179.19
-P02,Compra de motocompresor reciprocante,128097.21
-P02,"Montaje de Tub. de proceso 6"" y soportes",589812.22
-P02,Pruebas de funcionamiento de compresores,366525.70
-P02,Cableado de potencia y control,128732.21
-P02,Arranque y entrega a operación,192460.20
-P02,Inst. mecánica de compresores en base,347558.59
-P02,Cimentación de concreto para compresores,103046.21
-P02,Tablero de control y sistema de paro,121580.58
-P02,Ing. de detalle de planta compresora,404840.06
-P02,Grúa y maniobras de izaje,405705.20
-P02,Acero de refuerzo y cimbra,104173.32
-P02,Revisión HAZOP y de seguridad,561766.87
-P02,Inst. de instrumentos y transmisores,194375.48
-P02,Flete marítimo y terrestre de equipos,94859.46
-P02,Suministro de enfriadores y depuradores de succión,222510.50
-P02,Mov. de tierras y plataforma de planta,214840.10
-P02,Comisionamiento de planta,346870.23
-P03,Permisos de acceso a macroperas,785262.24
-P03,"Suministro de codos, tees y accesorios",166402.02
-P03,Mov. de tierras excavación de zanja de línea,212074.33
-P03,"Compra de Tub. de línea 6"" con recubrimiento",244773.51
-P03,Cuadrilla de soldadores y consumibles,415292.81
-P03,Prueba hidrostática de línea de flujo,349310.18
-P03,Radiografía y ultrasonido de soldaduras,420999.84
-P03,Limpieza y secado de línea,511238.90
-P03,Transporte de materiales a la localización,130798.54
-P03,"Sold. de juntas de línea de flujo 6""",627542.19
-P03,Ing. básica y de detalle de línea de flujo,812657.73
-P03,"Inst. de Tub. 20"" en zanja y tapado",819821.97
-P03,Señalización y cinta de advertencia de línea,374285.37
-P03,Tendido de línea de flujo y relleno,432898.29
-P03,Suministro y disposición de agua de prueba,327155.18
-P03,Estudio de ruta y topografía,770319.40
-P03,Entibado y control de agua en zanja,426239.20
-P03,Renta de retroexcavadora y operador,187748.81
-P04,Inst. de separadores y tanques en cimentación,78905.86
-P04,Ing. de detalle de batería de separación,233346.47
-P04,Levantamiento topográfico del predio,367154.09
-P04,Cableado e interconexión de instrumentos,194833.97
-P04,Cimentaciones de concreto para recipientes,545073.47
-P04,Pruebas hidrostáticas de recipientes,69713.58
-P04,Inst. de medidores de flujo y nivel,463109.16
-P04,Permisos y licencias de construcción,620425.37
-P04,Mov. de tierras y nivelación de patio,295677.49
-P04,Suministro de tanques de almacenamiento,409844.19
-P04,Sistema de control y alarmas,194641.90
-P04,Transporte de recipientes a sitio,420560.54
-P04,Sold. de tubería de proceso en patio,203579.98
-P04,Arranque y estabilización de producción,52175.03
-P04,Compra de separador trifásico,259579.14
-P04,Drenajes y fosa de contención,400509.84
-P04,"Prefabricado y montaje de Tub. 4""",140098.90
-P04,Comisionamiento de batería,51728.01
-P05,Gestión de permisos ambientales y derecho de vía,680202.89
-P05,Mov. de tierras apertura de zanja,129498.45
-P05,"Sold. de campo de juntas 12"" SMAW",65947.58
-P05,Mov. de tierra relleno y compactación de zanja,117716.28
-P05,"Soldadores, consumibles y electrodos",148923.68
-P05,Tendido y bajado de tubería en zanja,111626.94
-P05,"Inst. de Tub. 20"" sobre cama de grava",116538.88
-P05,Renta de retroexcavadora para zanja,139623.69
-P05,"Compra Tub. acero API 5L 6"" con costura",999654.78
-P05,Comisionamiento y puesta en operación,75818.57
-P05,Prueba hidrostática del ducto,156448.19
-P05,Flete de tubería y materiales a patio de acopio,427551.18
-P05,Limpieza y calibración con diablo,138002.90
-P05,Ing. de detalle y planos de trazo,508438.42
-P05,Estudio topográfico del trazo,527784.13
-P05,Inspección radiográfica de soldaduras,166473.94
-P05,Suministro de válvulas de bloqueo y bridas,440655.31
-P05,Cama de grava y colocación de tubería,49116.92
-P06,Ing. de detalle de planta compresora,243659.15
-P06,Inst. de instrumentos y transmisores,202034.24
-P06,Cimentación de concreto para compresores,116817.29
-P06,Mov. de tierras y plataforma de planta,148213.86
-P06,Pruebas de funcionamiento de compresores,109672.87
-P06,Compra de motocompresor reciprocante,477067.53
-P06,Arranque y entrega a operación,42661.12
-P06,Acero de refuerzo y cimbra,192317.49
-P06,Suministro de enfriadores y depuradores de succión,369497.14
-P06,Estudio geotécnico del sitio,177722.20
-P06,Tablero de control y sistema de paro,237013.82
-P06,Comisionamiento de planta,54078.36
-P06,Inst. mecánica de compresores en base,302748.30
-P06,Flete marítimo y terrestre de equipos,320203.11
-P06,"Montaje de Tub. de proceso 4"" y soportes",167356.70
-P06,Revisión HAZOP y de seguridad,149015.74
-P06,Cableado de potencia y control,155810.90
-P06,Grúa y maniobras de izaje,237572.68
-P07,Ing. básica y de detalle de línea de flujo,198138.77
-P07,"Inst. de Tub. 4"" en zanja y tapado",163460.29
-P07,Permisos de acceso a macroperas,146542.65
-P07,Estudio de ruta y topografía,193451.47
-P07,"Compra de Tub. de línea 6"" con recubrimiento",234382.53
-P07,Tendido de línea de flujo y relleno,352602.81
-P07,Limpieza y secado de línea,54672.52
-P07,"Sold. de juntas de línea de flujo 10""",174335.91
-P07,Mov. de tierras excavación de zanja de línea,324804.93
-P07,Radiografía y ultrasonido de soldaduras,168198.48
-P07,Transporte de materiales a la localización,334702.38
-P07,Prueba hidrostática de línea de flujo,48560.41
-P07,Renta de retroexcavadora y operador,504705.91
-P07,Cuadrilla de soldadores y consumibles,126167.61
-P07,Suministro y disposición de agua de prueba,70452.41
-P07,Señalización y cinta de advertencia de línea,246188.70
-P07,"Suministro de codos, tees y accesorios",348037.43
-P07,Entibado y control de agua en zanja,220708.19
-P08,Sold. de tubería de proceso en patio,278227.10
-P08,"Prefabricado y montaje de Tub. 10""",259087.68
-P08,Levantamiento topográfico del predio,251799.02
-P08,Inst. de separadores y tanques en cimentación,239950.10
-P08,Drenajes y fosa de contención,147398.33
-P08,Inst. de medidores de flujo y nivel,109884.52
-P08,Sistema de control y alarmas,80803.30
-P08,Compra de separador trifásico,222063.11
-P08,Transporte de recipientes a sitio,150272.31
-P08,Mov. de tierras y nivelación de patio,227151.68
-P08,Pruebas hidrostáticas de recipientes,88198.13
-P08,Ing. de detalle de batería de separación,154219.99
-P08,Arranque y estabilización de producción,97423.62
-P08,Cimentaciones de concreto para recipientes,211892.94
-P08,Comisionamiento de batería,93398.27
-P08,Suministro de tanques de almacenamiento,258154.96
-P08,Cableado e interconexión de instrumentos,142939.67
-P08,Permisos y licencias de construcción,254428.75
-P09,Flete de tubería y materiales a patio de acopio,92908.59
-P09,Ing. de detalle y planos de trazo,173302.61
-P09,Gestión de permisos ambientales y derecho de vía,157670.11
-P09,Inspección radiográfica de soldaduras,57760.27
-P09,"Inst. de Tub. 6"" sobre cama de grava",105537.04
-P09,Limpieza y calibración con diablo,21323.29
-P09,"Compra Tub. acero API 5L 8"" con costura",84332.36
-P09,Mov. de tierra relleno y compactación de zanja,396889.92
-P09,"Sold. de campo de juntas 20"" SMAW",70239.37
-P09,Prueba hidrostática del ducto,25498.81
-P09,Tendido y bajado de tubería en zanja,218150.50
-P09,Renta de retroexcavadora para zanja,298814.97
-P09,Comisionamiento y puesta en operación,34208.66
-P09,Estudio topográfico del trazo,106395.48
-P09,Mov. de tierras apertura de zanja,299617.15
-P09,Suministro de válvulas de bloqueo y bridas,111620.42
-P09,"Soldadores, consumibles y electrodos",29319.21
-P09,Cama de grava y colocación de tubería,206539.15
-P10,Señalización y cinta de advertencia de línea,165601.52
-P10,"Sold. de juntas de línea de flujo 12""",123675.90
-P10,Suministro y disposición de agua de prueba,59337.27
-P10,Entibado y control de agua en zanja,67277.42
-P10,Radiografía y ultrasonido de soldaduras,150482.39
-P10,"Inst. de Tub. 10"" en zanja y tapado",172936.72
-P10,Ing. básica y de detalle de línea de flujo,182755.65
-P10,Limpieza y secado de línea,105250.67
-P10,Permisos de acceso a macroperas,340915.02
-P10,Transporte de materiales a la localización,188779.73
-P10,Mov. de tierras excavación de zanja de línea,83565.25
-P10,"Suministro de codos, tees y accesorios",199491.12
-P10,"Compra de Tub. de línea 24"" con recubrimiento",156746.18
-P10,Renta de retroexcavadora y operador,81450.12
-P10,Estudio de ruta y topografía,120104.05
-P10,Prueba hidrostática de línea de flujo,74085.53
-P10,Tendido de línea de flujo y relleno,201877.73
-P10,Cuadrilla de soldadores y consumibles,248536.42
+project_id,code,description,unit,quantity,unit_price,total
+P01,1.,Actividades preliminares,,,,1174708.69
+P01,1.1,Ingeniería y permisos,,,,999887.05
+P01,1.1.1,Ing. de detalle y planos de trazo,h,9374.0,48.49,454545.26
+P01,1.1.2,Estudio topográfico del trazo del ducto,día,713.0,382.33,272601.29
+P01,1.1.3,Gestión de permisos ambientales y derecho de vía,h,6675.0,40.86,272740.5
+P01,1.2,Movilización de equipos,,,,174821.64
+P01,1.2.1,Mov. de equipos pesados a frente de trabajo,viaje,75.0,1555.4,116655.0
+P01,1.2.2,Mov. de cuadrilla y campamento de obra,día,189.0,307.76,58166.64
+P01,2.,Mantenimiento de camino y planchada,,,,699487.58
+P01,2.1,Mantenimiento de camino y planchada,,,,699487.58
+P01,2.1.1,Motoniveladora 140 HP mantenimiento de camino,h,2681.0,86.94,233086.14
+P01,2.1.2,Cuadrilla vial para mantenimiento de camino,día,420.0,416.75,175035.0
+P01,2.1.3,Capa base para camino y planchada,m3,9932.0,23.47,233104.04
+P01,2.1.4,Camión cisterna para riego de camino,h,1428.0,40.8,58262.4
+P01,3.,Obras civiles,,,,815873.96
+P01,3.1,Excavación y relleno de zanja,,,,815873.96
+P01,3.1.1,Excavadora 155 HP para apertura de zanja,h,2672.0,87.24,233105.28
+P01,3.1.2,Retroexcavadora 75 HP 4x4 con operador,h,3311.0,52.81,174853.91
+P01,3.1.3,Camión volqueta 12 m3 para transporte de material,h,3687.0,47.42,174837.54
+P01,3.1.4,Vibrocompactador para compactación de relleno,h,1970.0,59.15,116525.5
+P01,3.1.5,Transporte de material de relleno,m3-km,130957.0,0.89,116551.73
+P01,4.,Tendido de línea y soldadura,,,,2559478.73
+P01,4.1,Suministro de tubería y materiales,,,,649515.92
+P01,4.1.1,"Compra Tub. acero API 5L 6"" con costura",m,4685.0,86.71,406236.35
+P01,4.1.2,Suministro de válvulas de bloqueo y bridas,u,68.0,1785.51,121414.68
+P01,4.1.3,Transporte de tubería a patio de acopio,ton-km,232143.0,0.35,81250.05
+P01,4.1.4,Camión hidrogrúa 5 Tn para descarga en patio,h,639.0,63.56,40614.84
+P01,4.2,Tendido e instalación de tubería,,,,1380016.2
+P01,4.2.1,"Inst. de Tub. 6"" sobre cama de grava",m,50475.0,13.67,689993.25
+P01,4.2.2,Cama de grava para tubería,m3,9684.0,26.72,258756.48
+P01,4.2.3,Camión hidrogrúa 5 Tn para maniobras,h,3997.0,64.74,258765.78
+P01,4.2.4,Ayudante adicional de campo,día,4717.0,36.57,172500.69
+P01,4.3,Soldadura y END,,,,529946.61
+P01,4.3.1,"Sold. de campo de juntas 6"" SMAW",junta,1211.0,218.87,265051.57
+P01,4.3.2,Inspección radiográfica END de soldaduras,junta,2730.0,36.4,99372.0
+P01,4.3.3,Cuadrilla de soldadores y consumibles,día,208.0,636.56,132404.48
+P01,4.3.4,Ensayos END por ultrasonido de soldaduras,junta,1308.0,25.32,33118.56
+P01,5.,Pruebas y puesta en marcha,,,,1345361.77
+P01,5.1,Prueba hidrostática y puesta en marcha,,,,1345361.77
+P01,5.1.1,Prueba hidrostática del ducto,glb,1.0,611538.46,611538.46
+P01,5.1.2,Suministro y disposición de agua de prueba,m3,67387.0,3.63,244614.81
+P01,5.1.3,Limpieza y calibración de ducto con diablo,km,276.0,887.55,244963.8
+P01,5.1.4,Comisionamiento y puesta en operación,día,210.0,1163.07,244244.7
+P01,6.,Desmovilización y limpieza,,,,244494.54
+P01,6.1,Desmovilización y limpieza,,,,244494.54
+P01,6.1.1,Desmovilización de equipos y campamento,viaje,85.0,1435.43,122011.55
+P01,6.1.2,Cuadrilla de limpieza final del sitio,día,287.0,426.77,122482.99
+P02,1.,Actividades preliminares,,,,1131273.56
+P02,1.1,Ingeniería de planta compresora,,,,979979.04
+P02,1.1.1,Ing. de detalle de planta compresora,h,11264.0,52.2,587980.8
+P02,1.1.2,Estudio geotécnico del sitio,glb,1.0,196000.0,196000.0
+P02,1.1.3,Revisión HAZOP y de seguridad,h,3188.0,61.48,195998.24
+P02,1.2,Movilización de equipos,,,,151294.52
+P02,1.2.1,Mov. de equipos pesados a frente de trabajo,viaje,68.0,1479.3,100592.4
+P02,1.2.2,Mov. de cuadrilla y campamento de obra,día,161.0,314.92,50702.12
+P02,2.,Mantenimiento de camino y planchada,,,,557069.68
+P02,2.1,Mantenimiento de camino y planchada,,,,557069.68
+P02,2.1.1,Motoniveladora 140 HP mantenimiento de camino,h,2335.0,86.74,202537.9
+P02,2.1.2,Cuadrilla vial para mantenimiento de camino,día,362.0,419.73,151942.26
+P02,2.1.3,Capa base para camino y planchada,m3,8232.0,24.61,202589.52
+P02,3.,Obras civiles,,,,860939.92
+P02,3.1,Cimentaciones y plataforma de planta,,,,860939.92
+P02,3.1.1,Mov. de tierras y plataforma de planta,h,2300.0,88.07,202561.0
+P02,3.1.2,Concreto para cimentación de compresores,m3,1499.0,202.71,303862.29
+P02,3.1.3,Acero de refuerzo y cimbra,ton-km,174638.0,0.58,101290.04
+P02,3.1.4,Camión volqueta 12 m3 para transporte de material,h,3109.0,48.87,151936.83
+P02,3.1.5,Vibrocompactador para compactación de relleno,h,1672.0,60.58,101289.76
+P02,4.,Instalaciones mecánicas,,,,3870227.29
+P02,4.1,Suministro de compresores y equipos,,,,1750022.21
+P02,4.1.1,Compra de motocompresor reciprocante,glb,1.0,1029411.76,1029411.76
+P02,4.1.2,Suministro de enfriadores y depuradores de succión,glb,1.0,411764.71,411764.71
+P02,4.1.3,Flete marítimo y terrestre de equipos,ton-km,514706.0,0.4,205882.4
+P02,4.1.4,Camión hidrogrúa 5 Tn para descarga de equipos,h,1571.0,65.54,102963.34
+P02,4.2,Montaje mecánico de compresores,,,,1470080.6
+P02,4.2.1,Inst. mecánica de compresores en base,glb,1.0,518823.53,518823.53
+P02,4.2.2,"Montaje de Tub. de proceso 16"" y soportes",m,4604.0,93.91,432361.64
+P02,4.2.3,Grúa 50 Tn para maniobras de izaje,h,1427.0,181.73,259328.71
+P02,4.2.4,Cuadrilla de montaje mecánico,día,372.0,697.76,259566.72
+P02,4.3,Instrumentación y electricidad,,,,650124.48
+P02,4.3.1,Inst. de instrumentos y transmisores,u,293.0,633.84,185715.12
+P02,4.3.2,Cableado de potencia y control,m,20521.0,9.05,185715.05
+P02,4.3.3,Tablero de control y sistema de paro,glb,1.0,185714.29,185714.29
+P02,4.3.4,Cuadrilla de electricistas e instrumentistas,día,159.0,584.78,92980.02
+P02,5.,Pruebas y puesta en marcha,,,,1384381.1
+P02,5.1,Pruebas y puesta en marcha,,,,1384381.1
+P02,5.1.1,Pruebas de funcionamiento de compresores,día,340.0,1527.04,519193.6
+P02,5.1.2,Comisionamiento de planta,día,450.0,1153.75,519187.5
+P02,5.1.3,Arranque y entrega a operación,glb,1.0,346000.0,346000.0
+P02,6.,Desmovilización y limpieza,,,,345984.0
+P02,6.1,Desmovilización y limpieza,,,,345984.0
+P02,6.1.1,Desmovilización de equipos y campamento,viaje,111.0,1557.72,172906.92
+P02,6.1.2,Cuadrilla de limpieza final del sitio,día,402.0,430.54,173077.08
+P03,1.,Actividades preliminares,,,,1250229.0
+P03,1.1,Ingeniería de línea de flujo,,,,1079940.06
+P03,1.1.1,Ing. básica y de detalle de línea de flujo,h,10846.0,49.79,540022.34
+P03,1.1.2,Estudio de ruta y topografía de línea,día,859.0,377.08,323911.72
+P03,1.1.3,Permisos de acceso a macroperas,h,5560.0,38.85,216006.0
+P03,1.2,Movilización de equipos,,,,170288.94
+P03,1.2.1,Mov. de equipos pesados a frente de trabajo,viaje,72.0,1574.27,113347.44
+P03,1.2.2,Mov. de cuadrilla y campamento de obra,día,187.0,304.5,56941.5
+P03,2.,Mantenimiento de camino y planchada,,,,684608.39
+P03,2.1,Mantenimiento de camino y planchada,,,,684608.39
+P03,2.1.1,Motoniveladora 140 HP mantenimiento de camino,h,2551.0,89.44,228161.44
+P03,2.1.2,Cuadrilla vial para mantenimiento de camino,día,407.0,420.74,171241.18
+P03,2.1.3,Capa base para camino y planchada,m3,9881.0,23.09,228152.29
+P03,2.1.4,Camión cisterna para riego de camino,h,1397.0,40.84,57053.48
+P03,3.,Obras civiles,,,,684429.72
+P03,3.1,Excavación de zanja de línea,,,,684429.72
+P03,3.1.1,Mov. de tierras excavación de zanja con excavadora 155 HP,h,2728.0,83.62,228115.36
+P03,3.1.2,Retroexcavadora 75 HP 4x4 con operador,h,3084.0,55.49,171131.16
+P03,3.1.3,Camión volqueta 12 m3 para transporte de material,h,3664.0,46.7,171108.8
+P03,3.1.4,Transporte de material de relleno,m3-km,131120.0,0.87,114074.4
+P03,4.,Tendido de línea de flujo,,,,4079795.0
+P03,4.1,Suministro de materiales de línea,,,,909992.88
+P03,4.1.1,"Compra de Tub. de línea 6"" con recubrimiento",m,8093.0,70.28,568776.04
+P03,4.1.2,"Suministro de codos, tees y accesorios",u,397.0,429.66,170575.02
+P03,4.1.3,Transporte de materiales a la localización,ton-km,334559.0,0.34,113750.06
+P03,4.1.4,Camión hidrogrúa 5 Tn para descarga,h,892.0,63.78,56891.76
+P03,4.2,Tendido y tapado de línea,,,,1660019.7
+P03,4.2.1,"Inst. de Tub. 6"" en zanja y tapado",m,77053.0,11.49,885338.97
+P03,4.2.2,Material de relleno para tapado de línea,m3,27303.0,12.16,332004.48
+P03,4.2.3,Camión hidrogrúa 5 Tn para maniobras,h,5250.0,63.24,332010.0
+P03,4.2.4,Señalización y cinta de advertencia de línea,m,88533.0,1.25,110666.25
+P03,4.3,Soldadura y END de línea,,,,1509782.42
+P03,4.3.1,"Sold. de juntas de línea de flujo 6""",junta,3836.0,196.83,755039.88
+P03,4.3.2,Radiografía END de soldaduras,junta,8216.0,34.46,283123.36
+P03,4.3.3,Cuadrilla de soldadores y consumibles,día,596.0,632.97,377250.12
+P03,4.3.4,Ensayos END por ultrasonido de juntas,junta,3866.0,24.41,94369.06
+P03,5.,Pruebas y puesta en marcha,,,,1350044.7
+P03,5.1,Prueba hidrostática de línea,,,,1350044.7
+P03,5.1.1,Prueba hidrostática de línea de flujo,glb,1.0,750000.0,750000.0
+P03,5.1.2,Suministro y disposición de agua de prueba,m3,88235.0,3.4,299999.0
+P03,5.1.3,Limpieza y secado de línea,km,445.0,674.26,300045.7
+P03,6.,Desmovilización y limpieza,,,,300429.58
+P03,6.1,Desmovilización y limpieza,,,,300429.58
+P03,6.1.1,Desmovilización de equipos y campamento,viaje,96.0,1565.33,150271.68
+P03,6.1.2,Cuadrilla de limpieza final del sitio,día,355.0,422.98,150157.9
+P04,1.,Actividades preliminares,,,,637392.87
+P04,1.1,Ingeniería de batería de separación,,,,550114.85
+P04,1.1.1,Ing. de detalle de batería de separación,h,6946.0,47.51,330004.46
+P04,1.1.2,Levantamiento topográfico del predio,día,293.0,375.84,110121.12
+P04,1.1.3,Permisos y licencias de construcción,h,2637.0,41.71,109989.27
+P04,1.2,Movilización de equipos,,,,87278.02
+P04,1.2.1,Mov. de equipos pesados a frente de trabajo,viaje,38.0,1529.49,58120.62
+P04,1.2.2,Mov. de cuadrilla y campamento de obra,día,95.0,306.92,29157.4
+P04,2.,Mantenimiento de camino y planchada,,,,348371.2
+P04,2.1,Mantenimiento de camino y planchada,,,,348371.2
+P04,2.1.1,Motoniveladora 140 HP mantenimiento de camino,h,1255.0,92.55,116150.25
+P04,2.1.2,Cuadrilla vial para mantenimiento de camino,día,204.0,426.8,87067.2
+P04,2.1.3,Capa base para camino y planchada,m3,4845.0,23.97,116134.65
+P04,2.1.4,Camión cisterna para riego de camino,h,713.0,40.7,29019.1
+P04,3.,Obras civiles,,,,464561.41
+P04,3.1,Cimentaciones y nivelación de patio,,,,464561.41
+P04,3.1.1,Mov. de tierras y nivelación de patio,h,1406.0,82.6,116135.6
+P04,3.1.2,Concreto para cimentaciones de recipientes,m3,889.0,195.95,174199.55
+P04,3.1.3,Drenajes y fosa de contención,m3,896.0,97.24,87127.04
+P04,3.1.4,Camión volqueta 12 m3 para transporte de material,h,1898.0,45.89,87099.22
+P04,4.,Instalaciones mecánicas,,,,4540427.79
+P04,4.1,Suministro de separadores y tanques,,,,1680010.88
+P04,4.1.1,Compra de separador trifásico,glb,1.0,790588.24,790588.24
+P04,4.1.2,Suministro de tanques de almacenamiento,glb,1.0,592941.18,592941.18
+P04,4.1.3,Transporte de recipientes a sitio,ton-km,482066.0,0.41,197647.06
+P04,4.1.4,Camión hidrogrúa 5 Tn para descarga de recipientes,h,1554.0,63.6,98834.4
+P04,4.2,Montaje de recipientes y tuberías,,,,1540062.32
+P04,4.2.1,Inst. de separadores y tanques en cimentación,glb,1.0,481250.0,481250.0
+P04,4.2.2,"Prefabricado y montaje de Tub. 24""",m,5449.0,88.32,481255.68
+P04,4.2.3,Sold. de tubería de proceso en patio,junta,1512.0,191.0,288792.0
+P04,4.2.4,Grúa 50 Tn para maniobras de izaje,h,1608.0,179.58,288764.64
+P04,4.3,Instrumentación y control,,,,1320354.59
+P04,4.3.1,Inst. de medidores de flujo y nivel,u,557.0,729.36,406253.52
+P04,4.3.2,Cableado e interconexión de instrumentos,m,37982.0,8.02,304615.64
+P04,4.3.3,Sistema de control y alarmas,glb,1.0,406153.85,406153.85
+P04,4.3.4,Cuadrilla de instrumentistas,día,394.0,516.07,203331.58
+P04,5.,Pruebas y puesta en marcha,,,,1038834.85
+P04,5.1,Pruebas y puesta en marcha,,,,1038834.85
+P04,5.1.1,Pruebas hidrostáticas de recipientes,glb,1.0,461818.18,461818.18
+P04,5.1.2,Comisionamiento de batería,día,288.0,1200.94,345870.72
+P04,5.1.3,Arranque y estabilización de producción,día,203.0,1138.65,231145.95
+P04,6.,Desmovilización y limpieza,,,,230153.35
+P04,6.1,Desmovilización y limpieza,,,,230153.35
+P04,6.1.1,Desmovilización de equipos y campamento,viaje,80.0,1435.28,114822.4
+P04,6.1.2,Cuadrilla de limpieza final del sitio,día,287.0,401.85,115330.95
+P05,1.,Actividades preliminares,,,,1336811.32
+P05,1.1,Ingeniería y permisos,,,,1189815.88
+P05,1.1.1,Ing. de detalle y planos de trazo,h,10794.0,50.11,540887.34
+P05,1.1.2,Estudio topográfico del trazo del ducto,día,886.0,366.1,324364.6
+P05,1.1.3,Gestión de permisos ambientales y derecho de vía,h,8439.0,38.46,324563.94
+P05,1.2,Movilización de equipos,,,,146995.44
+P05,1.2.1,Mov. de equipos pesados a frente de trabajo,viaje,64.0,1532.64,98088.96
+P05,1.2.2,Mov. de cuadrilla y campamento de obra,día,168.0,291.11,48906.48
+P05,2.,Mantenimiento de camino y planchada,,,,587442.96
+P05,2.1,Mantenimiento de camino y planchada,,,,587442.96
+P05,2.1.1,Motoniveladora 140 HP mantenimiento de camino,h,2147.0,91.21,195827.87
+P05,2.1.2,Cuadrilla vial para mantenimiento de camino,día,358.0,410.09,146812.22
+P05,2.1.3,Capa base para camino y planchada,m3,8171.0,23.97,195858.87
+P05,2.1.4,Camión cisterna para riego de camino,h,1120.0,43.7,48944.0
+P05,3.,Obras civiles,,,,685451.46
+P05,3.1,Excavación y relleno de zanja,,,,685451.46
+P05,3.1.1,Excavadora 155 HP para apertura de zanja,h,2227.0,87.94,195842.38
+P05,3.1.2,Retroexcavadora 75 HP 4x4 con operador,h,2784.0,52.76,146883.84
+P05,3.1.3,Camión volqueta 12 m3 para transporte de material,h,3084.0,47.63,146890.92
+P05,3.1.4,Vibrocompactador para compactación de relleno,h,1669.0,58.66,97903.54
+P05,3.1.5,Transporte de material de relleno,m3-km,113873.0,0.86,97930.78
+P05,4.,Tendido de línea y soldadura,,,,4599306.38
+P05,4.1,Suministro de tubería y materiales,,,,1239163.58
+P05,4.1.1,"Compra Tub. acero API 5L 12"" con costura",m,9491.0,81.66,775035.06
+P05,4.1.2,Suministro de válvulas de bloqueo y bridas,u,128.0,1809.58,231626.24
+P05,4.1.3,Transporte de tubería a patio de acopio,ton-km,455882.0,0.34,154999.88
+P05,4.1.4,Camión hidrogrúa 5 Tn para descarga en patio,h,1180.0,65.68,77502.4
+P05,4.2,Tendido e instalación de tubería,,,,1649984.64
+P05,4.2.1,"Inst. de Tub. 12"" sobre cama de grava",m,57371.0,14.38,824994.98
+P05,4.2.2,Cama de grava para tubería,m3,10901.0,28.38,309370.38
+P05,4.2.3,Camión hidrogrúa 5 Tn para maniobras,h,4876.0,63.45,309382.2
+P05,4.2.4,Ayudante adicional de campo,día,5299.0,38.92,206237.08
+P05,4.3,Soldadura y END,,,,1710158.16
+P05,4.3.1,"Sold. de campo de juntas 12"" SMAW",junta,4050.0,211.09,854914.5
+P05,4.3.2,Inspección radiográfica END de soldaduras,junta,8498.0,37.73,320629.54
+P05,4.3.3,Cuadrilla de soldadores y consumibles,día,692.0,618.13,427745.96
+P05,4.3.4,Ensayos END por ultrasonido de soldaduras,junta,4464.0,23.94,106868.16
+P05,5.,Pruebas y puesta en marcha,,,,473271.61
+P05,5.1,Prueba hidrostática y puesta en marcha,,,,473271.61
+P05,5.1.1,Prueba hidrostática del ducto,glb,1.0,215384.62,215384.62
+P05,5.1.2,Suministro y disposición de agua de prueba,m3,23734.0,3.63,86154.42
+P05,5.1.3,Limpieza y calibración de ducto con diablo,km,92.0,936.35,86144.2
+P05,5.1.4,Comisionamiento y puesta en operación,día,71.0,1205.47,85588.37
+P05,6.,Desmovilización y limpieza,,,,86599.26
+P05,6.1,Desmovilización y limpieza,,,,86599.26
+P05,6.1.1,Desmovilización de equipos y campamento,viaje,28.0,1550.19,43405.32
+P05,6.1.2,Cuadrilla de limpieza final del sitio,día,102.0,423.47,43193.94
+P06,1.,Actividades preliminares,,,,778823.85
+P06,1.1,Ingeniería de planta compresora,,,,700010.96
+P06,1.1.1,Ing. de detalle de planta compresora,h,8260.0,50.85,420021.0
+P06,1.1.2,Estudio geotécnico del sitio,glb,1.0,140000.0,140000.0
+P06,1.1.3,Revisión HAZOP y de seguridad,h,2438.0,57.42,139989.96
+P06,1.2,Movilización de equipos,,,,78812.89
+P06,1.2.1,Mov. de equipos pesados a frente de trabajo,viaje,35.0,1501.41,52549.35
+P06,1.2.2,Mov. de cuadrilla y campamento de obra,día,86.0,305.39,26263.54
+P06,2.,Mantenimiento de camino y planchada,,,,287508.87
+P06,2.1,Mantenimiento de camino y planchada,,,,287508.87
+P06,2.1.1,Motoniveladora 140 HP mantenimiento de camino,h,1123.0,93.09,104540.07
+P06,2.1.2,Cuadrilla vial para mantenimiento de camino,día,190.0,412.91,78452.9
+P06,2.1.3,Capa base para camino y planchada,m3,4570.0,22.87,104515.9
+P06,3.,Obras civiles,,,,444242.1
+P06,3.1,Cimentaciones y plataforma de planta,,,,444242.1
+P06,3.1.1,Mov. de tierras y plataforma de planta,h,1185.0,88.2,104517.0
+P06,3.1.2,Concreto para cimentación de compresores,m3,765.0,204.99,156817.35
+P06,3.1.3,Acero de refuerzo y cimbra,ton-km,87097.0,0.6,52258.2
+P06,3.1.4,Camión volqueta 12 m3 para transporte de material,h,1558.0,50.32,78398.56
+P06,3.1.5,Vibrocompactador para compactación de relleno,h,913.0,57.23,52250.99
+P06,4.,Instalaciones mecánicas,,,,1830272.54
+P06,4.1,Suministro de compresores y equipos,,,,389981.49
+P06,4.1.1,Compra de motocompresor reciprocante,glb,1.0,229411.76,229411.76
+P06,4.1.2,Suministro de enfriadores y depuradores de succión,glb,1.0,91764.71,91764.71
+P06,4.1.3,Flete marítimo y terrestre de equipos,ton-km,111908.0,0.41,45882.28
+P06,4.1.4,Camión hidrogrúa 5 Tn para descarga de equipos,h,358.0,64.03,22922.74
+P06,4.2,Montaje mecánico de compresores,,,,1080188.26
+P06,4.2.1,Inst. mecánica de compresores en base,glb,1.0,381176.47,381176.47
+P06,4.2.2,"Montaje de Tub. de proceso 10"" y soportes",m,3312.0,95.92,317687.04
+P06,4.2.3,Grúa 50 Tn para maniobras de izaje,h,1075.0,177.22,190511.5
+P06,4.2.4,Cuadrilla de montaje mecánico,día,265.0,720.05,190813.25
+P06,4.3,Instrumentación y electricidad,,,,360102.79
+P06,4.3.1,Inst. de instrumentos y transmisores,u,159.0,645.87,102693.33
+P06,4.3.2,Cableado de potencia y control,m,10896.0,9.44,102858.24
+P06,4.3.3,Tablero de control y sistema de paro,glb,1.0,102857.14,102857.14
+P06,4.3.4,Cuadrilla de electricistas e instrumentistas,día,96.0,538.48,51694.08
+P06,5.,Pruebas y puesta en marcha,,,,911490.81
+P06,5.1,Pruebas y puesta en marcha,,,,911490.81
+P06,5.1.1,Pruebas de funcionamiento de compresores,día,219.0,1559.93,341624.67
+P06,5.1.2,Comisionamiento de planta,día,294.0,1162.81,341866.14
+P06,5.1.3,Arranque y entrega a operación,glb,1.0,228000.0,228000.0
+P06,6.,Desmovilización y limpieza,,,,228458.43
+P06,6.1,Desmovilización y limpieza,,,,228458.43
+P06,6.1.1,Desmovilización de equipos y campamento,viaje,80.0,1431.66,114532.8
+P06,6.1.2,Cuadrilla de limpieza final del sitio,día,273.0,417.31,113925.63
+P07,1.,Actividades preliminares,,,,1898365.4
+P07,1.1,Ingeniería de línea de flujo,,,,1700065.4
+P07,1.1.1,Ing. básica y de detalle de línea de flujo,h,17432.0,48.76,849984.32
+P07,1.1.2,Estudio de ruta y topografía de línea,día,1372.0,371.78,510082.16
+P07,1.1.3,Permisos de acceso a macroperas,h,8362.0,40.66,339998.92
+P07,1.2,Movilización de equipos,,,,198300.0
+P07,1.2.1,Mov. de equipos pesados a frente de trabajo,viaje,90.0,1471.56,132440.4
+P07,1.2.2,Mov. de cuadrilla y campamento de obra,día,213.0,309.2,65859.6
+P07,2.,Mantenimiento de camino y planchada,,,,790981.53
+P07,2.1,Mantenimiento de camino y planchada,,,,790981.53
+P07,2.1.1,Motoniveladora 140 HP mantenimiento de camino,h,3037.0,86.83,263702.71
+P07,2.1.2,Cuadrilla vial para mantenimiento de camino,día,493.0,400.94,197663.42
+P07,2.1.3,Capa base para camino y planchada,m3,10481.0,25.16,263701.96
+P07,2.1.4,Camión cisterna para riego de camino,h,1552.0,42.47,65913.44
+P07,3.,Obras civiles,,,,791036.55
+P07,3.1,Excavación de zanja de línea,,,,791036.55
+P07,3.1.1,Mov. de tierras excavación de zanja con excavadora 155 HP,h,3021.0,87.28,263672.88
+P07,3.1.2,Retroexcavadora 75 HP 4x4 con operador,h,3612.0,54.75,197757.0
+P07,3.1.3,Camión volqueta 12 m3 para transporte de material,h,3967.0,49.85,197754.95
+P07,3.1.4,Transporte de material de relleno,m3-km,144892.0,0.91,131851.72
+P07,4.,Tendido de línea de flujo,,,,3299991.18
+P07,4.1,Suministro de materiales de línea,,,,1029878.32
+P07,4.1.1,"Compra de Tub. de línea 12"" con recubrimiento",m,9089.0,70.83,643773.87
+P07,4.1.2,"Suministro de codos, tees y accesorios",u,479.0,402.92,192998.68
+P07,4.1.3,Transporte de materiales a la localización,ton-km,347973.0,0.37,128750.01
+P07,4.1.4,Camión hidrogrúa 5 Tn para descarga,h,1017.0,63.28,64355.76
+P07,4.2,Tendido y tapado de línea,,,,1429978.82
+P07,4.2.1,"Inst. de Tub. 12"" en zanja y tapado",m,62208.0,12.26,762670.08
+P07,4.2.2,Material de relleno para tapado de línea,m3,24115.0,11.86,286003.9
+P07,4.2.3,Camión hidrogrúa 5 Tn para maniobras,h,4444.0,64.35,285971.4
+P07,4.2.4,Señalización y cinta de advertencia de línea,m,82184.0,1.16,95333.44
+P07,4.3,Soldadura y END de línea,,,,840134.04
+P07,4.3.1,"Sold. de juntas de línea de flujo 12""",junta,2170.0,193.56,420025.2
+P07,4.3.2,Radiografía END de soldaduras,junta,4210.0,37.41,157496.1
+P07,4.3.3,Cuadrilla de soldadores y consumibles,día,312.0,673.43,210110.16
+P07,4.3.4,Ensayos END por ultrasonido de juntas,junta,2106.0,24.93,52502.58
+P07,5.,Pruebas y puesta en marcha,,,,597208.98
+P07,5.1,Prueba hidrostática de línea,,,,597208.98
+P07,5.1.1,Prueba hidrostática de línea de flujo,glb,1.0,331818.18,331818.18
+P07,5.1.2,Suministro y disposición de agua de prueba,m3,36869.0,3.6,132728.4
+P07,5.1.3,Limpieza y secado de línea,km,195.0,680.32,132662.4
+P07,6.,Desmovilización y limpieza,,,,132837.31
+P07,6.1,Desmovilización y limpieza,,,,132837.31
+P07,6.1.1,Desmovilización de equipos y campamento,viaje,43.0,1545.62,66461.66
+P07,6.1.2,Cuadrilla de limpieza final del sitio,día,155.0,428.23,66375.65
+P08,1.,Actividades preliminares,,,,1531289.63
+P08,1.1,Ingeniería de batería de separación,,,,1419832.1
+P08,1.1.1,Ing. de detalle de batería de separación,h,16696.0,51.03,851996.88
+P08,1.1.2,Levantamiento topográfico del predio,día,781.0,363.44,283846.64
+P08,1.1.3,Permisos y licencias de construcción,h,7166.0,39.63,283988.58
+P08,1.2,Movilización de equipos,,,,111457.53
+P08,1.2.1,Mov. de equipos pesados a frente de trabajo,viaje,51.0,1456.03,74257.53
+P08,1.2.2,Mov. de cuadrilla y campamento de obra,día,125.0,297.6,37200.0
+P08,2.,Mantenimiento de camino y planchada,,,,445299.37
+P08,2.1,Mantenimiento de camino y planchada,,,,445299.37
+P08,2.1.1,Motoniveladora 140 HP mantenimiento de camino,h,1585.0,93.64,148419.4
+P08,2.1.2,Cuadrilla vial para mantenimiento de camino,día,263.0,423.53,111388.39
+P08,2.1.3,Capa base para camino y planchada,m3,6064.0,24.47,148386.08
+P08,2.1.4,Camión cisterna para riego de camino,h,853.0,43.5,37105.5
+P08,3.,Obras civiles,,,,593567.0
+P08,3.1,Cimentaciones y nivelación de patio,,,,593567.0
+P08,3.1.1,Mov. de tierras y nivelación de patio,h,1701.0,87.26,148429.26
+P08,3.1.2,Concreto para cimentaciones de recipientes,m3,1099.0,202.55,222602.45
+P08,3.1.3,Drenajes y fosa de contención,m3,1232.0,90.31,111261.92
+P08,3.1.4,Camión volqueta 12 m3 para transporte de material,h,2353.0,47.29,111273.37
+P08,4.,Instalaciones mecánicas,,,,2419486.17
+P08,4.1,Suministro de separadores y tanques,,,,1029994.69
+P08,4.1.1,Compra de separador trifásico,glb,1.0,484705.88,484705.88
+P08,4.1.2,Suministro de tanques de almacenamiento,glb,1.0,363529.41,363529.41
+P08,4.1.3,Transporte de recipientes a sitio,ton-km,302941.0,0.4,121176.4
+P08,4.1.4,Camión hidrogrúa 5 Tn para descarga de recipientes,h,940.0,64.45,60583.0
+P08,4.2,Montaje de recipientes y tuberías,,,,499986.43
+P08,4.2.1,Inst. de separadores y tanques en cimentación,glb,1.0,156250.0,156250.0
+P08,4.2.2,"Prefabricado y montaje de Tub. 10""",m,1693.0,92.28,156230.04
+P08,4.2.3,Sold. de tubería de proceso en patio,junta,453.0,207.07,93802.71
+P08,4.2.4,Grúa 50 Tn para maniobras de izaje,h,498.0,188.16,93703.68
+P08,4.3,Instrumentación y control,,,,889505.05
+P08,4.3.1,Inst. de medidores de flujo y nivel,u,394.0,694.33,273566.02
+P08,4.3.2,Cableado e interconexión de instrumentos,m,25047.0,8.2,205385.4
+P08,4.3.3,Sistema de control y alarmas,glb,1.0,273846.15,273846.15
+P08,4.3.4,Cuadrilla de instrumentistas,día,252.0,542.49,136707.48
+P08,5.,Pruebas y puesta en marcha,,,,563932.96
+P08,5.1,Pruebas y puesta en marcha,,,,563932.96
+P08,5.1.1,Pruebas hidrostáticas de recipientes,glb,1.0,250909.09,250909.09
+P08,5.1.2,Comisionamiento de batería,día,155.0,1212.39,187920.45
+P08,5.1.3,Arranque y estabilización de producción,día,117.0,1069.26,125103.42
+P08,6.,Desmovilización y limpieza,,,,125286.63
+P08,6.1,Desmovilización y limpieza,,,,125286.63
+P08,6.1.1,Desmovilización de equipos y campamento,viaje,43.0,1457.91,62690.13
+P08,6.1.2,Cuadrilla de limpieza final del sitio,día,150.0,417.31,62596.5
+P09,1.,Actividades preliminares,,,,590841.47
+P09,1.1,Ingeniería y permisos,,,,500070.91
+P09,1.1.1,Ing. de detalle y planos de trazo,h,4861.0,46.75,227251.75
+P09,1.1.2,Estudio topográfico del trazo del ducto,día,360.0,379.0,136440.0
+P09,1.1.3,Gestión de permisos ambientales y derecho de vía,h,3546.0,38.46,136379.16
+P09,1.2,Movilización de equipos,,,,90770.56
+P09,1.2.1,Mov. de equipos pesados a frente de trabajo,viaje,40.0,1515.88,60635.2
+P09,1.2.2,Mov. de cuadrilla y campamento de obra,día,96.0,313.91,30135.36
+P09,2.,Mantenimiento de camino y planchada,,,,359817.34
+P09,2.1,Mantenimiento de camino y planchada,,,,359817.34
+P09,2.1.1,Motoniveladora 140 HP mantenimiento de camino,h,1305.0,91.97,120020.85
+P09,2.1.2,Cuadrilla vial para mantenimiento de camino,día,208.0,431.67,89787.36
+P09,2.1.3,Capa base para camino y planchada,m3,5175.0,23.19,120008.25
+P09,2.1.4,Camión cisterna para riego de camino,h,728.0,41.21,30000.88
+P09,3.,Obras civiles,,,,420034.16
+P09,3.1,Excavación y relleno de zanja,,,,420034.16
+P09,3.1.1,Excavadora 155 HP para apertura de zanja,h,1401.0,85.67,120023.67
+P09,3.1.2,Retroexcavadora 75 HP 4x4 con operador,h,1569.0,57.36,89997.84
+P09,3.1.3,Camión volqueta 12 m3 para transporte de material,h,1861.0,48.36,89997.96
+P09,3.1.4,Vibrocompactador para compactación de relleno,h,961.0,62.45,60014.45
+P09,3.1.5,Transporte de material de relleno,m3-km,67416.0,0.89,60000.24
+P09,4.,Tendido de línea y soldadura,,,,2890672.45
+P09,4.1,Suministro de tubería y materiales,,,,1680707.12
+P09,4.1.1,"Compra Tub. acero API 5L 20"" con costura",m,11823.0,88.81,1050000.63
+P09,4.1.2,Suministro de válvulas de bloqueo y bridas,u,176.0,1793.71,315692.96
+P09,4.1.3,Transporte de tubería a patio de acopio,ton-km,617647.0,0.34,209999.98
+P09,4.1.4,Camión hidrogrúa 5 Tn para descarga en patio,h,1637.0,64.15,105013.55
+P09,4.2,Tendido e instalación de tubería,,,,399988.4
+P09,4.2.1,"Inst. de Tub. 20"" sobre cama de grava",m,13680.0,14.62,200001.6
+P09,4.2.2,Cama de grava para tubería,m3,2761.0,27.16,74988.76
+P09,4.2.3,Camión hidrogrúa 5 Tn para maniobras,h,1143.0,65.6,74980.8
+P09,4.2.4,Ayudante adicional de campo,día,1274.0,39.26,50017.24
+P09,4.3,Soldadura y END,,,,809976.93
+P09,4.3.1,"Sold. de campo de juntas 20"" SMAW",junta,1979.0,204.6,404903.4
+P09,4.3.2,Inspección radiográfica END de soldaduras,junta,3919.0,38.75,151861.25
+P09,4.3.3,Cuadrilla de soldadores y consumibles,día,318.0,637.1,202597.8
+P09,4.3.4,Ensayos END por ultrasonido de soldaduras,junta,1988.0,25.46,50614.48
+P09,5.,Pruebas y puesta en marcha,,,,584398.65
+P09,5.1,Prueba hidrostática y puesta en marcha,,,,584398.65
+P09,5.1.1,Prueba hidrostática del ducto,glb,1.0,265384.62,265384.62
+P09,5.1.2,Suministro y disposición de agua de prueba,m3,29405.0,3.61,106152.05
+P09,5.1.3,Limpieza y calibración de ducto con diablo,km,115.0,926.66,106565.9
+P09,5.1.4,Comisionamiento y puesta en operación,día,88.0,1207.91,106296.08
+P09,6.,Desmovilización y limpieza,,,,106046.8
+P09,6.1,Desmovilización y limpieza,,,,106046.8
+P09,6.1.1,Desmovilización de equipos y campamento,viaje,37.0,1431.16,52952.92
+P09,6.1.2,Cuadrilla de limpieza final del sitio,día,126.0,421.38,53093.88
+P10,1.,Actividades preliminares,,,,1441201.25
+P10,1.1,Ingeniería de línea de flujo,,,,1269967.27
+P10,1.1.1,Ing. básica y de detalle de línea de flujo,h,13801.0,46.01,634984.01
+P10,1.1.2,Estudio de ruta y topografía de línea,día,981.0,388.36,380981.16
+P10,1.1.3,Permisos de acceso a macroperas,h,6358.0,39.95,254002.1
+P10,1.2,Movilización de equipos,,,,171233.98
+P10,1.2.1,Mov. de equipos pesados a frente de trabajo,viaje,74.0,1543.94,114251.56
+P10,1.2.2,Mov. de cuadrilla y campamento de obra,día,198.0,287.79,56982.42
+P10,2.,Mantenimiento de camino y planchada,,,,684576.78
+P10,2.1,Mantenimiento de camino y planchada,,,,684576.78
+P10,2.1.1,Motoniveladora 140 HP mantenimiento de camino,h,2608.0,87.49,228173.92
+P10,2.1.2,Cuadrilla vial para mantenimiento de camino,día,400.0,428.06,171224.0
+P10,2.1.3,Capa base para camino y planchada,m3,9696.0,23.53,228146.88
+P10,2.1.4,Camión cisterna para riego de camino,h,1347.0,42.34,57031.98
+P10,3.,Obras civiles,,,,684450.77
+P10,3.1,Excavación de zanja de línea,,,,684450.77
+P10,3.1.1,Mov. de tierras excavación de zanja con excavadora 155 HP,h,2691.0,84.77,228116.07
+P10,3.1.2,Retroexcavadora 75 HP 4x4 con operador,h,3102.0,55.17,171137.34
+P10,3.1.3,Camión volqueta 12 m3 para transporte de material,h,3592.0,47.64,171122.88
+P10,3.1.4,Transporte de material de relleno,m3-km,123994.0,0.92,114074.48
+P10,4.,Tendido de línea de flujo,,,,3519786.77
+P10,4.1,Suministro de materiales de línea,,,,1559770.26
+P10,4.1.1,"Compra de Tub. de línea 24"" con recubrimiento",m,13577.0,71.81,974964.37
+P10,4.1.2,"Suministro de codos, tees y accesorios",u,683.0,428.01,292330.83
+P10,4.1.3,Transporte de materiales a la localización,ton-km,541667.0,0.36,195000.12
+P10,4.1.4,Camión hidrogrúa 5 Tn para descarga,h,1501.0,64.94,97474.94
+P10,4.2,Tendido y tapado de línea,,,,959989.54
+P10,4.2.1,"Inst. de Tub. 24"" en zanja y tapado",m,43390.0,11.8,512002.0
+P10,4.2.2,Material de relleno para tapado de línea,m3,15686.0,12.24,191996.64
+P10,4.2.3,Camión hidrogrúa 5 Tn para maniobras,h,3023.0,63.51,191990.73
+P10,4.2.4,Señalización y cinta de advertencia de línea,m,54701.0,1.17,64000.17
+P10,4.3,Soldadura y END de línea,,,,1000026.97
+P10,4.3.1,"Sold. de juntas de línea de flujo 24""",junta,2735.0,182.79,499930.65
+P10,4.3.2,Radiografía END de soldaduras,junta,5374.0,34.89,187498.86
+P10,4.3.3,Cuadrilla de soldadores y consumibles,día,400.0,625.27,250108.0
+P10,4.3.4,Ensayos END por ultrasonido de juntas,junta,2594.0,24.09,62489.46
+P10,5.,Pruebas y puesta en marcha,,,,638058.45
+P10,5.1,Prueba hidrostática de línea,,,,638058.45
+P10,5.1.1,Prueba hidrostática de línea de flujo,glb,1.0,354545.45,354545.45
+P10,5.1.2,Suministro y disposición de agua de prueba,m3,39504.0,3.59,141819.36
+P10,5.1.3,Limpieza y secado de línea,km,209.0,677.96,141693.64
+P10,6.,Desmovilización y limpieza,,,,142284.0
+P10,6.1,Desmovilización y limpieza,,,,142284.0
+P10,6.1.1,Desmovilización de equipos y campamento,viaje,49.0,1457.46,71415.54
+P10,6.1.2,Cuadrilla de limpieza final del sitio,día,169.0,419.34,70868.46

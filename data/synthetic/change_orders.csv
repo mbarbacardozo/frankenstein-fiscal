@@ -1,0 +1,9 @@
+project_id,wbs_code,co_id,description,amount_usd,status,date
+P02,2.1,CO-001,Mayor volumen de obra civil por suelo no previsto,125500.00,approved,2026-06-15
+P02,3.2,CO-002,Reducción de alcance de pruebas por menor longitud,-86500.00,approved,2026-09-20
+P03,2.1,CO-001,Juntas de soldadura adicionales por cambio de trazo,90600.00,approved,2026-07-01
+P05,2.1,CO-001,Ampliación de zanja por cruce de camino,99400.00,approved,2026-08-10
+P05,3.1,CO-002,Alcance adicional de END aprobado con vigencia en 2027,171000.00,approved,2027-01-15
+P08,2.2,CO-001,Montaje adicional de recipiente en revisión,45000.00,pending,2026-11-10
+P08,2.1,CO-002,Refuerzo de cimentación pendiente de aprobación,46000.00,pending,2026-11-25
+P09,2.2,CO-001,Tramo adicional de tubería por desvío de ruta,20000.00,approved,2026-09-01

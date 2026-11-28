@@ -22,3 +22,4 @@ data/app.db
 .streamlit/secrets.toml
 
 # NOTE: do NOT ignore .kiro/ — judges need to see it
+tmp/

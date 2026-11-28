@@ -128,6 +128,10 @@ class ProjectMetrics:
     vac: Optional[float] = None
     tcpi: Optional[float] = None
     packages: list[PackageMetrics] = field(default_factory=list)
+    bac_original: float = 0.0
+    approved_total: float = 0.0     # may be negative
+    pending_total: float = 0.0
+    pv_unmatched: float = 0.0       # PV of Unmatched Cost_Items, included in pv
 
 
 @dataclass
