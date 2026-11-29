@@ -47,7 +47,13 @@ If you want to use Frankenstein Fiscal in a closed-source or commercial product,
 ## Matcher accuracy
 
 <!-- ACCURACY:START -->
-- Top1 accuracy: 71.2% (306 Cost_Items)
+Name plus scope (Work_Package name and Scope_Description), 306 Cost_Items:
+- Top1 accuracy: 71.2%
 - Top3 accuracy: 91.5% (target 85%, met)
-- Last cache run: 2026-11-27
+
+Name only (Work_Package name, Scope_Description ignored), 306 Cost_Items:
+- Top1 accuracy: 40.5%
+- Top3 accuracy: 60.5% (target 85%, NOT met)
+
+Last cache run: 2026-11-29
 <!-- ACCURACY:END -->

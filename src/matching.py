@@ -68,19 +68,22 @@ def top_candidates(scores: Sequence[float], codes: Sequence[str],
 @dataclass(frozen=True)
 class AccuracyReport:
     n: int
-    top1: float
-    top3: float
-    target: float
-    meets_target: bool
+    top1: float                   # share with top-1 == Ground_Truth (name plus scope)
+    top3: float                   # share with Ground_Truth in the Top3_Candidates
+    target: float                 # config.TOP3_ACCURACY_TARGET (0.85)
+    meets_target: bool            # top3 >= target
+    name_only_top1: float         # same measures, package text = normalized name only
+    name_only_top3: float
+    name_only_meets_target: bool  # name_only_top3 >= target
 
 
-def compute_accuracy(matches: Mapping[str, MatchRecord],
-                     ground_truth: Mapping[str, str]) -> AccuracyReport:
-    """Top1 and Top3 against the ground truth, over keys present in both."""
+def _top1_top3(matches: Mapping[str, MatchRecord],
+               ground_truth: Mapping[str, str]) -> tuple[int, float, float]:
+    """(n, Top1, Top3) over keys present in both mappings; 0.0 when n is 0."""
     keys = [k for k in ground_truth if k in matches]
     n = len(keys)
     if n == 0:
-        return AccuracyReport(0, 0.0, 0.0, config.TOP3_ACCURACY_TARGET, False)
+        return 0, 0.0, 0.0
     hit1 = hit3 = 0
     for k in keys:
         truth = ground_truth[k]
@@ -89,9 +92,27 @@ def compute_accuracy(matches: Mapping[str, MatchRecord],
             hit1 += 1
         if truth in codes:
             hit3 += 1
-    top1, top3 = hit1 / n, hit3 / n
-    return AccuracyReport(n, top1, top3, config.TOP3_ACCURACY_TARGET,
-                          top3 >= config.TOP3_ACCURACY_TARGET)
+    return n, hit1 / n, hit3 / n
+
+
+def compute_accuracy(matches: Mapping[str, MatchRecord],
+                     ground_truth: Mapping[str, str],
+                     name_only_matches: Mapping[str, MatchRecord]) -> AccuracyReport:
+    """Top1 and Top3 against the ground truth, over keys present in both.
+
+    `matches` use name plus scope package texts; `name_only_matches` come from
+    matching against `package_embedding_text(name, None)`. The single accuracy
+    implementation (cache script, Match page and tests call it).
+    """
+    target = config.TOP3_ACCURACY_TARGET
+    n, top1, top3 = _top1_top3(matches, ground_truth)
+    _, no_top1, no_top3 = _top1_top3(name_only_matches, ground_truth)
+    return AccuracyReport(
+        n=n, top1=top1, top3=top3, target=target,
+        meets_target=n > 0 and top3 >= target,
+        name_only_top1=no_top1, name_only_top3=no_top3,
+        name_only_meets_target=n > 0 and no_top3 >= target,
+    )
 
 
 def _unmatched(cost_item_id: int, candidates: tuple[Candidate, ...] = ()) -> MatchRecord:

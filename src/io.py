@@ -105,25 +105,53 @@ def _to_number(v: Any) -> Optional[float]:
     return f if math.isfinite(f) else None
 
 
-def _to_date(v: Any) -> Optional[date]:
+_ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+ISO_DATE_FORMAT = "YYYY-MM-DD"
+
+
+def _iso_or_none(v: Any) -> Optional[date]:
+    """Strict ISO reading of a cell: text must be `YYYY-MM-DD` and a real calendar
+    date; native date cells (datetime, date, Timestamp) are accepted. No locale or
+    day/month inference is ever applied."""
     if isinstance(v, pd.Timestamp):
-        return v.date()
+        return None if v is pd.NaT else v.date()
     if isinstance(v, datetime):
         return v.date()
     if isinstance(v, date):
         return v
     if isinstance(v, str):
         s = v.strip()
+        if not _ISO_DATE_RE.match(s):
+            return None
         try:
             return date.fromisoformat(s)
-        except ValueError:
-            pass
-        try:
-            return datetime.fromisoformat(s).date()
         except ValueError:
             return None
     return None
 
+
+def parse_iso_date(value: Any, row: Optional[int],
+                   column: str) -> tuple[Optional[date], Optional[ValidationError]]:
+    """Parse one date cell. Returns (date, None) or (None, ValidationError).
+
+    The error names the row, the column and the expected format YYYY-MM-DD.
+    """
+    if _is_blank(value):
+        return None, ValidationError(
+            row, column, f"value is required (expected a date {ISO_DATE_FORMAT})")
+    d = _iso_or_none(value)
+    if d is None:
+        shown = value.strip() if isinstance(value, str) else str(value)
+        return None, ValidationError(
+            row, column,
+            f"wrong type (expected a real calendar date as {ISO_DATE_FORMAT}, "
+            f"for example 2026-11-30; got '{shown}')")
+    return d, None
+
+
+def _to_date(v: Any) -> Optional[date]:
+    """Date of an already validated cell (strict ISO, see `parse_iso_date`)."""
+    return _iso_or_none(v)
 
 def _check_text(row: int, col: str, v: Any, errs: list[ValidationError]) -> None:
     if _is_blank(v):
@@ -151,13 +179,32 @@ def _check_number(row: int, col: str, v: Any, lo: float, hi: Optional[float],
 
 
 def _check_date(row: int, col: str, v: Any, errs: list[ValidationError]) -> Optional[date]:
-    if _is_blank(v):
-        errs.append(ValidationError(row, col, "value is required (expected a date YYYY-MM-DD)"))
-        return None
-    d = _to_date(v)
-    if d is None:
-        errs.append(ValidationError(row, col, "wrong type (expected a date YYYY-MM-DD)"))
+    d, err = parse_iso_date(v, row, col)
+    if err is not None:
+        errs.append(err)
     return d
+
+def _duplicate_code_errors(keys: list[Optional[tuple[str, str]]],
+                           column: str) -> list[ValidationError]:
+    """One error per (project_id, code) that occurs more than once (Req 1.29-1.31).
+
+    `keys[i]` belongs to spreadsheet row i + 2 (None skips the row). The error is
+    placed on the first repeated row and lists the project id, the code and every
+    row number. The same code in two projects is not a duplicate.
+    """
+    rows_by_key: dict[tuple[str, str], list[int]] = {}
+    for i, key in enumerate(keys):
+        if key is not None:
+            rows_by_key.setdefault(key, []).append(i + 2)
+    errs = []
+    for (pid, code), rows in rows_by_key.items():
+        if len(rows) > 1:
+            errs.append(ValidationError(
+                rows[1], column,
+                f"duplicate {column} '{code}' in project '{pid}' "
+                f"(rows {', '.join(map(str, rows))})",
+            ))
+    return sorted(errs, key=lambda e: e.row)
 
 
 def _missing_columns(df: pd.DataFrame, required: list[str]) -> list[ValidationError]:
@@ -175,7 +222,8 @@ def validate_wbs(df: pd.DataFrame) -> list[ValidationError]:
     errs = _missing_columns(df, WBS_COLUMNS)
     if errs:
         return errs
-    for i, r in enumerate(df.to_dict("records")):
+    records = df.to_dict("records")
+    for i, r in enumerate(records):
         row = i + 2
         _check_text(row, "project_id", r["project_id"], errs)
         _check_text(row, "wbs_code", r["wbs_code"], errs)
@@ -189,6 +237,11 @@ def validate_wbs(df: pd.DataFrame) -> list[ValidationError]:
                 row, "planned_finish",
                 f"planned_finish ({finish.isoformat()}) is earlier than planned_start ({start.isoformat()})",
             ))
+    errs.extend(_duplicate_code_errors([
+        None if _is_blank(r["project_id"]) or _is_blank(r["wbs_code"])
+        else (_as_text(r["project_id"]), _as_text(r["wbs_code"]).strip())
+        for r in records
+    ], "wbs_code"))
     return errs
 
 
@@ -247,7 +300,6 @@ def validate_cbs_hierarchy(rows: list[CbsRow]) -> list[ValidationError]:
     Rows are in file order, so the spreadsheet row of rows[i] is i + 2.
     """
     errs: list[ValidationError] = []
-    seen: set[tuple[str, str]] = set()
     codes: set[tuple[str, str]] = {(r.project_id, r.code) for r in rows}
     kinds: list[Optional[str]] = []
 
@@ -261,11 +313,6 @@ def validate_cbs_hierarchy(rows: list[CbsRow]) -> list[ValidationError]:
                 row, "code",
                 f"invalid code '{r.code}' (expected N. for a chapter, N.N for a sub-chapter or N.N.N for a line item)",
             ))
-        key = (r.project_id, r.code)
-        if key in seen:
-            errs.append(ValidationError(
-                row, "code", f"duplicate code '{r.code}' in project '{r.project_id}'"))
-        seen.add(key)
         if r.parent_code is not None and (r.project_id, r.parent_code) not in codes:
             errs.append(ValidationError(
                 row, "code",
@@ -274,6 +321,8 @@ def validate_cbs_hierarchy(rows: list[CbsRow]) -> list[ValidationError]:
         elif r.parent_code is None and kind is not None and _parent_of(r.code) is not None:
             errs.append(ValidationError(
                 row, "code", f"code '{r.code}' needs a parent row but none is given"))
+    # uniqueness per project: every duplicated code with all its row numbers
+    errs.extend(_duplicate_code_errors([(r.project_id, r.code) for r in rows], "code"))
 
     # 3. row fields, 4. item totals
     for i, r in enumerate(rows):
@@ -696,3 +745,45 @@ def print_snapshots(records: list[SnapshotRecord]) -> str:
          repr(float(r.actual_percent)), repr(float(r.actual_cost_usd))]
         for r in records
     ])
+
+
+@dataclass(frozen=True)
+class BudgetTotalWarning:
+    """CBS and WBS budgets of one project differ by more than the tolerance (USD)."""
+    project_id: str
+    cbs_total: float
+    wbs_total: float
+    difference: float  # cbs_total - wbs_total
+
+    def __str__(self) -> str:
+        return (f"Project {self.project_id}: CBS total {self.cbs_total:.2f} USD, "
+                f"WBS total {self.wbs_total:.2f} USD, "
+                f"difference (CBS minus WBS) {self.difference:+.2f} USD")
+
+
+def check_budget_totals(
+    cbs_rows: Iterable[CbsRow],
+    packages: Iterable[WorkPackageRecord],
+    tolerance: float = TOLERANCE,
+) -> list[BudgetTotalWarning]:
+    """Warn per project whose CBS_Total and WBS_Total differ by more than `tolerance`.
+
+    CBS_Total sums Cost_Item totals only; Chapter_Rows are excluded so nothing is
+    counted twice. Pure and never raises: it returns warnings and never blocks a write.
+    """
+    cbs_totals: dict[str, float] = {}
+    for r in cbs_rows:
+        if r.row_type == "item":
+            cbs_totals[r.project_id] = cbs_totals.get(r.project_id, 0.0) + float(r.total)
+    wbs_totals: dict[str, float] = {}
+    for p in packages:
+        wbs_totals[p.project_id] = wbs_totals.get(p.project_id, 0.0) + float(p.budget)
+
+    warnings: list[BudgetTotalWarning] = []
+    for pid in sorted(set(cbs_totals) | set(wbs_totals)):
+        cbs_total = cbs_totals.get(pid, 0.0)
+        wbs_total = wbs_totals.get(pid, 0.0)
+        diff = round(cbs_total - wbs_total, 6)
+        if abs(diff) > tolerance + 1e-9:
+            warnings.append(BudgetTotalWarning(pid, cbs_total, wbs_total, diff))
+    return warnings

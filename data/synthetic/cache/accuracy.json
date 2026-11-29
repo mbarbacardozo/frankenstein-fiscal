@@ -3,5 +3,8 @@
  "top1": 0.7124183006535948,
  "top3": 0.9150326797385621,
  "target": 0.85,
- "meets_target": true
+ "meets_target": true,
+ "name_only_top1": 0.40522875816993464,
+ "name_only_top3": 0.6045751633986928,
+ "name_only_meets_target": false
 }

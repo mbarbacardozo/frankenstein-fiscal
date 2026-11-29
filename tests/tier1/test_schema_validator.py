@@ -43,7 +43,7 @@ def test_missing_column_is_reported_with_column_name():
 
 
 def test_wrong_type_names_row_and_column():
-    errs = validate_wbs(_wbs(_wbs_row(), _wbs_row(budget="abc")))
+    errs = validate_wbs(_wbs(_wbs_row(), _wbs_row(wbs_code="1.2", budget="abc")))
     assert len(errs) == 1
     assert (errs[0].row, errs[0].column) == (3, "budget")
     assert "wrong type" in errs[0].message
@@ -69,14 +69,14 @@ def test_out_of_range_wbs_values(col, val):
 
 def test_range_boundaries_are_accepted():
     df = _wbs(_wbs_row(percent_complete="0", budget="0"),
-              _wbs_row(percent_complete="100"))
+              _wbs_row(wbs_code="1.2", percent_complete="100"))
     assert validate_wbs(df) == []
 
 
 def test_date_order_violation_names_row():
     errs = validate_wbs(_wbs(
         _wbs_row(),
-        _wbs_row(planned_start="2024-03-01", planned_finish="2024-02-01"),
+        _wbs_row(wbs_code="1.2", planned_start="2024-03-01", planned_finish="2024-02-01"),
     ))
     assert len(errs) == 1
     assert (errs[0].row, errs[0].column) == (3, "planned_finish")

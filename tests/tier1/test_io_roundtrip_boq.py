@@ -20,7 +20,9 @@ def _csv(text: str) -> io.StringIO:
 
 @st.composite
 def _wbs_with_scope(draw):
-    records = draw(st.lists(work_package(), max_size=10))
+    # wbs_code is unique per project (Req 1.30)
+    records = draw(st.lists(work_package(), max_size=10,
+                            unique_by=lambda r: (r.project_id, r.wbs_code)))
     with_scope = draw(st.booleans())
     if not with_scope:
         return records

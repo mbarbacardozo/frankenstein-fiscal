@@ -35,8 +35,8 @@ EMBEDDING_MODEL_NAME: str = "paraphrase-multilingual-MiniLM-L12-v2"
 
 # --- LLM provider (Amazon Bedrock, Converse API) ---
 LLM_PROVIDER: str = "bedrock"
-BEDROCK_TEXT_MODEL_ID: str = "anthropic.claude-3-haiku-20240307-v1:0"
-BEDROCK_VISION_MODEL_ID: str = "anthropic.claude-3-haiku-20240307-v1:0"
+BEDROCK_TEXT_MODEL_ID: str = "amazon.nova-lite-v1:0"
+BEDROCK_VISION_MODEL_ID: str = "amazon.nova-lite-v1:0"
 
 # --- Dates ---
 DEFAULT_STATUS_DATE: date = date(2026, 11, 30)

@@ -1,4 +1,4 @@
-# Implementation Plan: Frankenstein Fiscal Platform
+﻿# Implementation Plan: Frankenstein Fiscal Platform
 
 ## Overview
 
@@ -110,7 +110,7 @@ Sequencing notes:
     - When Top3 is below the target, mark the test `xfail` with the measured value in the reason; never lower the target; Top1 is asserted to be computed with no minimum
     - _Requirements: 17.14, 4.10, 4.12, 4.13, 4.17_
 
-  - [ ] 2.10 Rework the cache script and `AccuracyReport` for name-only accuracy (follow-up to completed 2.2, 2.7 and 4.17)
+  - [x] 2.10 Rework the cache script and `AccuracyReport` for name-only accuracy (follow-up to completed 2.2, 2.7 and 4.17)
     - Tasks 2.2, 2.7 and 4.17 stay marked complete; this task edits `scripts/generate_caches.py` and `src/matching.py`
     - Extend `AccuracyReport` with `name_only_top1`, `name_only_top3` and `name_only_meets_target`, and `compute_accuracy(matches, ground_truth, name_only_matches)`; the name-only matches use `package_embedding_text(name, None)`
     - In `scripts/generate_caches.py` match every Cost_Item a second time against name-only package texts, write the four figures to `accuracy.json` (existing keys unchanged) and print the name-only shortfall next to the main one
@@ -118,7 +118,7 @@ Sequencing notes:
     - Do not edit data, Work_Package names, Scope_Descriptions or the abbreviation list to raise either pair; regenerate the cache and keep the measured figures
     - _Requirements: 4.19, 4.20, 4.21, 19.14, 4.13_
 
-  - [ ] 2.11 Rework the accuracy figures test for name-only figures (follow-up to 2.9)
+  - [x] 2.11 Rework the accuracy figures test for name-only figures (follow-up to 2.9)
     - New module `tests/tier1/test_accuracy_name_only.py`; recompute name-only Top1 and Top3 from the ground truth with the normalized name only; assert equality with `accuracy.json` and the README block; assert `TOP3_ACCURACY_TARGET` equals 0.85
     - Mark `xfail` with the measured value when the name-only Top3 is below the target; never lower the target
     - _Requirements: 17.25, 4.19, 4.20, 4.21_
@@ -318,15 +318,15 @@ Sequencing notes:
     - Task 4.3 stays marked complete; in a new test module under `tests/tier1/`, add tests for each BOQ rule (code form, duplicate code, missing parent, Cost_Item total, chapter sum, `amount` conflict, chapter and item field rules), WBS without `scope_description` (column absent and value empty), Change_Order rules (negative amount accepted, bad status, duplicate `co_id`, unknown `wbs_code`, negative resulting budget) and Snapshot rules (range, duplicate date, last-percent consistency)
     - _Requirements: 1.14, 1.15, 1.16, 1.17, 1.18, 1.20, 17.6, 17.16, 25.2, 25.3, 25.12, 25.13, 26.2, 26.3_
 
-  - [ ] 4.20 Write property test for normalizer idempotence
+  - [x] 4.20 Write property test for normalizer idempotence
     - **Property 31: Abbreviation normalizer idempotence**
     - **Validates: Requirements 27.1, 27.6**
 
-  - [ ] 4.21 Write test that the cache script and the live Matcher use the same normalizer
+  - [x] 4.21 Write test that the cache script and the live Matcher use the same normalizer
     - Spy on `src.normalizer.normalize`; assert that the text building of `scripts/generate_caches.py` and of the live Matcher go through `package_embedding_text` and `item_embedding_text` and call the same function object
     - _Requirements: 17.15, 19.13, 27.3_
 
-  - [ ] 4.22 Write property test for Change_Order round trip
+  - [x] 4.22 Write property test for Change_Order round trip
     - **Property 38: Change_Order round trip**
     - **Validates: Requirements 25.4, 25.5, 25.12**
 
@@ -342,19 +342,19 @@ Sequencing notes:
     - **Property 33: Top-3 candidates and accuracy ordering**
     - **Validates: Requirements 4.3, 4.12, 4.18**
 
-  - [ ] 4.26 Write test that a WBS file without `scope_description` is accepted and matched on the name alone
+  - [x] 4.26 Write test that a WBS file without `scope_description` is accepted and matched on the name alone
     - Upload a WBS fixture without the column; assert acceptance, empty stored scope and an embedding text equal to the normalized name
     - _Requirements: 1.20, 17.21, 27.7_
 
-  - [ ] 4.27 Implement the budget-total check in `src/io.py`
+  - [x] 4.27 Implement the budget-total check in `src/io.py`
     - `check_budget_totals(cbs_rows, packages, tolerance=0.01)` returns one `BudgetTotalWarning` (project id, CBS_Total, WBS_Total, difference CBS_Total minus WBS_Total) per project whose totals differ by more than 0.01 USD; CBS_Total sums Cost_Item totals only (Chapter_Rows excluded); pure, never raises, never blocks a write
     - _Requirements: 1.22, 1.23_
 
-  - [ ] 4.28 Write unit tests for the budget-total check
+  - [x] 4.28 Write unit tests for the budget-total check
     - Difference of 0.02 USD warns with both totals and the signed difference; differences of 0.00 and 0.01 USD give no warning; a project with a CBS larger and one with a CBS smaller than the WBS; Chapter_Row totals are not double counted; storage still happens when a warning is returned
     - _Requirements: 1.22, 1.23, 17.17_
 
-  - [ ] 4.29 Rework `src/io.py` for ISO_Date validation (follow-up to completed 4.1, 4.14 and 4.15)
+  - [x] 4.29 Rework `src/io.py` for ISO_Date validation (follow-up to completed 4.1, 4.14 and 4.15)
     - Tasks 4.1, 4.14 and 4.15 stay marked complete; this task edits `src/io.py` only
     - Add `parse_iso_date(value, row, column)`: a text value is accepted only if it matches `YYYY-MM-DD` and is a real calendar date; `datetime`, `date` and `Timestamp` values from .xlsx Native_Date_Cells are accepted and stored as ISO text; never use locale or `dateutil` day/month inference
     - Read every date column as raw text (CSV `dtype=str`; .xlsx without automatic date conversion of text cells) in `parse_wbs_file`, `parse_change_order_file` and `parse_snapshot_file`
@@ -362,12 +362,12 @@ Sequencing notes:
     - Run the `planned_finish` before `planned_start` check only on rows whose two dates parsed; make the printers write dates with `isoformat()`; confirm the demo CSV files in `data/synthetic/` still load
     - _Requirements: 1.24, 1.25, 1.26, 1.27, 1.28, 1.6, 25.2, 25.14, 26.2, 26.11_
 
-  - [ ] 4.30 Add the duplicate-code rules to `src/io.py` (follow-up to completed 4.14)
+  - [x] 4.30 Add the duplicate-code rules to `src/io.py` (follow-up to completed 4.14)
     - In `validate_cbs_hierarchy` make explicit that Cost_Item `code` is unique per project: report each duplicated `code` with the project id and all row numbers, not only the first repeat
     - In `validate_wbs` reject a repeated `wbs_code` within a project with the same error shape; accept the same code in different projects
     - _Requirements: 1.14, 1.29, 1.30, 1.31_
 
-  - [ ] 4.31 Write unit tests for ISO_Date validation
+  - [x] 4.31 Write unit tests for ISO_Date validation
     - New module `tests/tier1/test_io_iso_dates.py` (completed test files are not edited)
     - For each date column of the WBS_File, Change_Order_File and Snapshot_File: valid `2026-11-30`, "3/11/25", "03-11-2025", `2026-02-30`, and an .xlsx Native_Date_Cell; assert that each error holds the row, the column and `YYYY-MM-DD`, and that no day/month order is inferred
     - _Requirements: 1.24, 1.25, 1.26, 1.27, 1.28, 17.22, 25.14, 26.11_
@@ -377,7 +377,7 @@ Sequencing notes:
     - **Property 42: ISO_Date validation**
     - **Validates: Requirements 1.24, 1.25, 1.26, 1.28, 25.14, 26.11**
 
-  - [ ] 4.33 Write unit tests for duplicate-code rules
+  - [x] 4.33 Write unit tests for duplicate-code rules
     - New module `tests/tier1/test_io_duplicates.py`: duplicated Cost_Item `code` in one project, duplicated `wbs_code` in one project, the same code in two projects (accepted), error text lists the duplicated codes and the row numbers
     - _Requirements: 1.29, 1.30, 1.31, 17.24_
 
@@ -688,7 +688,7 @@ Sequencing notes:
 - [ ] 14. Weekly site report and export (Tier 2)
   - [ ] 14.1 Implement `src/report.py`
     - `SECTIONS` in the fixed order, `build_site_report` for the 7-day period ending on the Status_Date: section 1 state, CPI, SPI, EAC, BAC; section 2 top 5 packages by absolute CV; section 3 discrepancies of the period or "none"; section 4 Unmatched Cost_Items or "none"; section 5 at most 3 actions
-    - Numbers passed as computed values and text validated with the Diagnosis_Validator; Output_Cache with footer "Generado con datos sintéticos" in Demo_Mode; template fallback on LLM failure or rate limit
+    - Numbers passed as computed values and text validated with the Diagnosis_Validator; Output_Cache with footer "Generado con datos sintÃ©ticos" in Demo_Mode; template fallback on LLM failure or rate limit
     - `render_markdown`, `render_html`, and file naming with project id and period
     - _Requirements: 23.1, 23.2, 23.3, 23.4, 23.5, 23.6, 23.7, 23.8, 23.9, 23.10, 23.11, 24.3, 24.4, 24.5_
 

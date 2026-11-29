@@ -11,7 +11,9 @@ Cost_Items with the Embedding_Model (CPU) and writes to data/synthetic/cache/:
                   "score"}, ... up to 3]}, ...]}, one record per Cost_Item
                   (Chapter_Rows skipped), in BOQ order. "code" is the BOQ code.
                   "work_package_code" is null when the band is "unmatched".
-  accuracy.json   n, top1, top3, target, meets_target (compute_accuracy)
+  accuracy.json   n, top1, top3, target, meets_target (name plus scope) and
+                  name_only_top1, name_only_top3, name_only_meets_target
+                  (package text = normalized name only), from compute_accuracy
 
 Embedding texts come only from package_embedding_text and item_embedding_text
 in src/matching.py, the same functions the live Matcher uses. The README block
@@ -58,16 +60,19 @@ def _is_item(row: dict) -> bool:
 
 
 def build_matches(wbs: list[dict], cbs: list[dict],
-                  embed: Callable[[list[str]], "object"]):
+                  embed: Callable[[list[str]], "object"], name_only: bool = False):
     """Return (matches dict, texts list, vectors array, records by key).
 
     `embed` maps texts to vectors. Records are keyed "project_id/code".
+    With `name_only` the package text is `package_embedding_text(name, None)`
+    (Scope_Description ignored), used only for the name-only accuracy figures.
     """
     import numpy as np
 
     items = [r for r in cbs if _is_item(r)]
     pkg_text = {(r["project_id"], r["wbs_code"]):
-                package_embedding_text(r["wbs_name"], r.get("scope_description"))
+                package_embedding_text(r["wbs_name"],
+                                       None if name_only else r.get("scope_description"))
                 for r in wbs}
     item_text = {(r["project_id"], r["code"]): item_embedding_text(r["description"])
                  for r in items}
@@ -108,19 +113,84 @@ def build_matches(wbs: list[dict], cbs: list[dict],
     return matches, texts, vectors, records
 
 
-def accuracy_for(records: dict[str, MatchRecord], gt_rows: list[dict]) -> AccuracyReport:
-    """Accuracy over top-3 candidates (not the band-masked top-1)."""
+def memo_embed(model) -> Callable[[list[str]], "object"]:
+    """Embed function that encodes each distinct text once, in first-seen batches.
+
+    Shared by main() and the name-only accuracy test, so both encode the same
+    batches and get the same vectors.
+    """
+    import numpy as np
+
+    memo: dict[str, "np.ndarray"] = {}
+
+    def embed(texts: list[str]):
+        todo = [t for t in texts if t not in memo]
+        if todo:
+            vecs = model.encode(todo, normalize_embeddings=True, show_progress_bar=False)
+            memo.update(zip(todo, vecs))
+        return np.asarray([memo[t] for t in texts])
+
+    return embed
+
+
+def match_both(wbs: list[dict], cbs: list[dict], embed: Callable[[list[str]], "object"]):
+    """Name plus scope pass, then name-only pass, with the same embed function.
+
+    Returns (matches, texts, vectors, records, name_only_records).
+    """
+    matches, texts, vectors, records = build_matches(wbs, cbs, embed)
+    _, _, _, name_only_records = build_matches(wbs, cbs, embed, name_only=True)
+    return matches, texts, vectors, records, name_only_records
+
+
+def accuracy_for(records: dict[str, MatchRecord], gt_rows: list[dict],
+                 name_only_records: dict[str, MatchRecord]) -> AccuracyReport:
+    """Accuracy over top-3 candidates (not the band-masked top-1), both text compositions."""
     truth = {f"{r['project_id']}/{r['code']}": r["wbs_code"] for r in gt_rows}
-    return compute_accuracy(records, truth)
+    return compute_accuracy(records, truth, name_only_records)
+
+
+def accuracy_json(rep: AccuracyReport) -> dict:
+    """accuracy.json content: the original keys unchanged, plus the name-only figures."""
+    return {"n": rep.n, "top1": rep.top1, "top3": rep.top3,
+            "target": rep.target, "meets_target": rep.meets_target,
+            "name_only_top1": rep.name_only_top1, "name_only_top3": rep.name_only_top3,
+            "name_only_meets_target": rep.name_only_meets_target}
 
 
 def readme_block(rep: AccuracyReport, today: str) -> str:
-    status = "met" if rep.meets_target else "NOT met"
+    def status(ok: bool) -> str:
+        return "met" if ok else "NOT met"
+
+    target = f"target {rep.target * 100:.0f}%"
     return (f"{START}\n"
-            f"- Top1 accuracy: {rep.top1 * 100:.1f}% ({rep.n} Cost_Items)\n"
-            f"- Top3 accuracy: {rep.top3 * 100:.1f}% (target {rep.target * 100:.0f}%, {status})\n"
-            f"- Last cache run: {today}\n"
+            f"Name plus scope (Work_Package name and Scope_Description), {rep.n} Cost_Items:\n"
+            f"- Top1 accuracy: {rep.top1 * 100:.1f}%\n"
+            f"- Top3 accuracy: {rep.top3 * 100:.1f}% ({target}, {status(rep.meets_target)})\n"
+            f"\n"
+            f"Name only (Work_Package name, Scope_Description ignored), {rep.n} Cost_Items:\n"
+            f"- Top1 accuracy: {rep.name_only_top1 * 100:.1f}%\n"
+            f"- Top3 accuracy: {rep.name_only_top3 * 100:.1f}% "
+            f"({target}, {status(rep.name_only_meets_target)})\n"
+            f"\n"
+            f"Last cache run: {today}\n"
             f"{END}")
+
+
+def shortfall_lines(rep: AccuracyReport) -> list[str]:
+    """Shortfall messages for each pair below the Top3 target (target never lowered)."""
+    lines = []
+    if not rep.meets_target:
+        lines.append(
+            f"Top3 (name plus scope) is below target by {(rep.target - rep.top3) * 100:.1f} points "
+            f"(measured {rep.top3 * 100:.1f}% vs {rep.target * 100:.0f}%). Improve the "
+            "generator Scope_Descriptions and the abbreviation list, then rerun.")
+    if not rep.name_only_meets_target:
+        lines.append(
+            f"Top3 (name only) is below target by {(rep.target - rep.name_only_top3) * 100:.1f} "
+            f"points (measured {rep.name_only_top3 * 100:.1f}% vs {rep.target * 100:.0f}%). "
+            "Measured figure kept; names, scopes and abbreviations are not edited to raise it.")
+    return lines
 
 
 def write_readme(rep: AccuracyReport, today: str) -> None:
@@ -141,21 +211,18 @@ def main() -> None:
 
     model = SentenceTransformer(config.EMBEDDING_MODEL_NAME, device="cpu")
 
-    def embed(texts: list[str]):
-        return model.encode(texts, normalize_embeddings=True, show_progress_bar=False)
-
-    matches, texts, vectors, records = build_matches(wbs, cbs, embed)
-    rep = accuracy_for(records, gt)
-
     import numpy as np
+
+    matches, texts, vectors, records, name_only_records = match_both(
+        wbs, cbs, memo_embed(model))
+    rep = accuracy_for(records, gt, name_only_records)
 
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(CACHE_DIR / "embeddings.npz", texts=np.array(texts), vectors=vectors)
     (CACHE_DIR / "matches.json").write_text(
         json.dumps(matches, ensure_ascii=False, indent=1), encoding="utf-8")
-    (CACHE_DIR / "accuracy.json").write_text(json.dumps({
-        "n": rep.n, "top1": rep.top1, "top3": rep.top3,
-        "target": rep.target, "meets_target": rep.meets_target}, indent=1), encoding="utf-8")
+    (CACHE_DIR / "accuracy.json").write_text(
+        json.dumps(accuracy_json(rep), indent=1), encoding="utf-8")
     write_readme(rep, date.today().isoformat())
 
     total = sum(len(v) for v in matches.values())
@@ -165,11 +232,12 @@ def main() -> None:
             bands[m["band"]] += 1
     print(f"Wrote embeddings.npz ({len(texts)} texts), matches.json ({total} Cost_Items, "
           f"{len(matches)} projects) and accuracy.json to {CACHE_DIR.relative_to(ROOT)}; bands {bands}")
-    print(f"Top1 {rep.top1:.4f}  Top3 {rep.top3:.4f}  target {rep.target:.2f}  (n={rep.n})")
-    if not rep.meets_target:
-        print(f"Top3 is below target by {(rep.target - rep.top3) * 100:.1f} points "
-              f"(measured {rep.top3 * 100:.1f}% vs {rep.target * 100:.0f}%). Improve the "
-              "generator Scope_Descriptions and the abbreviation list, then rerun.")
+    print(f"Name plus scope: Top1 {rep.top1:.4f}  Top3 {rep.top3:.4f}  "
+          f"target {rep.target:.2f}  (n={rep.n})")
+    print(f"Name only:       Top1 {rep.name_only_top1:.4f}  Top3 {rep.name_only_top3:.4f}  "
+          f"target {rep.target:.2f}  (n={rep.n})")
+    for line in shortfall_lines(rep):
+        print(line)
 
 
 if __name__ == "__main__":
