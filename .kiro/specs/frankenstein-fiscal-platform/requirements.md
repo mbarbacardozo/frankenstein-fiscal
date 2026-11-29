@@ -60,6 +60,8 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 - **Pending_Total**: The sum of the `amount_usd` of the pending Change_Orders of a project, whatever their `date`.
 - **Weekly_Snapshot**: One weekly site-report record of a Work_Package with `project_id`, `wbs_code`, `snapshot_date`, `actual_percent` and `actual_cost_usd` (cumulative).
 - **Snapshot_File**: A CSV or Excel file with the Weekly_Snapshot columns.
+- **ISO_Date**: A calendar date written as text in ISO 8601 form `YYYY-MM-DD` (four-digit year, two-digit month, two-digit day, separated by hyphens), such as `2026-11-30`. The date columns are `planned_start` and `planned_finish` (WBS_File), `date` (Change_Order_File) and `snapshot_date` (Snapshot_File).
+- **Native_Date_Cell**: An Excel (.xlsx) cell that holds a real date value (not text). The File_Parser stores it as an ISO_Date.
 - **PV_Distribution**: The shape used to spread a budget amount over a date interval: `linear` (default), `front_loaded`, `back_loaded` or `s_curve`.
 - **S_Curve**: The time series of cumulative PV, EV and AC of a project, in USD.
 - **Abbreviation_Normalizer**: The single function in `src/` that expands domain abbreviations (for example "Sold." to "soldadura") using the configurable abbreviation list in the Threshold_Config.
@@ -81,6 +83,8 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 - **Accuracy_Target**: The Top3_Accuracy target of 85 percent, held in the Threshold_Config and never lowered.
 - **Top1_Accuracy**: The share of Demo_Portfolio Cost_Items whose top-1 Work_Package equals the Ground_Truth Work_Package.
 - **Top3_Accuracy**: The share of Demo_Portfolio Cost_Items whose Ground_Truth Work_Package is among the Top3_Candidates.
+- **Name_Only_Top1_Accuracy**: The Top1_Accuracy measured with a Work_Package text made of the normalized Work_Package name only, ignoring the Scope_Description.
+- **Name_Only_Top3_Accuracy**: The Top3_Accuracy measured with a Work_Package text made of the normalized Work_Package name only, ignoring the Scope_Description.
 - **Confidence_Band**: One of High (score ≥ 0.80), Review (0.60 ≤ score < 0.80), or Unmatched (score < 0.60).
 - **EVM_Engine**: The set of pure Python functions in `src/evm.py` that compute metrics and states.
 - **BAC**: Budget at completion; BAC_current unless stated otherwise.
@@ -146,6 +150,14 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 21. THE File_Printer SHALL write the WBS columns in the order `project_id`, `wbs_code`, `wbs_name`, `scope_description`, `budget`, `planned_start`, `planned_finish`, `percent_complete`, leaving `scope_description` empty for a Work_Package without a Scope_Description.
 22. IF the CBS_Total of a project differs from the WBS_Total of that project by more than 0.01 USD after an upload, THEN THE Platform SHALL display a warning that shows the CBS_Total, the WBS_Total and the difference (CBS_Total minus WBS_Total) in USD, and THE Platform SHALL store the uploaded records without blocking the upload.
 23. WHEN the CBS_Total and the WBS_Total of a project differ by 0.01 USD or less, THE Platform SHALL display no budget-total warning for that project.
+24. THE Schema_Validator SHALL require every date value of an uploaded file (`planned_start` and `planned_finish` of a WBS_File, `date` of a Change_Order_File, `snapshot_date` of a Snapshot_File, and any other date column) to be an ISO_Date, and THE File_Printer SHALL write every date as an ISO_Date.
+25. IF a date value in a CSV file or a text cell of an .xlsx file is not an ISO_Date (for example "3/11/25", "03-11-2025" or "11 Mar 2025"), THEN THE Schema_Validator SHALL reject the file and list an error that names the row number and the column name and states the expected format `YYYY-MM-DD`.
+26. THE Schema_Validator SHALL not infer the day and month order of a non-ISO date from the locale, the operating system or the other values of the file, and SHALL reject every ambiguous or non-ISO text date under criterion 25.
+27. WHEN an .xlsx file holds a Native_Date_Cell in a date column, THE Schema_Validator SHALL accept the value as a real date and THE File_Parser SHALL store it as an ISO_Date.
+28. IF a text date has the ISO form but is not a real calendar date (for example `2026-02-30`), THEN THE Schema_Validator SHALL reject the file and list the row number, the column name and the expected format `YYYY-MM-DD`.
+29. THE Schema_Validator SHALL require that no two Cost_Items of the same project in a CBS_File have the same `code`, and IF a `code` is repeated within a project, THEN THE Schema_Validator SHALL reject the file and list each duplicated `code` with the project id and the row numbers where it appears (this makes the uniqueness rule of criterion 14 explicit for Cost_Items).
+30. THE Schema_Validator SHALL require that no two Work_Packages of the same project in a WBS_File have the same `wbs_code`, and IF a `wbs_code` is repeated within a project, THEN THE Schema_Validator SHALL reject the file and list each duplicated `wbs_code` with the project id and the row numbers where it appears.
+31. THE Schema_Validator SHALL accept the same `code` or `wbs_code` in two different projects.
 
 ### Requirement 2: Load the demo portfolio in one click [Tier 1]
 
@@ -218,6 +230,9 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 16. IF the measured Top3_Accuracy is below the Accuracy_Target, THEN THE cache generation script SHALL print the shortfall with the measured Top1_Accuracy and Top3_Accuracy, THE project README SHALL instruct the owner to improve the synthetic Scope_Descriptions and the abbreviation list in the Threshold_Config and to regenerate the Embedding_Cache, and THE Threshold_Config SHALL keep the Accuracy_Target at 85 percent.
 17. THE Platform SHALL display the measured Top1_Accuracy and Top3_Accuracy on the Match page and THE project README SHALL state them, whether or not the Top3_Accuracy reaches the Accuracy_Target, and THE Platform SHALL show the Accuracy_Target next to the measured Top3_Accuracy.
 18. THE Matcher SHALL assign each Cost_Item to exactly one Work_Package, and THE Platform SHALL show the Top3_Candidates as review information without splitting the Cost_Item total across packages (many-to-many assignment is a known limitation and out of scope, assumption A10).
+19. THE Platform SHALL measure the Name_Only_Top1_Accuracy and the Name_Only_Top3_Accuracy of the Demo_Portfolio, using the normalized Work_Package name only and ignoring the Scope_Description, and SHALL display them on the Match page, in the project README and in `accuracy.json`, next to the Top1_Accuracy and the Top3_Accuracy (name plus Scope_Description), each pair with a label that states its text composition.
+20. THE Platform SHALL keep the Accuracy_Target of 85 percent for the Top3_Accuracy and SHALL show it next to the Top3_Accuracy and the Name_Only_Top3_Accuracy, whether or not either value reaches it.
+21. THE Dataset_Generator and the Threshold_Config SHALL keep the Work_Package names, Scope_Descriptions, Cost_Item descriptions and abbreviation list unchanged to raise the Name_Only_Top1_Accuracy or the Name_Only_Top3_Accuracy.
 
 ### Requirement 5: Assign Confidence_Bands [Tier 1]
 
@@ -454,6 +469,10 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 19. THE repository SHALL contain a test that checks the generated Weekly_Snapshots against Requirement 3 (criterion 21), and the precedence of planned dates and of percent complete against Requirement 3 (criteria 18 and 19).
 20. THE repository SHALL contain a test that a saved Progress_Report appends a Weekly_Snapshot that carries forward the previous `actual_cost_usd` and leaves all earlier Weekly_Snapshots unchanged (Requirements 21 and 26).
 21. THE repository SHALL contain a test that a WBS_File without a `scope_description` column is accepted and that the embedding text of its Work_Packages is the normalized name alone (Requirements 1 and 27).
+22. THE repository SHALL contain unit tests for the ISO_Date rules of Requirement 1 (criteria 24 to 28) that cover, for each date column of the WBS_File, Change_Order_File and Snapshot_File: a valid ISO_Date, the text dates "3/11/25" and "03-11-2025", an ISO-form impossible date (`2026-02-30`), a Native_Date_Cell in an .xlsx file, and an error message that contains the row number, the column name and `YYYY-MM-DD`.
+23. THE repository SHALL contain a Hypothesis property test that, FOR ALL non-ISO date strings, THE Schema_Validator rejects the file with an error that names the row and the column, and that, FOR ALL valid dates, printing a date and parsing it back produces the same date (Requirement 1, criteria 24 to 28).
+24. THE repository SHALL contain unit tests for the duplicate rules of Requirement 1 (criteria 29 to 31) that cover a duplicated Cost_Item `code` in one project, a duplicated `wbs_code` in one project, the same code in two different projects (accepted), and an error message that lists the duplicated codes and the row numbers.
+25. THE repository SHALL contain a test that the cache test of criterion 14 also recomputes the Name_Only_Top1_Accuracy and the Name_Only_Top3_Accuracy from the Ground_Truth with the normalized Work_Package name only, asserts that they equal the figures stored in `accuracy.json` and stated in the README, and reports the Name_Only_Top3_Accuracy shortfall as an expected failure with the measured value when it is below the Accuracy_Target (Requirement 4, criteria 19 to 21).
 
 ### Requirement 18: Deployment on Streamlit Community Cloud [Tier 1]
 
@@ -488,6 +507,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 11. THE Platform SHALL use no paid API for embeddings.
 12. FOR ALL Demo_Portfolio Cost_Items, THE Embedding_Cache SHALL contain exactly one match record per Cost_Item (invariant property).
 13. THE cache generation script SHALL build the embedding text with the same Abbreviation_Normalizer function and the same text composition (Work_Package name followed by Scope_Description, or the Work_Package name alone when the Scope_Description is empty) as the live Matcher.
+14. THE cache generation script SHALL also compute the Name_Only_Top1_Accuracy and the Name_Only_Top3_Accuracy of the Demo_Portfolio against the Ground_Truth, using the normalized Work_Package name only and ignoring the Scope_Description, and SHALL store both values in `accuracy.json` next to the Top1_Accuracy and the Top3_Accuracy.
 
 ### Requirement 25: Change orders and current budget [Tier 1]
 
@@ -508,6 +528,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 11. FOR ALL valid inputs and each date d, BAC_current at d minus BAC_original SHALL equal the sum of the approved Change_Order amounts with `date` on or before d, and changing the amount or presence of a pending Change_Order, or of an approved Change_Order dated after the Status_Date, SHALL leave every metric at the Status_Date unchanged (invariant property).
 12. THE Schema_Validator SHALL accept a negative `amount_usd` as a deductive Change_Order.
 13. IF the original budget of a Work_Package plus the sum of the approved Change_Orders of its code (all dates) is below 0, THEN THE Schema_Validator SHALL reject the file and list the `wbs_code`, the original budget and the sum of the approved Change_Orders.
+14. THE Schema_Validator SHALL apply the ISO_Date rules of Requirement 1 (criteria 24 to 28) to the `date` column of a Change_Order_File, so that a non-ISO text date is rejected with an error that names the row number, the column `date` and the expected format `YYYY-MM-DD`.
 
 ### Requirement 26: Weekly actual history and S-curve [Tier 1]
 
@@ -525,6 +546,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 8. IF a project has fewer than 2 Weekly_Snapshot dates, THEN THE Project_Detail_View SHALL display a message that tells the user to upload a Snapshot_File or to save Progress_Reports, instead of the S_Curve.
 9. FOR ALL valid inputs, THE EVM_Engine SHALL return a cumulative AC series that does not decrease over time when the `actual_cost_usd` of each Work_Package does not decrease (invariant property).
 10. THE Platform SHALL keep the last Weekly_Snapshot of each Work_Package consistent with the current `percent_complete` of that package, and THE project-level AC SHALL equal the sum of the last `actual_cost_usd` values of its Work_Packages.
+11. THE Schema_Validator SHALL apply the ISO_Date rules of Requirement 1 (criteria 24 to 28) to the `snapshot_date` column of a Snapshot_File, so that a non-ISO text date is rejected with an error that names the row number, the column `snapshot_date` and the expected format `YYYY-MM-DD`.
 
 ### Requirement 27: Abbreviation normalizer [Tier 1]
 

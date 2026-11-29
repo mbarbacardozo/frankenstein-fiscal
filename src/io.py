@@ -1,4 +1,4 @@
-"""Schema_Validator, File_Parser and File_Printer for WBS and CBS files.
+"""Schema_Validator, File_Parser and File_Printer for WBS, CBS, Change_Order and Snapshot files.
 
 Amounts (`budget`, `amount`) are USD. Row numbers in errors are spreadsheet
 rows: the header is row 1, so the first data row is row 2.
@@ -18,7 +18,7 @@ from typing import Any, Iterable, Optional
 
 import pandas as pd
 
-from src.models import CbsRow, WorkPackageRecord
+from src.models import ChangeOrderRecord, CbsRow, SnapshotRecord, WorkPackageRecord
 
 WBS_COLUMNS = [
     "project_id", "wbs_code", "wbs_name", "budget",
@@ -502,4 +502,197 @@ def print_cbs(rows: list[CbsRow]) -> str:
         [r.project_id, r.code, r.description, r.unit or "",
          _num_or_empty(r.quantity), _num_or_empty(r.unit_price), repr(float(r.total))]
         for r in _parent_first(rows)
+    ])
+
+
+# ------------------------------------------- Change_Order and Snapshot files
+
+CHANGE_ORDER_COLUMNS = [
+    "project_id", "wbs_code", "co_id", "description", "amount_usd", "status", "date",
+]
+SNAPSHOT_COLUMNS = [
+    "project_id", "wbs_code", "snapshot_date", "actual_percent", "actual_cost_usd",
+]
+CO_STATUSES = ("approved", "pending")
+
+# project_id -> wbs_code -> package
+PackagesByProject = dict[str, dict[str, WorkPackageRecord]]
+
+
+def _check_project_and_code(row: int, r: dict, packages_by_project: PackagesByProject,
+                            errs: list[ValidationError]) -> bool:
+    """Check project_id and wbs_code against the known WBS; True when both are known."""
+    n0 = len(errs)
+    _check_text(row, "project_id", r["project_id"], errs)
+    _check_text(row, "wbs_code", r["wbs_code"], errs)
+    if len(errs) > n0:
+        return False
+    pid, code = _as_text(r["project_id"]), _as_text(r["wbs_code"])
+    pkgs = packages_by_project.get(pid)
+    if pkgs is None:
+        errs.append(ValidationError(row, "project_id", f"unknown project_id '{pid}' (not present in the WBS data)"))
+        return False
+    if code not in pkgs:
+        errs.append(ValidationError(row, "wbs_code", f"unknown wbs_code '{code}' in project '{pid}'"))
+        return False
+    return True
+
+
+def validate_change_orders(
+    df: pd.DataFrame, packages_by_project: PackagesByProject
+) -> list[ValidationError]:
+    """Return every schema error of a Change_Order table (empty list = valid).
+
+    A negative `amount_usd` is valid (deductive order, Req 25.12).
+    """
+    errs = _missing_columns(df, CHANGE_ORDER_COLUMNS)
+    if errs:
+        return errs
+    seen: set[tuple[str, str]] = set()
+    approved: dict[tuple[str, str], float] = {}
+    for i, r in enumerate(df.to_dict("records")):
+        row = i + 2
+        known = _check_project_and_code(row, r, packages_by_project, errs)
+        _check_text(row, "co_id", r["co_id"], errs)
+        status = r["status"]
+        status_ok = isinstance(status, str) and status.strip() in CO_STATUSES
+        if not status_ok:
+            errs.append(ValidationError(row, "status", "invalid value (expected 'approved' or 'pending')"))
+        amount = None
+        if _is_blank(r["amount_usd"]):
+            errs.append(ValidationError(row, "amount_usd", "value is required (expected a number, negative allowed)"))
+        else:
+            amount = _to_number(r["amount_usd"])
+            if amount is None:
+                errs.append(ValidationError(row, "amount_usd", "wrong type (expected a number, negative allowed)"))
+        _check_date(row, "date", r["date"], errs)
+        if not _is_blank(r["project_id"]) and not _is_blank(r["co_id"]):
+            key = (_as_text(r["project_id"]), _as_text(r["co_id"]).strip())
+            if key in seen:
+                errs.append(ValidationError(
+                    row, "co_id", f"duplicate co_id '{key[1]}' in project '{key[0]}'"))
+            seen.add(key)
+        if known and status_ok and status.strip() == "approved" and amount is not None:
+            k = (_as_text(r["project_id"]), _as_text(r["wbs_code"]))
+            approved[k] = approved.get(k, 0.0) + amount
+    for (pid, code), total in approved.items():
+        pkg = packages_by_project[pid][code]
+        if pkg.budget + total < 0:
+            errs.append(ValidationError(
+                None, "wbs_code",
+                f"wbs_code '{code}' in project '{pid}': original budget {_fmt(pkg.budget)} plus "
+                f"approved Change_Orders {_fmt(total)} is below 0",
+            ))
+    return errs
+
+
+def validate_snapshots(
+    df: pd.DataFrame, packages_by_project: PackagesByProject
+) -> list[ValidationError]:
+    """Return every schema error of a Snapshot table (empty list = valid)."""
+    errs = _missing_columns(df, SNAPSHOT_COLUMNS)
+    if errs:
+        return errs
+    seen: set[tuple[str, str, date]] = set()
+    # (project, code) -> (latest date, percent, row)
+    latest: dict[tuple[str, str], tuple[date, float, int]] = {}
+    for i, r in enumerate(df.to_dict("records")):
+        row = i + 2
+        known = _check_project_and_code(row, r, packages_by_project, errs)
+        pct = _check_number(row, "actual_percent", r["actual_percent"], 0.0, 100.0, errs)
+        _check_number(row, "actual_cost_usd", r["actual_cost_usd"], 0.0, None, errs)
+        d = _check_date(row, "snapshot_date", r["snapshot_date"], errs)
+        if not known or d is None:
+            continue
+        pid, code = _as_text(r["project_id"]), _as_text(r["wbs_code"])
+        key = (pid, code, d)
+        if key in seen:
+            errs.append(ValidationError(
+                row, "snapshot_date",
+                f"duplicate snapshot for wbs_code '{code}' on {d.isoformat()} in project '{pid}'"))
+        seen.add(key)
+        if pct is not None:
+            cur = latest.get((pid, code))
+            if cur is None or d > cur[0]:
+                latest[(pid, code)] = (d, pct, row)
+    for (pid, code), (d, pct, row) in latest.items():
+        expected = packages_by_project[pid][code].percent_complete
+        if abs(pct - expected) > 1e-9:
+            errs.append(ValidationError(
+                row, "actual_percent",
+                f"wbs_code '{code}': latest snapshot actual_percent {pct:g} on {d.isoformat()} "
+                f"differs from the package percent_complete {expected:g}",
+            ))
+    return errs
+
+
+def _change_order_records(df: pd.DataFrame) -> list[ChangeOrderRecord]:
+    return [
+        ChangeOrderRecord(
+            project_id=_as_text(r["project_id"]),
+            co_id=_as_text(r["co_id"]).strip(),
+            wbs_code=_as_text(r["wbs_code"]),
+            description="" if _is_blank(r["description"]) else _as_text(r["description"]),
+            amount_usd=float(_to_number(r["amount_usd"])),
+            status=r["status"].strip(),
+            date=_to_date(r["date"]),
+        )
+        for r in df.to_dict("records")
+    ]
+
+
+def _snapshot_records(df: pd.DataFrame) -> list[SnapshotRecord]:
+    return [
+        SnapshotRecord(
+            project_id=_as_text(r["project_id"]),
+            wbs_code=_as_text(r["wbs_code"]),
+            snapshot_date=_to_date(r["snapshot_date"]),
+            actual_percent=float(_to_number(r["actual_percent"])),
+            actual_cost_usd=float(_to_number(r["actual_cost_usd"])),
+        )
+        for r in df.to_dict("records")
+    ]
+
+
+def parse_change_order_file(
+    file: Any,
+    packages_by_project: PackagesByProject,
+    filename: Optional[str] = None,
+) -> list[ChangeOrderRecord]:
+    """Parse a Change_Order CSV/.xlsx file. Raises FileFormatError or SchemaValidationError."""
+    df = read_table(file, filename)
+    errs = validate_change_orders(df, packages_by_project)
+    if errs:
+        raise SchemaValidationError(errs)
+    return _change_order_records(df)
+
+
+def parse_snapshot_file(
+    file: Any,
+    packages_by_project: PackagesByProject,
+    filename: Optional[str] = None,
+) -> list[SnapshotRecord]:
+    """Parse a Snapshot CSV/.xlsx file. Raises FileFormatError or SchemaValidationError."""
+    df = read_table(file, filename)
+    errs = validate_snapshots(df, packages_by_project)
+    if errs:
+        raise SchemaValidationError(errs)
+    return _snapshot_records(df)
+
+
+def print_change_orders(records: list[ChangeOrderRecord]) -> str:
+    """Write Change_Orders as CSV text in the fixed column order."""
+    return _print_csv(CHANGE_ORDER_COLUMNS, [
+        [r.project_id, r.wbs_code, r.co_id, r.description, repr(float(r.amount_usd)),
+         r.status, r.date.isoformat()]
+        for r in records
+    ])
+
+
+def print_snapshots(records: list[SnapshotRecord]) -> str:
+    """Write Weekly_Snapshots as CSV text in the fixed column order."""
+    return _print_csv(SNAPSHOT_COLUMNS, [
+        [r.project_id, r.wbs_code, r.snapshot_date.isoformat(),
+         repr(float(r.actual_percent)), repr(float(r.actual_cost_usd))]
+        for r in records
     ])

@@ -73,7 +73,7 @@ Sequencing notes:
     - Runs after the generator rework (2.6)
     - _Requirements: 17.7, 17.12, 3.4, 3.5, 3.7, 3.11, 3.12, 3.23, 3.25_
 
-  - [-] 2.5 Write unit tests for the caches
+  - [ ] 2.5 Write unit tests for the caches
     - Test exactly one match record per Demo_Portfolio Cost_Item in the Embedding_Cache, each with up to 3 candidates in descending order whose first entry is the top-1
     - Test that every cached band equals `band_for_score(score)`
     - Test that each photo check entry has an AI Visible_Progress that is present and within 0-100, carries the model id, and has a discrepancy flag equal to `is_discrepancy(reported, AI value, margin)`; do not assert equality with the metadata `visible_progress` (skipped while 2.3 is on hold)
@@ -109,6 +109,19 @@ Sequencing notes:
     - Recompute Top1 and Top3 with `compute_accuracy` from `matches.json` and the ground truth; assert equality with `accuracy.json` and with the README block; assert `TOP3_ACCURACY_TARGET` equals 0.85
     - When Top3 is below the target, mark the test `xfail` with the measured value in the reason; never lower the target; Top1 is asserted to be computed with no minimum
     - _Requirements: 17.14, 4.10, 4.12, 4.13, 4.17_
+
+  - [ ] 2.10 Rework the cache script and `AccuracyReport` for name-only accuracy (follow-up to completed 2.2, 2.7 and 4.17)
+    - Tasks 2.2, 2.7 and 4.17 stay marked complete; this task edits `scripts/generate_caches.py` and `src/matching.py`
+    - Extend `AccuracyReport` with `name_only_top1`, `name_only_top3` and `name_only_meets_target`, and `compute_accuracy(matches, ground_truth, name_only_matches)`; the name-only matches use `package_embedding_text(name, None)`
+    - In `scripts/generate_caches.py` match every Cost_Item a second time against name-only package texts, write the four figures to `accuracy.json` (existing keys unchanged) and print the name-only shortfall next to the main one
+    - Extend the README block between `<!-- ACCURACY:START -->` and `<!-- ACCURACY:END -->` with two labeled pairs: name plus scope, and name only, with the 85 percent Top3 target beside both
+    - Do not edit data, Work_Package names, Scope_Descriptions or the abbreviation list to raise either pair; regenerate the cache and keep the measured figures
+    - _Requirements: 4.19, 4.20, 4.21, 19.14, 4.13_
+
+  - [ ] 2.11 Rework the accuracy figures test for name-only figures (follow-up to 2.9)
+    - New module `tests/tier1/test_accuracy_name_only.py`; recompute name-only Top1 and Top3 from the ground truth with the normalized name only; assert equality with `accuracy.json` and the README block; assert `TOP3_ACCURACY_TARGET` equals 0.85
+    - Mark `xfail` with the measured value when the name-only Top3 is below the target; never lower the target
+    - _Requirements: 17.25, 4.19, 4.20, 4.21_
 
 - [ ] 3. EVM engine with required tests
   - [x] 3.1 Implement project and package metrics in `src/evm.py`
@@ -277,7 +290,7 @@ Sequencing notes:
     - Keep the CSV and .xlsx handling, the full error list and the format message of the completed version
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.7, 1.9, 1.10, 1.11, 1.14, 1.15, 1.16, 1.17, 1.18, 1.19, 1.20, 1.21_
 
-  - [ ] 4.15 Implement Change_Order and Snapshot validation, parsing and printing in `src/io.py`
+  - [x] 4.15 Implement Change_Order and Snapshot validation, parsing and printing in `src/io.py`
     - `validate_change_orders`: `status` in approved or pending, numeric `amount_usd` of either sign, valid `date`, unique `co_id` per project, known `project_id` and `wbs_code`, and rejection when a package original budget plus its approved Change_Orders (all dates) is below 0
     - `validate_snapshots`: `actual_percent` 0 to 100, `actual_cost_usd` at least 0, valid `snapshot_date`, known `project_id` and `wbs_code`, unique (`wbs_code`, `snapshot_date`), and latest `actual_percent` equal to the package `percent_complete` (error lists `wbs_code`, both values and date)
     - `parse_change_order_file`, `print_change_orders`, `parse_snapshot_file`, `print_snapshots` for CSV and .xlsx
@@ -301,7 +314,7 @@ Sequencing notes:
     - **Property 6: Parse-print round trip**, over WBS records with and without `scope_description` and CBS hierarchies with Chapter_Rows, `unit`, `quantity` and `unit_price`
     - **Validates: Requirements 1.9, 1.10, 1.11, 1.19, 1.20, 1.21**
 
-  - [-] 4.19 Rework the Schema_Validator unit tests (rework of completed 4.3)
+  - [x] 4.19 Rework the Schema_Validator unit tests (rework of completed 4.3)
     - Task 4.3 stays marked complete; in a new test module under `tests/tier1/`, add tests for each BOQ rule (code form, duplicate code, missing parent, Cost_Item total, chapter sum, `amount` conflict, chapter and item field rules), WBS without `scope_description` (column absent and value empty), Change_Order rules (negative amount accepted, bad status, duplicate `co_id`, unknown `wbs_code`, negative resulting budget) and Snapshot rules (range, duplicate date, last-percent consistency)
     - _Requirements: 1.14, 1.15, 1.16, 1.17, 1.18, 1.20, 17.6, 17.16, 25.2, 25.3, 25.12, 25.13, 26.2, 26.3_
 
@@ -340,6 +353,37 @@ Sequencing notes:
   - [ ] 4.28 Write unit tests for the budget-total check
     - Difference of 0.02 USD warns with both totals and the signed difference; differences of 0.00 and 0.01 USD give no warning; a project with a CBS larger and one with a CBS smaller than the WBS; Chapter_Row totals are not double counted; storage still happens when a warning is returned
     - _Requirements: 1.22, 1.23, 17.17_
+
+  - [ ] 4.29 Rework `src/io.py` for ISO_Date validation (follow-up to completed 4.1, 4.14 and 4.15)
+    - Tasks 4.1, 4.14 and 4.15 stay marked complete; this task edits `src/io.py` only
+    - Add `parse_iso_date(value, row, column)`: a text value is accepted only if it matches `YYYY-MM-DD` and is a real calendar date; `datetime`, `date` and `Timestamp` values from .xlsx Native_Date_Cells are accepted and stored as ISO text; never use locale or `dateutil` day/month inference
+    - Read every date column as raw text (CSV `dtype=str`; .xlsx without automatic date conversion of text cells) in `parse_wbs_file`, `parse_change_order_file` and `parse_snapshot_file`
+    - Apply it in `validate_wbs` (`planned_start`, `planned_finish`), `validate_change_orders` (`date`) and `validate_snapshots` (`snapshot_date`), and to any other date column; each error names the row, the column and the expected format `YYYY-MM-DD` (for example "3/11/25")
+    - Run the `planned_finish` before `planned_start` check only on rows whose two dates parsed; make the printers write dates with `isoformat()`; confirm the demo CSV files in `data/synthetic/` still load
+    - _Requirements: 1.24, 1.25, 1.26, 1.27, 1.28, 1.6, 25.2, 25.14, 26.2, 26.11_
+
+  - [ ] 4.30 Add the duplicate-code rules to `src/io.py` (follow-up to completed 4.14)
+    - In `validate_cbs_hierarchy` make explicit that Cost_Item `code` is unique per project: report each duplicated `code` with the project id and all row numbers, not only the first repeat
+    - In `validate_wbs` reject a repeated `wbs_code` within a project with the same error shape; accept the same code in different projects
+    - _Requirements: 1.14, 1.29, 1.30, 1.31_
+
+  - [ ] 4.31 Write unit tests for ISO_Date validation
+    - New module `tests/tier1/test_io_iso_dates.py` (completed test files are not edited)
+    - For each date column of the WBS_File, Change_Order_File and Snapshot_File: valid `2026-11-30`, "3/11/25", "03-11-2025", `2026-02-30`, and an .xlsx Native_Date_Cell; assert that each error holds the row, the column and `YYYY-MM-DD`, and that no day/month order is inferred
+    - _Requirements: 1.24, 1.25, 1.26, 1.27, 1.28, 17.22, 25.14, 26.11_
+
+  - [ ]* 4.32 Write property test for ISO_Date validation
+    - New module `tests/tier1/test_io_iso_dates_property.py`
+    - **Property 42: ISO_Date validation**
+    - **Validates: Requirements 1.24, 1.25, 1.26, 1.28, 25.14, 26.11**
+
+  - [ ] 4.33 Write unit tests for duplicate-code rules
+    - New module `tests/tier1/test_io_duplicates.py`: duplicated Cost_Item `code` in one project, duplicated `wbs_code` in one project, the same code in two projects (accepted), error text lists the duplicated codes and the row numbers
+    - _Requirements: 1.29, 1.30, 1.31, 17.24_
+
+  - [ ]* 4.34 Write property test for duplicate codes within a project
+    - **Property 43: Duplicate codes within a project**
+    - **Validates: Requirements 1.29, 1.30, 1.31**
 
 - [x] 5. Per-session Data_Store
   - [x] 5.1 Implement `src/db.py` with SessionStore and SessionRegistry
@@ -424,6 +468,10 @@ Sequencing notes:
     - The reassignment control offers the Top3_Candidates first, then the other packages of the same project; a Cost_Item always keeps exactly one package; reject packages of another project; the PV of the item respreads over the chosen package dates because PV is derived on read
     - Add `accuracy_panel` showing the measured Top1 and Top3 with the 85 percent target while Demo_Mode is active, whether or not the target is met
     - _Requirements: 4.12, 4.14, 4.17, 4.18, 5.5, 5.8, 6.1, 6.5, 6.6, 6.7, 6.8_
+
+  - [ ] 6.11 Show name-only accuracy in the Match page accuracy panel (follow-up to 6.10)
+    - In `app/pages/2_Match_semantico.py` extend `accuracy_panel` to show the name-only Top1 and Top3 read from `accuracy.json` next to the name-plus-scope figures, each pair labeled with its text composition (EN and ES strings) and the 85 percent target beside both Top3 values, whether or not the target is met
+    - _Requirements: 4.19, 4.20, 15.5_
 
 - [ ] 7. Dashboard and project detail view
   - [ ] 7.1 Create shared UI helpers in `app/ui_helpers.py`
@@ -679,6 +727,7 @@ Sequencing notes:
 - Unit tests for every EVM function and the threshold boundaries are required. Unit tests listed in Requirement 17 (schema validator, band limits, dataset counts, diagnosis validator, cache completeness, model-not-loaded, photo gap, accuracy figures, snapshots and precedence, PV spreading, optional scope, snapshot append) are also left required.
 - The accuracy test (2.9) never lowers the 85 percent Top3 target. When the measured Top3 is below it, the test is an expected failure that reports the measured figure, and the README and Match page show the measured values.
 - Rework tasks (2.6, 2.7, 3.15, 4.14, 4.17, 5.5, 4.18, 4.19, 5.6) replace deliverables of completed tasks without changing those tasks' checkboxes.
+- Follow-up tasks 4.29 to 4.34 (ISO_Date and duplicate-code rules in `src/io.py` and their tests) and 2.10, 2.11, 6.11 (name-only accuracy) were added after the completed tasks 4.1, 4.14, 4.15, 2.2, 2.7 and 4.17; those checkboxes are unchanged. Property tests 42 and 43 are optional.
 - Task 2.3 stays on hold until the Bedrock LLM_Credentials are set.
 - Each task references requirements for traceability. Checkpoints (tasks 11 and 16) ensure incremental validation.
 - This plan only covers coding tasks. Deploying to Streamlit Community Cloud and adding the Demo_Photo are manual owner steps documented in the README (task 10.1 and task 2.1).
@@ -693,10 +742,10 @@ Sequencing notes:
     { "id": 2, "tasks": ["1.4", "2.2", "2.3", "3.2", "3.13", "4.2", "4.3", "4.9", "4.10", "4.14", "4.16", "5.2", "5.3", "5.4", "5.5"] },
     { "id": 3, "tasks": ["3.14", "3.18", "3.19", "4.4", "4.5", "4.6", "4.7", "4.15", "4.17", "4.18", "4.20", "5.6", "7.1"] },
     { "id": 4, "tasks": ["3.15", "3.20", "4.11", "4.12", "4.19", "4.22", "4.27", "4.23", "4.24", "4.25", "4.26", "6.1", "6.2"] },
-    { "id": 5, "tasks": ["2.6", "3.4", "3.5", "3.6", "3.7", "3.8", "3.9", "3.10", "3.11", "3.12", "3.16", "3.17", "3.21", "4.13", "4.28", "6.3", "6.4", "6.5", "6.6", "6.7", "6.8", "7.2", "8.2"] },
-    { "id": 6, "tasks": ["2.4", "2.7", "2.8", "3.3", "3.22", "6.9", "7.3", "7.4", "7.5", "7.6", "8.3", "8.4", "8.7", "8.8"] },
-    { "id": 7, "tasks": ["2.5", "2.9", "4.21", "6.10", "7.7", "7.8", "8.6", "8.9"] },
-    { "id": 8, "tasks": ["8.5", "9.1", "9.2"] },
+    { "id": 5, "tasks": ["2.10", "4.29", "2.6", "3.4", "3.5", "3.6", "3.7", "3.8", "3.9", "3.10", "3.11", "3.12", "3.16", "3.17", "3.21", "4.13", "4.28", "6.3", "6.4", "6.5", "6.6", "6.7", "6.8", "7.2", "8.2"] },
+    { "id": 6, "tasks": ["2.11", "4.30", "4.31", "4.32", "2.4", "2.7", "2.8", "3.3", "3.22", "6.9", "7.3", "7.4", "7.5", "7.6", "8.3", "8.4", "8.7", "8.8"] },
+    { "id": 7, "tasks": ["4.33", "4.34", "2.5", "2.9", "4.21", "6.10", "7.7", "7.8", "8.6", "8.9"] },
+    { "id": 8, "tasks": ["6.11", "8.5", "9.1", "9.2"] },
     { "id": 9, "tasks": ["9.3", "9.4", "9.5"] },
     { "id": 10, "tasks": ["10.1"] },
     { "id": 11, "tasks": ["10.2", "10.3", "10.4"] },

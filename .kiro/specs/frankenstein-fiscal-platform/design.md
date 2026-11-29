@@ -24,6 +24,9 @@ The revised requirements (owner decisions on the budget and schedule structure, 
 - **Progress report dates are strictly increasing per project (Req 21.12, 21.13).** A report is accepted only when its date is after the latest Weekly_Snapshot date of its project (any package), so snapshots are never overwritten.
 - **Accuracy is reported, never tuned away.** The 85 percent Top3_Accuracy target is a constant. Top1 and Top3 accuracy are computed from the Ground_Truth by one function, stored in the Embedding_Cache, shown on the Match page and written to the README. A shortfall is reported with the measured values.
 - **`scope_description` is optional.** The embedding text is the normalized name, followed by the normalized scope when present. One function composes this text and both the cache script and the live Matcher call it.
+- **Name-only accuracy is reported next to the main figures (Req 4.19-4.21, 19.14).** Because `scope_description` can carry words that favor the match, the cache script also measures Top1 and Top3 with the normalized name alone. Both pairs are stored in `accuracy.json`, shown on the Match page and written to the README, each labeled with its text composition. The 85 percent target is unchanged and no data, name or abbreviation is edited to raise either pair.
+- **Dates are ISO 8601 only (Req 1.24-1.28).** Text dates must be `YYYY-MM-DD`. The validator never guesses day/month order from the locale. Native date cells of .xlsx files are real dates and are stored as ISO_Dates.
+- **Duplicate codes are explicit errors (Req 1.29-1.31).** Cost_Item `code` is unique per project in a CBS_File and `wbs_code` is unique per project in a WBS_File.
 
 Two further design decisions shape the data and validation layers:
 
@@ -212,7 +215,13 @@ class ValidationError:
     column: str | None
     message: str
 
-def validate_wbs(df: pd.DataFrame) -> list[ValidationError]: ...            # scope_description optional
+ISO_DATE_FORMAT = "%Y-%m-%d"
+def parse_iso_date(value: object, row: int, column: str) -> tuple[date | None, ValidationError | None]: ...
+    # str: strict regex ^\d{4}-\d{2}-\d{2}$ then datetime.strptime; anything else -> error
+    #   "Row {row}, column {column}: expected date format YYYY-MM-DD, got '{value}'"
+    # datetime/date/pd.Timestamp (Native_Date_Cell) -> accepted; never calls dateutil or any locale parser
+
+def validate_wbs(df: pd.DataFrame) -> list[ValidationError]: ...            # scope_description optional; ISO dates; unique wbs_code per project
 def validate_cbs(df: pd.DataFrame, known_project_ids: set[str]) -> list[ValidationError]: ...   # includes validate_cbs_hierarchy
 def validate_cbs_hierarchy(rows: list[CbsRow]) -> list[ValidationError]: ...
 def validate_change_orders(df, packages_by_project: dict[str, dict[str, WorkPackageRecord]]) -> list[ValidationError]: ...
@@ -246,6 +255,10 @@ Validation always runs before any `db.py` write (Req 1.4); `validate_*` returns 
 6. `amount` absent or within 0.01 of `total`; the parser stores `amount = total`.
 Errors from every check are collected, not just the first.
 
+**ISO_Date rules (Req 1.24-1.28, 25.14, 26.11).** Every date column goes through `parse_iso_date`: `planned_start` and `planned_finish` in `validate_wbs`, `date` in `validate_change_orders`, `snapshot_date` in `validate_snapshots`, and any later date column. Readers load date columns as raw text (`dtype=str` for CSV, `converters` or `dtype=object` for .xlsx) so pandas never auto-parses "3/11/25" with a locale guess. A string is accepted only when it matches `YYYY-MM-DD` and is a real calendar date; a `datetime`, `date` or `Timestamp` from an .xlsx Native_Date_Cell is accepted and stored as ISO text. Each error names the row, the column and `YYYY-MM-DD`. The printers write dates with `date.isoformat()`, so parse, print, parse is stable. The `planned_finish` before `planned_start` check (Req 1.6) runs only for rows whose two dates parsed.
+
+**Duplicate codes (Req 1.29-1.31).** `validate_cbs_hierarchy` step 1 groups Cost_Item rows by (`project_id`, `code`) and reports every group of size above 1 with the project id, the code and all row numbers. `validate_wbs` does the same for (`project_id`, `wbs_code`). The same code in two projects is not an error.
+
 **WBS and scope.** The required WBS columns are `project_id`, `wbs_code`, `wbs_name`, `budget`, `planned_start`, `planned_finish`, `percent_complete`. A missing `scope_description` column or an empty value yields an empty string. `print_wbs` always writes the column, so parse, print, parse is stable (Req 1.11, 1.20, 1.21). Floats print with `repr`, so numbers round-trip exactly.
 
 **Budget-total warning (Req 1.22, 1.23).** `check_budget_totals` sums `total` over Cost_Items (Chapter_Rows excluded, so nothing is counted twice) and `budget` over Work_Packages per project, and emits a `BudgetTotalWarning` only when the absolute difference exceeds 0.01 USD. The upload page calls it after each successful WBS or CBS store, once both files of a project are present, and renders `st.warning` with the CBS_Total, the WBS_Total and the signed difference, all in USD. The data is stored regardless.
@@ -275,19 +288,24 @@ class AccuracyReport:
     top3: float            # share with Ground_Truth in the Top3_Candidates
     target: float          # config.TOP3_ACCURACY_TARGET (0.85)
     meets_target: bool     # top3 >= target
+    name_only_top1: float  # same measure, package text = normalized name only (scope_description ignored)
+    name_only_top3: float
+    name_only_meets_target: bool  # name_only_top3 >= target
 
 def package_embedding_text(name: str, scope_description: str | None) -> str: ...   # normalizer applied; name alone when scope is blank
 def item_embedding_text(description: str) -> str: ...                              # normalizer applied
 def match_project(project_id: int, use_cache: bool) -> list[MatchRecord]: ...
 def band_for_score(score: float) -> str: ...  # reads Threshold_Config
 def top_candidates(scores: Sequence[float], codes: Sequence[str], k: int = 3) -> tuple[Candidate, ...]: ...
-def compute_accuracy(matches: Mapping[str, MatchRecord], ground_truth: Mapping[str, str]) -> AccuracyReport: ...
+def compute_accuracy(matches: Mapping[str, MatchRecord], ground_truth: Mapping[str, str],
+                     name_only_matches: Mapping[str, MatchRecord]) -> AccuracyReport: ...
+    # name_only_matches come from matching with package_embedding_text(name, None); no data or abbreviation edit
 ```
 `match_project` reads from the Embedding_Cache when `use_cache=True` (demo projects) and never imports `sentence_transformers` in that path (Req 19.2). For live projects it loads the model lazily through a `st.cache_resource`-wrapped loader (Req 19.4/19.5), embeds `item_embedding_text` and `package_embedding_text`, computes cosine similarity, and returns one `MatchRecord` per Cost_Item with its Top3_Candidates, preserving any row already flagged `manual=True` (Req 6.4). Chapter_Rows never reach the Matcher. The top-1 is always `candidates[0]`. A band depends only on the top-1 score.
 
 `package_embedding_text` and `item_embedding_text` are the only places that build embedding input. `scripts/generate_caches.py` and the live path import them, so the text composition and the normalizer cannot diverge (Req 19.13, 27.3). `compute_accuracy` is also the only accuracy implementation; the cache script, the Match page and the accuracy test call it.
 
-**Accuracy loop (Req 4.10, 4.16, 4.17).** The cache script computes `AccuracyReport`, writes `accuracy.json` next to the embeddings, and rewrites the README block between `<!-- ACCURACY:START -->` and `<!-- ACCURACY:END -->` with the measured Top1 and Top3 and the 85 percent target. When `meets_target` is false it prints the shortfall and the measured values and exits with status 0, so the owner decides next steps: improve the generator Scope_Descriptions and `ABBREVIATIONS`, then rerun. The constant `TOP3_ACCURACY_TARGET` stays 0.85. The Match page shows Top1, Top3 and the target in demo mode.
+**Accuracy loop (Req 4.10, 4.16, 4.17).** The cache script computes `AccuracyReport`, writes `accuracy.json` next to the embeddings, and rewrites the README block between `<!-- ACCURACY:START -->` and `<!-- ACCURACY:END -->` with the measured Top1 and Top3 and the 85 percent target. When `meets_target` is false it prints the shortfall and the measured values and exits with status 0, so the owner decides next steps: improve the generator Scope_Descriptions and `ABBREVIATIONS`, then rerun. The constant `TOP3_ACCURACY_TARGET` stays 0.85. The Match page shows Top1, Top3 and the target in demo mode. The script also matches every Cost_Item against name-only package texts, and `accuracy.json`, the README block and the Match page show the name-only Top1 and Top3 next to the name-plus-scope figures, each pair labeled (Req 4.19-4.21, 19.14).
 
 **`src/normalizer.py` — Abbreviation_Normalizer (pure)**
 ```python
@@ -790,12 +808,24 @@ File-level records (not in SQLite, read-only and shared by all sessions, loaded 
 
 **Validates: Requirements 1.14, 1.15, 1.16, 1.17, 1.18**
 
+### Property 42: ISO_Date validation [OPTIONAL]
+*For all* text values in a date column, the Schema_Validator accepts the value if and only if it is a real calendar date written as `YYYY-MM-DD`, and otherwise returns an error that names the row, the column and the expected format `YYYY-MM-DD`, whatever the locale. *For all* valid dates, printing a date and parsing it back produces the same date.
+
+**Validates: Requirements 1.24, 1.25, 1.26, 1.28, 25.14, 26.11**
+
+### Property 43: Duplicate codes within a project [OPTIONAL]
+*For all* generated CBS_Files and WBS_Files, the Schema_Validator rejects the file for a duplicate if and only if a `code` (CBS) or `wbs_code` (WBS) appears more than once within the same project, the error lists each duplicated code with the row numbers, and the same code in different projects is accepted.
+
+**Validates: Requirements 1.29, 1.30, 1.31**
+
 ## Error Handling
 
 | Failure | Handling | Requirement |
 |---|---|---|
 | Upload file not CSV/.xlsx | Reject with message naming accepted formats | 1.12 |
 | Schema validation errors | Reject whole file; return full error list (row, column, reason) before any write | 1.4, 1.6, 1.7, 1.8 |
+| Non-ISO or ambiguous text date (for example "3/11/25") in `planned_start`, `planned_finish`, Change_Order `date`, `snapshot_date` or any other date column, or an ISO-form impossible date such as `2026-02-30` | Reject the whole file; error names the row, the column and the expected format `YYYY-MM-DD`; day/month order is never inferred. A Native_Date_Cell in an .xlsx file is accepted | 1.24-1.28, 25.14, 26.11 |
+| Duplicate Cost_Item `code` within a project (CBS_File) or duplicate `wbs_code` within a project (WBS_File) | Reject the whole file; error lists each duplicated code, the project id and the row numbers. The same code in two projects is accepted | 1.29-1.31 |
 | Demo dataset files missing | Message pointing to `python scripts/generate_synthetic.py` | 2.6 |
 | Demo photo or metadata entry missing | Load rest of demo portfolio; message pointing to `data/photos/` and the metadata file | 2.8 |
 | Embedding_Model fails to load | Keep uploaded data, mark matching pending, message to retry from Match page; no crash | 4.8, 19.8 |
@@ -809,6 +839,7 @@ File-level records (not in SQLite, read-only and shared by all sessions, loaded 
 | Fewer than 2 snapshot dates for a project | Show the message to upload a Snapshot_File or save Progress_Reports instead of the S_Curve | 26.8 |
 | Approved Change_Order dated after the Status_Date | Excluded from BAC, PV and EV at the Status_Date; listed as "not yet in effect"; shown as a step on its date in the S_Curve | 7.18, 11.8 |
 | Measured Top3_Accuracy below the 85 percent target | Cache script prints the shortfall; Match page and README show the measured Top1 and Top3 with the target; target unchanged | 4.10, 4.16, 4.17 |
+| Measured Name_Only_Top3_Accuracy below the 85 percent target | Cache script prints the name-only shortfall next to the main one; Match page, README and `accuracy.json` show the name-only Top1 and Top3 next to the main figures; target, data and abbreviations unchanged | 4.19-4.21, 19.14 |
 | Abbreviation list entry whose expansion contains an abbreviation | `config.py` import raises `ConfigError` naming the entry | 27.5 |
 | Progress report dated on or before the latest Weekly_Snapshot date of its project (project level, any package) | Reject the save and store nothing; the message shows the report date and the latest snapshot date and asks for a later date, so snapshots are never overwritten and the last snapshot stays equal to the package percent | 21.12, 21.13, 26.4, 26.10 |
 | CBS_Total differs from WBS_Total by more than 0.01 USD | Warn (do not block); show both totals and the difference in USD; records are stored | 1.22, 1.23 |
@@ -858,6 +889,8 @@ def test_evm_identities(inputs):
 ```
 
 Hypothesis strategies are centralized in `tests/strategies.py`: `percent()`, `money()`, `date_pair()`, `work_package()`, `cost_item()`, `project_inputs()`, `match_score()`, so every property test shares the same input generators and shrinking behavior. Properties whose subject is a pure function (`evm.py`, `matching.py` scoring/banding, `vision.is_discrepancy`, `io.py` parse/print, `diagnosis.validate_numbers`, `report.py` markdown/HTML rendering) run entirely in memory with no network access, satisfying the offline test-suite requirement (Req 17.9). Properties that touch orchestration state (Embedding_Model load state machine, Property 23) use a mocked loader so no real model weights are downloaded during `pytest -q`.
+
+**Date and duplicate-code tests (Req 17.22-17.25).** Unit tests in `tests/test_io.py` cover, for each date column of the WBS_File, Change_Order_File and Snapshot_File, a valid ISO_Date, "3/11/25", "03-11-2025", `2026-02-30` and an .xlsx Native_Date_Cell, and assert that each error contains the row, the column and `YYYY-MM-DD`; further unit tests cover duplicate Cost_Item codes, duplicate `wbs_code` values and the same code in two projects. Properties 42 and 43 are optional Hypothesis tests. The accuracy test of Req 17.14 also recomputes the name-only figures (Req 17.25).
 
 **Dual coverage mapping to Req 17:** unit tests for every EVM function (17.1), Hypothesis tests for the EVM invariants (17.2 → Properties 12-14), Hypothesis tests for state classification (17.3 → Properties 16-17), Hypothesis round-trip test for File_Parser/File_Printer (17.4 → Property 6), unit tests for confidence band limits (17.5, complemented by Property 9), unit tests per Schema_Validator error type (17.6, complemented by Properties 2-5), a dataset-generator count test (17.7), a Diagnosis_Validator pass/fail pair (17.8, complemented by Property 21), an offline-suite marker test (17.9), demo-load model-not-loaded test (17.10 → Property 23), Embedding_Cache completeness test (17.11), and the photo-metadata reported-progress test (17.12: each photo-linked Work_Package `percent_complete` equals `reported_progress` in the metadata, with no Discrepancy required for every photo). The photo check cache test (20.12) asserts that each cached AI Visible_Progress is present, within 0-100, carries the model id as provenance, and that the cached discrepancy flag equals `is_discrepancy(reported, AI value, margin)`. It does not assert equality with the metadata `visible_progress`.
 
