@@ -1,0 +1,210 @@
+"""Shared page shell: language toggle, icon sidebar, ghost tip, friendly errors.
+MODULE: chrome
+PURPOSE: Everything every page repeats, in one place (Req 15, 28, 31): page
+         config and theme, the sidebar menu drawn from the i18n_Dictionary
+         (English by default, Spanish through the EN/ES toggle), the
+         Fiscal_Fantasma tip, empty states, the demo label and the page-level
+         friendly error wrapper. Business logic stays in `src/`.
+AUTHOR: Frankenstein Fiscal team
+VERSION: 1.0
+"""
+from __future__ import annotations
+import logging
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Iterator, NamedTuple, Optional
+import streamlit as st
+from streamlit.errors import StreamlitAPIException
+from app import theme
+from src import config, profile as profile_rules
+from src.i18n import DEFAULT_LANG, LANGS, PAGE_KEYS, normalize_lang, t
+log = logging.getLogger(__name__)
+APP_DIR = Path(__file__).resolve().parent
+LANG_KEY = "lang"
+PROFILE_KEY = "profile"
+class NavItem(NamedTuple):
+    page_key: str
+    path: str          # relative to the entry point `app/Home.py`
+    icon: str          # Streamlit Material icon
+NAV_ITEMS: tuple[NavItem, ...] = (
+    NavItem("dashboard", "Home.py", ":material/dashboard:"),
+    NavItem("project_upload", "pages/1_Project_Upload.py", ":material/upload_file:"),
+    NavItem("semantic_match", "pages/2_Semantic_Match.py", ":material/hub:"),
+    NavItem("evm_control", "pages/3_EVM_Control.py", ":material/monitoring:"),
+    NavItem("visual_inspection", "pages/4_Visual_Inspection.py", ":material/photo_camera:"),
+    NavItem("progress_report", "pages/5_Progress_Report.py", ":material/edit_note:"),
+    NavItem("site_report", "pages/6_Site_Report.py", ":material/description:"),
+)
+assert tuple(i.page_key for i in NAV_ITEMS) == PAGE_KEYS
+PAGE_PATHS: dict[str, str] = {i.page_key: i.path for i in NAV_ITEMS}
+def page_exists(item: NavItem) -> bool:
+    return (APP_DIR / item.path).is_file()
+def visible_nav_items() -> list[NavItem]:
+    """Menu items whose page file exists, so no item leads to an unbuilt page (Req 28.4)."""
+    return [i for i in NAV_ITEMS if page_exists(i)]
+def get_lang() -> str:
+    """The language of this session: English unless the user picked Spanish (Req 28.1)."""
+    lang = normalize_lang(st.session_state.get(LANG_KEY, DEFAULT_LANG))
+    st.session_state[LANG_KEY] = lang
+    return lang
+def _sync_lang() -> None:
+    st.session_state[LANG_KEY] = normalize_lang(st.session_state.get("lang_choice"))
+def sidebar(lang: str) -> None:
+    """Brand, icon menu and the EN/ES toggle."""
+    with st.sidebar:
+        st.markdown(f"### 🧟 {t('app.name', lang)}")
+        for item in visible_nav_items():
+            label = t(f"nav.{item.page_key}", lang)
+            try:
+                st.page_link(item.path, label=label, icon=item.icon)
+            except Exception:  # page not resolvable from this entry point (e.g. a page run alone)
+                st.markdown(f"{item.icon} {label}")
+        st.radio(t("lang.label", lang), LANGS, index=LANGS.index(lang), key="lang_choice",
+                 horizontal=True, format_func=str.upper, on_change=_sync_lang)
+# --- Session profile (Req 29): only in the Session state, never stored ------------------------------
+def current_profile() -> profile_rules.Profile:
+    """The session profile, or Guest when none was chosen. Never blocks a page (Req 29.8)."""
+    return profile_rules.from_state(st.session_state.get(PROFILE_KEY)) or profile_rules.GUEST
+def has_profile() -> bool:
+    return profile_rules.from_state(st.session_state.get(PROFILE_KEY)) is not None
+def _set_profile(profile: profile_rules.Profile) -> None:
+    st.session_state[PROFILE_KEY] = profile_rules.to_state(profile)
+def _clear_profile() -> None:
+    st.session_state.pop(PROFILE_KEY, None)
+def role_label(role: Optional[str], lang: str) -> str:
+    return t(f"role.{role}", lang) if role in profile_rules.ROLES else ""
+def header(lang: str, page_key: str) -> None:
+    """Avatar with initials, "Welcome back, <name>" and the role. Shown when a profile exists (Req 29.5)."""
+    if not has_profile():
+        return
+    who = current_profile()
+    role = role_label(who.role, lang)
+    left, right = st.columns([6, 1.4], vertical_alignment="center")
+    left.markdown(
+        "<div class='ff-header'>"
+        f"<span class='ff-avatar'>{_escape(profile_rules.initials(who.name))}</span>"
+        f"<div><div class='ff-welcome'>{_escape(t('profile.welcome', lang, name=who.name))}</div>"
+        + (f"<div class='ff-role'>{_escape(role)}</div>" if role else "")
+        + "</div></div>", unsafe_allow_html=True)
+    if right.button(t("profile.change", lang), key="change_profile", use_container_width=True):
+        _clear_profile()
+        if page_key != "dashboard":
+            try:
+                st.switch_page(PAGE_PATHS["dashboard"])
+            except StreamlitAPIException:     # not resolvable from this entry point
+                pass
+        st.rerun()
+def profile_gate(lang: str) -> None:
+    """Dashboard only: ask for a display name and role, or let the visitor skip as Guest (Req 29.1-29.3).
+    Stops the page until a profile exists."""
+    if has_profile():
+        return
+    with st.container(key="ffcard-profile"):
+        st.subheader(f"👻 {t('profile.title', lang)}")
+        st.caption(t("profile.help", lang))
+        with st.form("profile_form", border=False):
+            name = st.text_input(t("profile.name", lang), key="profile_name")
+            role = st.selectbox(t("profile.role", lang), profile_rules.ROLES, index=None,
+                                placeholder=t("profile.role_placeholder", lang),
+                                format_func=lambda r: t(f"role.{r}", lang), key="profile_role")
+            c1, c2 = st.columns(2)
+            go = c1.form_submit_button(t("profile.continue", lang), type="primary",
+                                       use_container_width=True)
+            skip = c2.form_submit_button(t("profile.skip", lang), use_container_width=True)
+    if skip:
+        _set_profile(profile_rules.GUEST)
+        st.rerun()
+    if go:
+        chosen, fields = profile_rules.validate_profile(name, role)
+        if chosen is not None:
+            _set_profile(chosen)
+            st.rerun()
+        if profile_rules.FIELD_NAME in fields:
+            st.error(t("profile.err_name", lang))
+        if profile_rules.FIELD_ROLE in fields:
+            st.error(t("profile.err_role", lang))
+    stop_page(lang)
+# --- Portfolio board (Req 10) ---------------------------------------------------------------------------
+def project_card(row, lang: str, detail_page: str) -> None:
+    """One Project_Card: name, type, EV / BAC bar, CPI, SPI, EAC and a "View details" button."""
+    from app import ui_helpers as ui           # local import: ui_helpers has no Streamlit dependency
+    color = ui.state_color(row.state)
+    fraction = ui.progress_fraction(row.ev, row.bac)
+    percent = 0.0 if fraction is None else round(fraction * 100, 1)
+    label = "n/d" if fraction is None else f"{percent:.1f}%"
+    stats = "".join(
+        f"<div><div class='ff-stat-label'>{name}</div><div class='ff-stat-value'>{_escape(value)}</div></div>"
+        for name, value in (("CPI", ui.format_metric(row.cpi, "index")),
+                            ("SPI", ui.format_metric(row.spi, "index")),
+                            ("EAC", ui.format_metric(row.eac, "money"))))
+    with st.container(key=f"ffcard-{row.state}-{row.project_id}"):
+        st.markdown(
+            f"<div class='ff-card-title'>{_escape(row.name)}</div>"
+            f"<div class='ff-card-type'>{_escape(row.project_id)} · "
+            f"{_escape(ui.project_type_label(row.type, lang))}</div>"
+            f"<div class='ff-bar' role='progressbar' aria-valuemin='0' aria-valuemax='100' "
+            f"aria-valuenow='{percent}'><span style='width:{percent}%;background:{color}'></span></div>"
+            f"<div class='ff-bar-label'>{_escape(t('board.progress', lang))}: {label}</div>"
+            f"<div class='ff-stats'>{stats}</div>", unsafe_allow_html=True)
+        if st.button(t("board.view", lang), key=f"view::{row.project_id}", use_container_width=True):
+            st.session_state["selected_project"] = row.project_id
+            st.switch_page(detail_page)
+def fiscal_fantasma(page_key: str, lang: str) -> None:
+    """The one-line ghost tip at the top of the page (Req 15.2, 31.1)."""
+    st.markdown(f"<div class='ff-tip'>👻 {_escape(t(f'tip.{page_key}', lang))}</div>",
+                unsafe_allow_html=True)
+def _escape(text: str) -> str:
+    import html
+    return html.escape(text, quote=True)
+def page_setup(page_key: str) -> str:
+    """First call of every page: config, theme, sidebar, title and ghost tip. Returns the language."""
+    lang = get_lang()
+    st.set_page_config(page_title=f"{t(f'nav.{page_key}', lang)} · {t('app.name', lang)}",
+                       page_icon="🧟", layout="wide")
+    theme.apply()
+    sidebar(lang)
+    header(lang, page_key)
+    st.title(t(f"nav.{page_key}", lang))
+    fiscal_fantasma(page_key, lang)
+    return lang
+def footer(lang: str) -> None:
+    """"Built with Kiro" and the license name at the bottom of every page (Req 31.3)."""
+    st.markdown(
+        f"<div class='ff-footer'>{_escape(t('footer.built_with', lang))} · "
+        f"{_escape(t('footer.license', lang, name=config.LICENSE_NAME))}</div>",
+        unsafe_allow_html=True)
+def friendly_error(exc: BaseException, lang: str) -> None:
+    """Log the exception internally and show a light-humor message with a next step (Req 15.9, 15.10).
+    The user never sees a stack trace."""
+    log.error("Unhandled page error: %s", type(exc).__name__, exc_info=exc)
+    st.error(f"**{t('error.title', lang)}** {t('error.next_step', lang)}")
+@contextmanager
+def page_guard(lang: str) -> Iterator[None]:
+    """Page-level wrapper: unexpected exceptions become a friendly message.
+    Streamlit control flow (st.stop, st.rerun, st.switch_page) is not an Exception and passes through."""
+    try:
+        yield
+    except Exception as exc:  # noqa: BLE001 - this is the page-level safety net
+        friendly_error(exc, lang)
+    footer(lang)              # normal end of the page, or after a handled error (Req 31.3)
+def stop_page(lang: str) -> None:
+    """Draw the footer, then stop the script. Streamlit refuses any output after `st.stop()`,
+    so pages call this instead of `st.stop()` to keep the footer on empty states."""
+    footer(lang)
+    st.stop()
+def empty_state(message: str, lang: str, *, link_path: Optional[str] = None,
+                link_label: Optional[str] = None, icon: str = ":material/upload_file:") -> None:
+    """Empty-state message with the next action (Req 15.11)."""
+    st.info(message)
+    if link_path:
+        try:
+            st.page_link(link_path, label=link_label or t("common.go_upload", lang), icon=icon)
+        except Exception:  # page not resolvable from this entry point
+            st.caption(link_label or t("common.go_upload", lang))
+def demo_label(lang: str) -> None:
+    """The "Synthetic demo scenario" label (Req 15.12)."""
+    st.caption(f"🎃 {t('demo.label', lang)}")
+def demo_label_if(projects, lang: str) -> None:
+    """Show the label when any listed project belongs to the Demo_Portfolio."""
+    if any(getattr(p, "is_demo", False) for p in projects):
+        demo_label(lang)

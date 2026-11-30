@@ -266,3 +266,12 @@ def test_output_provenance_reads_provider_and_model():
     assert db.output_provenance({"provider": "gemini"}) is None
     assert db.output_provenance({"model_id": "m"}) is None
     assert db.output_provenance("not a mapping") is None
+def test_gemini_429_is_quota_error(monkeypatch):
+    _gemini(monkeypatch, FakeGemini(exc=GeminiError(429, "RESOURCE_EXHAUSTED", "quota gem-key-123")))
+    with pytest.raises(llm.LLMQuotaError) as info:
+        llm.generate_text("p", "en")
+    assert "gem-key-123" not in str(info.value)
+def test_bedrock_throttling_is_quota_error(monkeypatch):
+    _bedrock(monkeypatch, FakeConverse(exc=AwsError("ThrottlingException", "slow down")))
+    with pytest.raises(llm.LLMQuotaError):
+        llm.generate_text("p", "en")

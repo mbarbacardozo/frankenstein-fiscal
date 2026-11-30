@@ -96,7 +96,10 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 - **Project_State**: One of Alive, Zombie, Flatline, or Undetermined.
 - **Threshold_Config**: The single configuration (`src/config.py`) that holds state thresholds, band limits, discrepancy margin, model names, the PV_Distribution, the Accuracy_Target and the abbreviation list of the Abbreviation_Normalizer.
 - **Status_Date**: The date at which PV is evaluated. The Demo_Portfolio Status_Date is 2026-11-30.
-- **Dashboard**: The portfolio view on `Home.py` with KPI cards per Project_State and a project list.
+- **Dashboard**: The portfolio view on `Home.py` with the Portfolio_Board and the Table_View.
+- **Portfolio_Board**: The three-column board on the Dashboard (Alive, Zombie, Flatline) with one Project_Card per project.
+- **Project_Card**: The card of one project on the Portfolio_Board: name, Project_Type_Label, progress bar (EV / BAC_current), CPI, SPI, EAC and a "View details" button.
+- **Table_View**: The sortable table of all projects shown below the Portfolio_Board.
 - **Project_Type_Label**: The human-readable English name of a project type identifier (`pipeline` is "Pipeline", `flowline` is "Flowline", `compressor_plant` is "Compressor plant", `separation_battery` is "Separation battery", `well_pad` is "Well pad").
 - **Sample_Files**: The downloadable synthetic sample WBS_File and CBS_File offered on the upload page.
 - **Severity_Order**: The ordering Flatline, then Zombie, then Alive, then Undetermined; within a state, lower min(CPI, SPI) first.
@@ -117,7 +120,12 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 - **Report_History**: The full, append-only list of Progress_Reports.
 - **Site_Report**: The structured weekly report per project written by the LLM.
 - **Report_Exporter**: The component that renders a Site_Report as Markdown and HTML files.
-- **Fiscal_Fantasma**: The ghost guide that explains each page in one line.
+- **Fiscal_Fantasma**: The ghost guide that explains each page in one short line (a Ghost_Tip). It is also the name of the visual design of the Platform.
+- **Ghost_Tip**: The one-line, Halloween-flavored explanation of a page, shown at the top of the page. It contains no numbers.
+- **Session_Profile**: The display name and role a visitor picks for the current Session. It lives only in the Session state; there is no password, no account and no stored personal data.
+- **Role**: One of Project Manager, Field Inspector or Cost Controller (Spanish: Gerente de proyecto, Fiscal de campo, Controlador de costos).
+- **Guest**: The default Session_Profile (display name "Guest", no role) that a visitor gets with one click by skipping the profile step.
+- **Palette**: The set of color constants of the Fiscal_Fantasma design defined once in `app/theme.py` and used by the CSS, the state colors and every Plotly chart.
 - **i18n_Dictionary**: The dictionary of UI strings in English (en) and Spanish (es).
 - **Session_Rate_Limit**: The maximum number of live LLM calls per user session, set in Threshold_Config.
 
@@ -334,18 +342,21 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 
 ### Requirement 10: Portfolio Dashboard [Tier 1]
 
-**User Story:** As a project manager, I want a portfolio dashboard with a KPI card per state and projects sorted by severity, so that I can find the most critical projects at once.
+**User Story:** As a project manager, I want a portfolio board with one column per state and one card per project, so that I can see who is alive, who is a zombie and who is flatlining at a glance, and open any project from its card.
 
 #### Acceptance Criteria
 
-1. THE Dashboard SHALL display one KPI card for each of Alive, Zombie and Flatline, showing the count of projects in that state.
-2. THE Dashboard SHALL list all projects in Severity_Order.
-3. THE Dashboard SHALL display for each listed project: name, type, Project_State, CPI, SPI, EAC and BAC (BAC_current).
-4. WHEN the user selects a project in the list, THE Platform SHALL open the Project_Detail_View for that project.
+1. THE Dashboard SHALL display the Portfolio_Board with three columns in this order: Alive, Zombie, Flatline. Each column header SHALL show the state label and the count of projects in that state.
+2. THE Portfolio_Board SHALL show one Project_Card per project in the column of its Project_State, ordered by Severity_Order inside the column. Projects whose state is Undetermined SHALL be shown in a separate "Undetermined" group below the three columns, with the same cards.
+3. EACH Project_Card SHALL display the project name, the Project_Type_Label, a progress bar showing EV divided by BAC_current as a percentage, CPI, SPI and EAC. An Undefined_Metric SHALL be shown as "n/d" (Requirement 8). THE progress bar SHALL show 0 percent with the text "n/d" when EV or BAC_current is undefined or BAC_current is not greater than 0, and SHALL never show a value outside 0 to 100 percent.
+4. EACH Project_Card SHALL have a "View details" button. WHEN the user presses it, THE Platform SHALL select that project and open the EVM Control page (the Project_Detail_View) for it.
 5. WHEN a Progress_Report, a reassignment or an upload in a Session changes project data, THE Dashboard of that Session SHALL show updated metrics on its next render and SHALL show no change made in any other Session.
 6. IF the Data_Store contains no projects, THEN THE Dashboard SHALL display a message that tells the user to load the demo portfolio or upload files, with a link to the upload page.
 7. THE Dashboard SHALL display the Status_Date used for the metrics.
 8. THE Dashboard SHALL display every monetary amount (EAC and BAC) in USD with the label "USD".
+9. THE Dashboard SHALL display, below the Portfolio_Board, the Table_View under the heading "Table view": a sortable table of all projects in Severity_Order with project id, name, Project_Type_Label, Project_State, CPI, SPI, EAC and BAC (BAC_current). WHEN the user selects a row of the Table_View, THE Platform SHALL open the Project_Detail_View for that project.
+10. THE Portfolio_Board and the Table_View SHALL be built from the same computed rows, so a project has the same state, CPI, SPI and EAC in both.
+11. THE Portfolio_Board SHALL use the Palette state colors for the column accents and the state labels (Requirement 30), and THE Halloween wording SHALL never change a number or a state label.
 
 ### Requirement 11: Project_Detail_View [Tier 1]
 
@@ -426,10 +437,10 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 
 #### Acceptance Criteria
 
-1. THE Platform SHALL apply a dark Halloween theme defined in `.streamlit/config.toml` and custom CSS.
-2. THE Fiscal_Fantasma SHALL display a one-line explanation of the current page at the top of each page.
+1. THE Platform SHALL apply the Fiscal_Fantasma dark Halloween design defined in `.streamlit/config.toml`, `app/theme.py` and custom CSS (Requirement 30).
+2. THE Fiscal_Fantasma SHALL display a Ghost_Tip at the top of each page (Requirement 31).
 3. THE Platform SHALL use the colors and labels Alive, Zombie and Flatline consistently for Project_State on every page.
-4. THE Platform SHALL display the UI in English by default.
+4. THE Platform SHALL display the UI in English by default, including the sidebar menu (Requirement 28).
 5. THE Platform SHALL provide an EN/ES toggle in the sidebar.
 6. WHEN the user changes the language toggle, THE Platform SHALL display all UI strings from the i18n_Dictionary in the selected language on the next render.
 7. THE i18n_Dictionary SHALL contain an English and a Spanish string for every UI key.
@@ -577,6 +588,62 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 6. FOR ALL input texts, normalizing a normalized text SHALL produce the same text (idempotence property).
 7. WHEN a Work_Package has an empty Scope_Description, THE Platform SHALL pass only the normalized Work_Package name as the embedding text of that package, in the cache generation script and in live matching.
 
+### Requirement 28: English by default and a translated menu [Tier 1]
+
+**User Story:** As a judge or an English-speaking user, I want the whole interface in English from the first screen, and as a Spanish-speaking user I want to switch everything to Spanish with one toggle, so that I can use the Platform in my language.
+
+#### Acceptance Criteria
+
+1. WHEN a Session starts, THE Platform SHALL select English, regardless of the browser language.
+2. WHILE English is selected, THE Platform SHALL show every UI string in English: sidebar menu labels, page titles, Ghost_Tips, buttons, table headers, chart titles and axis labels, messages and the footer. Only the synthetic data descriptions stay in Spanish (Requirement 15.8).
+3. THE Platform SHALL show the sidebar menu with an icon and these English labels, in this order: Dashboard, Project Upload, Semantic Match, EVM Control, Visual Inspection, Progress Report, Site Report.
+4. THE Platform SHALL show in the sidebar menu only the pages that exist, so that no menu item leads to an unbuilt page.
+5. THE Platform SHALL provide an EN/ES toggle in the sidebar. WHEN Spanish is selected, THE Platform SHALL show the menu labels as Panel, Carga de proyecto, Match semántico, Control EVM, Inspección visual, Parte de avance and Reporte de obra, and every other UI string from the i18n_Dictionary in Spanish.
+6. THE Platform SHALL show Spanish only after the user selects it with the toggle. THE default page file names, the browser tab titles and the default menu SHALL be in English.
+7. THE Platform SHALL keep the selected language in the Session state and keep it while the user moves between pages.
+
+### Requirement 29: Session profile without accounts [Tier 1]
+
+**User Story:** As a visitor, I want to give a display name and a role in a few seconds, or skip it with one click, so that reports show who reported them without any sign-up.
+
+#### Acceptance Criteria
+
+1. WHEN a Session has no Session_Profile and the user opens the Dashboard, THE Platform SHALL show a profile card with a display name field, a Role selector with the options Project Manager, Field Inspector and Cost Controller, a "Continue" button and a "Skip as Guest" button.
+2. WHEN the user presses "Skip as Guest", THE Platform SHALL set the Session_Profile to the Guest profile (display name "Guest", no Role) with that one click, and SHALL show the Dashboard.
+3. WHEN the user presses "Continue" with a display name of 1 to 30 characters after trimming spaces and a selected Role, THE Platform SHALL set the Session_Profile. IF the name is empty after trimming, or longer than 30 characters, or no Role is selected, THEN THE Platform SHALL not set the profile and SHALL tell the user which field to correct and that "Skip as Guest" is available.
+4. THE Platform SHALL keep the Session_Profile only in the Session state. THE Platform SHALL not ask for or store a password, an e-mail address, a phone number or any other personal data, SHALL not use cookies or browser storage for the profile, SHALL not write the profile to a file or a log, and SHALL not send it to the LLM_Provider.
+5. WHEN a Session_Profile exists, THE Platform SHALL show in the header of every page an avatar with the initials of the display name and the text "Welcome back, <name>" with the Role label when a Role is set. THE initials SHALL be the first letters of up to the first two words of the name, in upper case ("Guest" shows "G").
+6. THE Platform SHALL escape the display name before it is rendered in HTML, so that a name such as `<b>x</b>` is shown as text.
+7. THE Platform SHALL provide a "Change profile" action that returns to the profile card and lets the user pick another name and Role.
+8. THE Platform SHALL show the profile card only on the Dashboard. A page opened directly without a Session_Profile SHALL work with the Guest profile and SHALL not block the user.
+9. THE Platform SHALL not store the Session_Profile in the Demo_Portfolio, in the Output_Cache or in any shared data; a new Session starts without a profile.
+
+### Requirement 30: Fiscal_Fantasma visual design [Tier 1]
+
+**User Story:** As a judge and as a user, I want a polished, original dark dashboard that scares me first and then makes the work easy, so that the Platform is memorable and easy to read.
+
+#### Acceptance Criteria
+
+1. THE Platform SHALL use one original design called Fiscal_Fantasma, inspired by modern dark dashboards and not copied from any existing product, with a near-black charcoal page background, dark purple card surfaces with a subtle purple glowing border, a pumpkin orange accent, and the state colors toxic green for Alive, amber for Zombie and crimson for Flatline.
+2. THE Palette SHALL be defined once in `app/theme.py` (background, sidebar, card surface, card border, glow, accent, text, muted text, and the three state colors plus the Undetermined color). THE CSS, the config theme, the state colors in `app/ui_helpers.py` and every Plotly chart SHALL take their colors from the Palette.
+3. THE Platform SHALL show cards with rounded corners (at least 14 px radius), inner padding of at least 16 px and at least 16 px spacing between cards, and SHALL use a readable sans-serif font with a base size of at least 16 px.
+4. THE Platform SHALL keep a contrast ratio of at least 4.5:1 between the text colors and the card surface and the page background, and between each state color and the card surface, so that a state color can be used for text.
+5. THE Platform SHALL show a sidebar navigation with an icon for each menu item (Requirement 28.3), the language toggle, and the Session_Profile controls, in the same dark purple style.
+6. THE Platform SHALL draw every Plotly chart with one shared Plotly template built from the Palette (dark background, same fonts, grid lines in a muted purple). THE S_Curve SHALL label its series "PV", "EV" and "AC" in the legend with their meaning ("planned value", "earned value", "actual cost"), SHALL draw each series with a different color and line style, SHALL label the end of each line directly, and SHALL title the y-axis "USD".
+7. THE Platform SHALL never use the Halloween wording or colors to alter a number, a unit, a state label or a metric; the wording applies to titles, tips, empty states and messages only.
+8. THE Platform SHALL apply the design to every existing page, and every new page SHALL use the same shared theme helper.
+
+### Requirement 31: Ghost tips and footer [Tier 1]
+
+**User Story:** As a first-time user, I want a short tip on every page and a clear footer, so that I know what the page does and what the Platform is built with.
+
+#### Acceptance Criteria
+
+1. THE Platform SHALL show one Ghost_Tip at the top of every page, in the selected language, of at most 140 characters.
+2. THE Ghost_Tip SHALL use light Halloween wording and SHALL contain no digits, so that it never states or changes a number.
+3. THE Platform SHALL show a footer on every page with the text "Built with Kiro" and the license name (AGPL-3.0, read from one constant that matches the `LICENSE` file). WHILE Spanish is selected, THE footer SHALL read "Hecho con Kiro" and the same license name.
+4. THE empty-state and error messages SHALL keep the light humor of Requirement 15.9 and SHALL always say what to do next.
+
 ## Tier 2: After Tier 1 works end to end (modules 4, 5 and 6)
 
 ### Requirement 20: Visual inspection of field photos [Tier 2]
@@ -620,6 +687,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 11. AFTER a save, THE Platform SHALL display the new Project_State and the photo check result (if any).
 12. IF the report date is on or before the date of the latest existing Weekly_Snapshot of the same project (the project-level latest snapshot date, taken over all Work_Packages of that project), THEN THE Platform SHALL reject the save, store nothing, and display an error message that shows the report date and the latest snapshot date and tells the user to choose a later date.
 13. WHEN the report date is after the latest existing Weekly_Snapshot date of the project, or the project has no Weekly_Snapshot, THE Platform SHALL accept the report date.
+14. WHEN a Progress_Report is saved, THE Platform SHALL record in it `reported_by` (the display name) and `reported_role` (the Role, or empty for Guest) from the Session_Profile of that moment (Requirement 29), and SHALL not show a "reported by" input in the form. WITHOUT a Session_Profile the values SHALL be "Guest" and empty.
 
 ### Requirement 22: Report history [Tier 2]
 
@@ -630,7 +698,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 1. THE Data_Store of a Session SHALL keep every Progress_Report saved in that Session as a separate record, and THE Platform SHALL not show those Progress_Reports in any other Session.
 2. WHEN a new Progress_Report is saved for a Work_Package in a Session, THE Data_Store of that Session SHALL keep all earlier Progress_Reports of that Session for that Work_Package unchanged.
 3. THE Platform SHALL display the Report_History filtered by project and Work_Package, ordered by report date, newest first.
-4. THE Platform SHALL display for each history entry the date, project, Work_Package, percent complete, comment, and the photo check result when one exists.
+4. THE Platform SHALL display for each history entry the date, project, Work_Package, percent complete, comment, who reported it (`reported_by` and Role) and the photo check result when one exists.
 5. THE Platform SHALL provide no action that edits or deletes a Progress_Report.
 6. FOR ALL sequences of N saved Progress_Reports, THE Report_History SHALL contain N entries (invariant property).
 
@@ -653,6 +721,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 11. IF the LLM_Client call fails or the Session_Rate_Limit is reached, THEN THE Platform SHALL display a template-based report built from computed values and a message that tells the user what to do next.
 12. THE Platform SHALL display the generated Site_Report in the app.
 13. THE Platform SHALL pass the approved and pending Change_Order totals, BAC_original and BAC_current to the LLM_Client in the Site_Report context as computed values, subject to the number rules of criterion 9.
+14. WHEN a Site_Report is generated, THE Platform SHALL record `reported_by` and `reported_role` from the Session_Profile (Requirement 29) and SHALL show them under the report title ("Prepared by <name>, <Role>"). THE name SHALL not be sent to the LLM_Client and SHALL be added by the Platform after the text is validated. A Site_Report read from the Output_Cache SHALL show the profile of the current Session, not a stored name.
 
 ### Requirement 24: Site_Report export [Tier 2]
 

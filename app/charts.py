@@ -11,11 +11,18 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Optional, Sequence
 import plotly.graph_objects as go
+from app.theme import PALETTE, plotly_template
+from src.i18n import t
 from src import evm
 from src.evm import WeeklyPoint
 from src.models import ChangeOrderRecord
 from src.pv import ChangeOrderInput
 Y_AXIS_TITLE = "USD"
+# Legend names: the acronym and its meaning (Req 30.6).
+NAME_PV = t("chart.pv", "en")
+NAME_EV = t("chart.ev", "en")
+NAME_AC = t("chart.ac", "en")
+NAME_BAC = t("chart.bac", "en")
 # Message key and text shown instead of the chart with fewer than 2 snapshot dates (Req 26.8).
 MSG_NEED_SNAPSHOTS = "s_curve_need_snapshots"
 MESSAGES: dict[str, str] = {
@@ -46,6 +53,7 @@ def build_s_curve_figure(
     status_date: date,
     bac_steps: Sequence[tuple[date, float]],
     pv_daily: Optional[Sequence[tuple[date, float]]] = None,
+    lang: str = "en",
 ) -> SCurve:
     """S_Curve of cumulative PV, EV and AC in USD.
     PV is drawn daily from `pv_daily` when given, otherwise at the snapshot dates.
@@ -58,11 +66,27 @@ def build_s_curve_figure(
     fig = go.Figure()
     pv_x, pv_y = ([d for d, _ in pv_daily], [v for _, v in pv_daily]) if pv_daily else (
         [p.date for p in series], [p.pv for p in series])
-    fig.add_trace(go.Scatter(x=pv_x, y=pv_y, mode="lines", name="PV", line=dict(color="#8A8FA3")))
-    fig.add_trace(go.Scatter(x=[p.date for p in series], y=[p.ev for p in series],
-                             mode="lines+markers", name="EV", line=dict(color="#3DDC84")))
-    fig.add_trace(go.Scatter(x=[p.date for p in series], y=[p.ac for p in series],
-                             mode="lines+markers", name="AC", line=dict(color="#FF4D4D")))
+
+    def end_label(count: int, text: str) -> list[str]:
+        return [""] * (count - 1) + [text]      # direct label on the last point of a line
+
+    fig.add_trace(go.Scatter(
+        x=pv_x, y=pv_y, mode="lines+text", name=t("chart.pv", lang), text=end_label(len(pv_x), "PV"),
+        textposition="middle right", textfont=dict(color=PALETTE["series_pv"]),
+        line=dict(color=PALETTE["series_pv"], width=3, dash="solid")))
+    dates = [p.date for p in series]
+    fig.add_trace(go.Scatter(
+        x=dates, y=[p.ev for p in series], mode="lines+markers+text", name=t("chart.ev", lang),
+        text=end_label(len(dates), "EV"), textposition="top right",
+        textfont=dict(color=PALETTE["alive"]),
+        line=dict(color=PALETTE["alive"], width=3, dash="solid"),
+        marker=dict(symbol="circle", size=7)))
+    fig.add_trace(go.Scatter(
+        x=dates, y=[p.ac for p in series], mode="lines+markers+text", name=t("chart.ac", lang),
+        text=end_label(len(dates), "AC"), textposition="bottom right",
+        textfont=dict(color=PALETTE["accent"]),
+        line=dict(color=PALETTE["accent"], width=3, dash="dashdot"),
+        marker=dict(symbol="diamond", size=8)))
     if bac_steps:
         last_x = max([p.date for p in series] + [d for d, _ in bac_steps] + [status_date])
         xs = [d for d, _ in bac_steps]
@@ -70,15 +94,17 @@ def build_s_curve_figure(
         if xs[-1] < last_x:               # extend the last level to the end of the chart
             xs.append(last_x)
             ys.append(ys[-1])
-        fig.add_trace(go.Scatter(x=xs, y=ys, mode="lines", name="BAC (current)",
-                                 line=dict(color="#F5A623", dash="dash", shape="hv")))
+        fig.add_trace(go.Scatter(x=xs, y=ys, mode="lines", name=t("chart.bac", lang),
+                                 line=dict(color=PALETTE["series_bac"], width=2, dash="dash",
+                                           shape="hv")))
     iso = status_date.isoformat()
     fig.add_shape(type="line", x0=iso, x1=iso, y0=0, y1=1, xref="x", yref="paper",
-                  line=dict(color="#FFFFFF", width=1, dash="dot"), name="status_date")
-    fig.add_annotation(x=iso, y=1, xref="x", yref="paper", text="Status date", showarrow=False,
-                       yanchor="bottom")
-    fig.update_layout(yaxis_title=Y_AXIS_TITLE, xaxis_title="Date", template="plotly_dark",
-                      legend=dict(orientation="h"), margin=dict(l=10, r=10, t=30, b=10))
+                  line=dict(color=PALETTE["text"], width=1, dash="dot"), name="status_date")
+    fig.add_annotation(x=iso, y=1, xref="x", yref="paper", text=t("chart.status_date", lang), showarrow=False,
+                       yanchor="bottom", font=dict(color=PALETTE["muted"]))
+    fig.update_layout(yaxis_title=Y_AXIS_TITLE, xaxis_title=t("chart.date", lang), template=plotly_template(),
+                      legend=dict(orientation="h", yanchor="bottom", y=1.08),
+                      margin=dict(l=10, r=40, t=50, b=10))
     return SCurve(figure=fig)
 @dataclass
 class ChangeOrderTable:

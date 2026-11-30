@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 from src import db, demo, detail
-PAGE = str(Path(__file__).resolve().parents[2] / "app" / "pages" / "3_Control_EVM.py")
+PAGE = str(Path(__file__).resolve().parents[2] / "app" / "pages" / "3_EVM_Control.py")
 @pytest.fixture(autouse=True)
 def clean_registry():
     for sid in list(db._registry):

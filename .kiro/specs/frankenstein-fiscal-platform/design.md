@@ -38,15 +38,16 @@ Two further design decisions shape the data and validation layers:
 ```mermaid
 graph TB
     subgraph "app/ (Streamlit UI, Tier 1)"
-        Home["Home.py — Dashboard"]
-        P1["pages/1_Carga_de_proyecto.py"]
-        P2["pages/2_Match_semantico.py"]
-        P3["pages/3_Control_EVM.py"]
+        Home["Home.py — Dashboard (Portfolio_Board + Table_View)"]
+        P1["pages/1_Project_Upload.py"]
+        P2["pages/2_Semantic_Match.py"]
+        P3["pages/3_EVM_Control.py"]
+        SHELL["theme.py (Palette, CSS, Plotly template) + chrome.py (nav, header, profile card, footer, ghost tip)"]
     end
     subgraph "app/ (Streamlit UI, Tier 2)"
-        P4["pages/4_Inspeccion_visual.py"]
-        P5["pages/5_Parte_de_avance.py"]
-        P6["pages/6_Reporte_de_obra.py"]
+        P4["pages/4_Visual_Inspection.py"]
+        P5["pages/5_Progress_Report.py"]
+        P6["pages/6_Site_Report.py"]
     end
 
     subgraph "src/ (Tier 1 logic)"
@@ -60,6 +61,7 @@ graph TB
         CFG["config.py — Threshold_Config"]
         LLM["llm.py — LLM_Client"]
         I18N["i18n.py — i18n_Dictionary"]
+        PROFILE["profile.py — Session_Profile rules (pure)"]
     end
     subgraph "src/ (Tier 2 logic)"
         VISION["vision.py — Vision_Analyzer"]
@@ -88,6 +90,12 @@ graph TB
     P3 --> DIAG --> LLM
     Home --> EVM
     Home --> DB
+    Home --> SHELL
+    P1 --> SHELL
+    P2 --> SHELL
+    P3 --> SHELL
+    SHELL --> I18N
+    SHELL --> PROFILE
 
     P4 --> VISION --> LLM
     P5 --> EVM
@@ -123,11 +131,11 @@ graph TB
 1. User uploads WBS, CBS, Change_Order and Snapshot files or clicks "Load demo portfolio" (`io.py` or demo loader → `db.py`). Every write goes to that session's own Data_Store. "Load demo portfolio" copies the bundled demo files into the session database; the shared Embedding_Cache and Output_Cache are only read.
 2. `matching.py` assigns each Cost_Item to one Work_Package (live model for user uploads, Embedding_Cache for demo projects), stores the top-1 and the top-3 candidates through `db.py`, and uses `normalizer.py` for every embedding text.
 3. `evm.py` reads projects, packages, Cost_Items, matches, Change_Orders and Weekly_Snapshots from `db.py`, calls `pv.py` for the calendarized PV, and computes metrics, Project_State and the weekly series on demand (not persisted, always recomputed from current data).
-4. `Home.py` and the detail page render `evm.py` output, including the S_Curve chart and the Change_Order list; `diagnosis.py` turns the metrics into prose via `llm.py` (or reads `Output_Cache` in Demo_Mode).
+4. `Home.py` (Portfolio_Board and Table_View) and the detail page render `evm.py` output, including the S_Curve chart and the Change_Order list; `diagnosis.py` turns the metrics into prose via `llm.py` (or reads `Output_Cache` in Demo_Mode).
 
 **Data flow for a Tier 2 session (builds on the above):**
 5. `vision.py` compares a photo against the Work_Package's reported percent (via `llm.py` or `Output_Cache`) and stores a Discrepancy flag.
-6. `5_Parte_de_avance.py` saves a Progress_Report, updates the Work_Package percent, appends a Weekly_Snapshot that carries forward the previous `actual_cost_usd`, triggers `evm.py` recompute and, if a photo is attached, `vision.py`.
+6. `5_Progress_Report.py` saves a Progress_Report (with `reported_by` and `reported_role` from the Session_Profile), updates the Work_Package percent, appends a Weekly_Snapshot that carries forward the previous `actual_cost_usd`, triggers `evm.py` recompute and, if a photo is attached, `vision.py`.
 7. `report.py` assembles a weekly Site_Report from `evm.py`, `vision.py` and `db.py` data, via `llm.py` or `Output_Cache`, and `Report_Exporter` renders it to Markdown/HTML.
 
 **Session isolation (applies to every flow above).**
@@ -449,7 +457,7 @@ def render_html(report: SiteReport) -> str: ...
 `build_site_report` composes the five fixed sections using `evm.py` (state + metrics + `top_k_by_variance(..., k=5)`), `vision.py` (discrepancies in the period), and the Unmatched Cost_Item list from `db.py`, then calls `llm.generate_text` (or `Output_Cache`) to write prose around those computed values, validated the same way as the diagnosis (Req 23.9).
 
 **`src/samples.py` — Sample_Files (Req 1.32-1.34).** `sample_wbs_csv() -> str` and `sample_cbs_csv() -> str` build one small synthetic project in code (`project_id` `SAMPLE-01`, a flowline with 4 Work_Packages and a BOQ with 2 chapters of resource and specialist lines, all dates ISO, CBS_Total equal to WBS_Total) and write it with `io.print_wbs` and `io.print_cbs`. Constants `SAMPLE_WBS_FILENAME` and `SAMPLE_CBS_FILENAME`. The upload page passes the strings to two `st.download_button` widgets placed before the file uploaders. No file is stored in the repository, so the samples cannot drift from the schema. A unit test parses and validates both files and ingests them into a fresh store.
-**Home empty state (Req 2.9, 2.10).** `Home.py` shows, when `portfolio_rows(store)` is empty, a primary-type "Load demo portfolio" button that calls `demo.load_demo_portfolio(store)` and then reruns, so the dashboard renders in the same page. The same message and upload-page link stay below the button. With at least one project the button is not rendered.
+**Home empty state (Req 2.9, 2.10).** `Home.py` shows, when `portfolio_rows(store)` is empty, a primary-type "Load demo portfolio" button that calls `demo.load_demo_portfolio(store)` and then reruns, so the dashboard (Portfolio_Board and Table_View) renders in the same page. The same message and upload-page link stay below the button. With at least one project the button is not rendered.
 **Project type labels (Req 10.9, 11.9).** `ui_helpers.project_type_label(type_id)` (pure, in `app/ui_helpers.py`) maps `pipeline`, `flowline`, `compressor_plant`, `separation_battery` and `well_pad` through a `PROJECT_TYPE_LABELS` dictionary; an unknown identifier becomes the identifier with underscores replaced by spaces and the first letter capitalized. The Dashboard table, the detail page header and every other place that prints `project.type` use it.
 ### Shared UI helpers (`app/`)
 
@@ -461,6 +469,51 @@ def render_html(report: SiteReport) -> str: ...
 - `change_order_table(project)` → table of `co_id`, `wbs_code`, `description`, `amount_usd`, `status`, `date` with a flag column ("in effect", "not yet in effect", "not counted"), plus BAC_original, BAC_current, Approved_Total and Pending_Total (Req 11.8, 25.9).
 - `accuracy_panel(report)` → Top1, Top3 and the 85 percent target on the Match page while Demo_Mode is active, shown whether or not the target is met (Req 4.12, 4.17).
 - Match page reassignment control lists the Top3_Candidates (with scores) first, then the remaining packages of the same project; only Review and Unmatched items are offered (Req 4.14, 6.1, 6.8).
+
+### UI shell: language, profile, theme, board, footer (Req 15, 28-31)
+
+The shell is shared by every page through two modules, so no page repeats layout code. Pure rules sit in `src/` and `app/ui_helpers.py` (unit-testable without Streamlit); Streamlit calls sit in `app/chrome.py` and `app/theme.py`.
+
+**Navigation and language (Req 28).** `.streamlit/config.toml` sets `[client] showSidebarNavigation = false`, so Streamlit does not draw its own file-name menu (which cannot be translated). `chrome.sidebar(lang)` draws the menu with `st.page_link` from `chrome.NAV_ITEMS`, an ordered list of `(page_key, file, icon)` for the seven pages (`dashboard` → `Home.py`, `project_upload`, `semantic_match`, `evm_control`, `visual_inspection`, `progress_report`, `site_report`). Labels come from `t("nav.<page_key>", lang)`: English Dashboard, Project Upload, Semantic Match, EVM Control, Visual Inspection, Progress Report, Site Report; Spanish Panel, Carga de proyecto, Match semántico, Control EVM, Inspección visual, Parte de avance, Reporte de obra. Items are drawn with Material icons (`:material/dashboard:`, `upload_file`, `hub`, `monitoring`, `photo_camera`, `edit_note`, `description`). A page whose file does not exist yet is skipped (`Path.is_file()`), so no menu item leads to an unbuilt page (Req 28.4); if `st.page_link` cannot resolve a page (for example when a page runs as the AppTest entry point), the item falls back to a plain label. The language is `st.session_state["lang"]`, default `"en"`, changed by an EN/ES `st.radio` in the sidebar.
+
+**`src/i18n.py`.** Adds the `nav.*`, `tip.*` (one Ghost_Tip per page), `profile.*`, `board.*`, `footer.*` and `role.*` keys. Every key has `en` and `es` (Property 22). `t(key, lang)` falls back to English for an unknown language and returns the key itself for an unknown key, never raises.
+
+**`src/profile.py` — Session_Profile rules (pure, no Streamlit).**
+```python
+ROLES = ("project_manager", "field_inspector", "cost_controller")   # labels via t("role.<id>", lang)
+MAX_NAME_LENGTH = 30
+@dataclass(frozen=True)
+class Profile:
+    name: str
+    role: Optional[str]            # None only for Guest
+GUEST = Profile("Guest", None)
+def validate_profile(name: str, role: Optional[str]) -> tuple[Optional[Profile], list[str]]: ...  # returns (profile, fields_to_fix)
+def initials(name: str) -> str: ...          # first letter of up to 2 words, upper case; "" -> "G"
+def reported_by(profile: Optional[Profile]) -> tuple[str, Optional[str]]: ...   # (name, role); None -> ("Guest", None)
+```
+`validate_profile` trims the name, drops control characters, collapses inner spaces, and returns the field names to fix (`"name"`, `"role"`) when invalid. The profile lives only in `st.session_state["profile"]` (a dict of name and role). Nothing is written to the Data_Store except the `reported_by` and `reported_role` text copied into a Progress_Report or Site_Report at save time (Tier 2, in that session's in-memory store). The name never goes into an LLM prompt or an Output_Cache file (Req 29.4, 29.9).
+
+**Profile card and header (Req 29).** `chrome.profile_gate(lang)` is called only by `Home.py`. With no `profile` in the session state it renders the profile card (name input, Role select, "Continue", "Skip as Guest") and calls `st.stop()` after the page header. "Skip as Guest" sets `GUEST` with one click. Other pages never block: `chrome.current_profile()` returns the session profile or `GUEST`. `chrome.header(lang)` renders the initials avatar (a circle drawn with HTML and CSS; the name goes through `html.escape`), "Welcome back, <name>", the Role label and a "Change profile" button that deletes `profile` and reruns.
+
+**Palette and CSS (`app/theme.py`, Req 30).** One frozen `PALETTE` dict is the single source of colors:
+
+| Token | Value | Use |
+|---|---|---|
+| `background` | `#0F0D14` | page, near-black charcoal |
+| `sidebar` | `#151020` | sidebar |
+| `surface` | `#1F1533` | dark purple card surface |
+| `border` | `#6D3FC4` at 45 % alpha | card border; glow is `0 0 18px` of `#8B5CF6` at 25 % alpha |
+| `accent` | `#FF7A1A` | pumpkin orange: primary buttons, active menu item, links |
+| `text` / `muted` | `#F4EFFA` / `#BFB5D1` | body text / captions |
+| `alive` / `zombie` / `flatline` / `undetermined` | `#7CFF3F` / `#FFB020` / `#FF3B5C` / `#9A90AE` | toxic green, amber, crimson, grey |
+
+A unit test computes the WCAG contrast of `text`, `muted` and each state color against `surface` and `background` and requires at least 4.5:1 (Req 30.4); the hex values above are the starting values and may be tuned to pass. `theme.apply()` injects the custom CSS once per render: rounded cards (`border-radius: 16px`, `padding: 20px`, `gap: 16px`), the glowing border, the orange primary button, sidebar styling, the font stack (`"Inter", "Segoe UI", system-ui, sans-serif`, 16 px base) and the Project_Card, avatar and footer classes. `.streamlit/config.toml` sets the base theme (`base = "dark"`, `primaryColor`, `backgroundColor`, `secondaryBackgroundColor`, `textColor`) from the same values. `ui_helpers.STATE_COLORS` reads from `PALETTE`, so state colors stay consistent on every page (Req 15.3).
+
+**Plotly template.** `theme.plotly_template()` returns a `go.layout.Template` built from the Palette (transparent paper, `surface`-tinted plot area, muted purple grid, same font). `charts.build_s_curve_figure` uses it and styles the series: PV lilac `#B79CFF` solid, EV `alive` green with markers, AC `accent` orange with markers, BAC grey dashed step, Status_Date white dotted. Legend names are "PV (planned value)", "EV (earned value)", "AC (actual cost)", "BAC (current)"; the last point of PV, EV and AC carries a direct text label ("PV", "EV", "AC"), and each series differs by color and line style so the chart is not color-only. The y-axis stays titled "USD" (Req 11.7).
+
+**Portfolio_Board (Req 10).** `ui_helpers.progress_fraction(ev, bac) -> Optional[float]` is pure: `None` when `ev` is `None` or `bac <= 0`, otherwise `ev / bac` clamped to 0..1. `ui_helpers.board_columns(rows) -> dict[str, list[PortfolioRow]]` groups rows by state with `sort_by_severity` inside each group. `PortfolioRow` gains `ev: Optional[float]` (from `ProjectMetrics.ev`). `Home.py` renders three `st.columns` (Alive, Zombie, Flatline) with a count header, one `chrome.project_card(row)` per project (name, Project_Type_Label, a progress bar from `progress_fraction`, CPI, SPI, EAC via `format_metric`, and a "View details" `st.button` keyed by `project_id`). The button stores `selected_project` and calls `st.switch_page("pages/3_EVM_Control.py")`. Undetermined projects appear in a group below the columns. The Table_View (`st.dataframe`, sortable, row selection opens the detail page) follows under the heading "Table view" and is built from the same `rows`.
+
+**Ghost tips and footer (Req 31).** `chrome.fiscal_fantasma(page_key, lang)` renders `t("tip.<page_key>", lang)` in a ghost-styled caption. Tips are at most 140 characters and contain no digits (a test over all keys and both languages). `chrome.footer(lang)` renders `t("footer.built_with", lang)` ("Built with Kiro" / "Hecho con Kiro") and `config.LICENSE_NAME` ("AGPL-3.0", matching the `LICENSE` file) at the bottom of every page. Every page starts with `chrome.page_setup(page_key)` (page config, theme, sidebar, header, title, ghost tip) and wraps its body in `with chrome.page_guard(lang):`, which turns an unexpected exception into the friendly message and draws the footer at the end. Streamlit refuses output after `st.stop()`, so a page that stops early (empty state, profile card) calls `chrome.stop_page(lang)`, which draws the footer and then stops.
 
 ### Scripts (dataset generator and caches)
 
@@ -830,6 +883,14 @@ File-level records (not in SQLite, read-only and shared by all sessions, loaded 
 
 **Validates: Requirements 1.29, 1.30, 1.31**
 
+### Property 44: Session_Profile validation and initials [OPTIONAL]
+*For all* display names and role choices, `validate_profile` returns a profile if and only if the trimmed name has 1 to 30 characters and the role is one of the three roles; the returned name contains no control characters and no leading or trailing spaces; `initials(name)` has 1 or 2 upper-case characters taken from the first letters of the first two words and equals "G" for the Guest name; and `reported_by(None)` equals ("Guest", None).
+**Validates: Requirements 29.2, 29.3, 29.5**
+
+### Property 45: Board grouping and progress fraction [OPTIONAL]
+*For all* lists of portfolio rows, `board_columns` places each row in exactly one group, the group of its state, with the groups ordered by `sort_by_severity`; the total number of cards equals the number of rows; and `progress_fraction(ev, bac)` is `None` when `ev` is `None` or `bac <= 0`, otherwise a number between 0 and 1 inclusive.
+**Validates: Requirements 10.1, 10.2, 10.3**
+
 ## Error Handling
 
 | Failure | Handling | Requirement |
@@ -883,7 +944,7 @@ File-level records (not in SQLite, read-only and shared by all sessions, loaded 
 |---|---|
 | REQUIRED property tests | 6 (parse-print round trip, BOQ and optional scope), 9 (confidence band boundaries), 12 (EVM identities), 13 (EV aggregation), 14 (zero denominators), 16 (classification totality and idempotence), 17 (classification monotonicity), 21 (diagnosis number fidelity, scoped), 24 (discrepancy rule), 28 (report history append-only), 30 (session isolation), 31 (normalizer idempotence), 34 (PV distribution conservation), 35 (PV Change_Order steps and convergence), 36 (BAC_current by date), 37 (ineffective Change_Orders), 38 (Change_Order round trip) |
 | REQUIRED unit tests | Every EVM_Engine function with hand-computed values (Req 7.8); threshold boundaries at 0.95, 0.85 and 1.15 (Req 9.12); hand-computed PV spreading and full-amount Change_Order step (Req 17.17); budget-total warning (Req 1.22, 1.23); progress report date rule (Req 21.12, 21.13); accuracy figures test (Req 17.14); same normalizer in cache script and live Matcher (Req 17.15) |
-| OPTIONAL property tests (only if time allows) | 1, 2, 3, 4, 5, 7, 8, 10, 11, 15, 18, 19, 20, 22, 23, 25, 26, 27, 29, 32, 33, 39, 40, 41 |
+| OPTIONAL property tests (only if time allows) | 1, 2, 3, 4, 5, 7, 8, 10, 11, 15, 18, 19, 20, 22, 23, 25, 26, 27, 29, 32, 33, 39, 40, 41, 44, 45 |
 
 Other unit tests listed above (Schema_Validator error types, band limits, dataset counts, Diagnosis_Validator pass/fail pair, cache completeness, model-not-loaded on demo load) remain in scope as planned; they cover the requirements of the optional properties in the meantime. Session handling also gets example tests in addition to Property 30: two sessions loading the demo and reassigning in one leaves the other unchanged, TTL eviction closes the store and a new access returns an empty store with the session-lost message, and the registry never holds more than `MAX_SESSIONS` stores.
 

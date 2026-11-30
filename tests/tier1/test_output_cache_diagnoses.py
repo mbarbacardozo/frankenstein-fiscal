@@ -110,3 +110,59 @@ def test_demo_mode_serves_a_shipped_entry_with_its_provenance():
     p = detail.find_project(store, "P03")
     result = d.generate_diagnosis(d.context_for_project(store, p), "en", project_key="P03", demo_mode=True)
     assert result.source == "cache" and result.provider and result.model_id
+# --- Resumable, rate-limit aware generation -------------------------------------------------
+def test_quota_error_stops_cleanly_saves_progress_and_reports_remaining(tmp_path):
+    calls = []
+    def quota_after_three(context, language, key):
+        calls.append((key, language))
+        if len(calls) > 3:
+            return d.DiagnosisResult("template", "template", notice="quota", message="429")
+        return _llm_result(context, language, key)
+    with pytest.raises(gen.QuotaReached, match="17 remain"):
+        _run(tmp_path, quota_after_three)
+    assert len(calls) == 4                              # no call after the quota error
+    saved = json.loads((tmp_path / "diagnoses.json").read_text(encoding="utf-8"))
+    assert sum(len(v) for v in saved.values()) == 3
+
+def test_resume_generates_only_missing_pairs(tmp_path):
+    def quota_after_three(context, language, key):
+        if key != "P01" and not (key == "P02" and language == "es"):
+            return d.DiagnosisResult("template", "template", notice="quota", message="429")
+        return _llm_result(context, language, key)
+    with pytest.raises(gen.QuotaReached):
+        _run(tmp_path, quota_after_three)
+    calls = []
+    def counting(context, language, key):
+        calls.append((key, language))
+        return _llm_result(context, language, key)
+    _run(tmp_path, counting)
+    assert len(calls) == 17 and ("P01", "es") not in calls and ("P02", "es") not in calls
+
+def test_entry_that_fails_validation_is_regenerated(tmp_path):
+    _run(tmp_path, _llm_result)
+    path = tmp_path / "diagnoses.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["P01"]["en"]["text"] = "Budget at completion is USD 999,999,999 and CPI is 7.77."
+    path.write_text(json.dumps(data), encoding="utf-8")
+    assert gen.pending_diagnoses(cache_dir=tmp_path) == ["P01/en"]
+    calls = []
+    def counting(context, language, key):
+        calls.append((key, language))
+        return _llm_result(context, language, key)
+    _run(tmp_path, counting)
+    assert calls == [("P01", "en")]
+
+def test_calls_are_spaced_by_the_pause(tmp_path, monkeypatch):
+    sleeps = []
+    monkeypatch.setattr(gen.time, "sleep", sleeps.append)
+    gen.generate_diagnoses(cache_dir=tmp_path, generate=_llm_result, out=lambda s: None)
+    assert len(sleeps) == 19 and min(sleeps) >= 15
+    assert gen.MIN_PAUSE_SECONDS >= 15
+
+def test_cli_rejects_a_pause_below_the_minimum(capsys):
+    assert gen.main(["--section", "diagnoses", "--pause", "5"]) == 2
+    assert "at least" in capsys.readouterr().err
+
+def test_status_lists_missing_pairs_without_calling_the_provider(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(gen, "CACHE_DIR", tmp_path)
+    assert len(gen.pending_diagnoses(cache_dir=tmp_path)) == 20

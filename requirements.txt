@@ -1,4 +1,8 @@
-streamlit>=1.39
+# CPU-only PyTorch: the default Linux wheel bundles CUDA (about 2 GB) and does not fit the
+# ~1 GB limit of Streamlit Community Cloud. This index serves the small CPU build.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch>=2.3
+streamlit>=1.41
 pandas>=2.2
 numpy>=1.26
 openpyxl>=3.1

@@ -25,6 +25,8 @@ DISCREPANCY_MARGIN: float = 15.0
 # --- Live LLM call protection ---
 SESSION_RATE_LIMIT: int = 10       # max live LLM calls per session
 
+# --- Footer: license name shown on every page (must match the LICENSE file) ---
+LICENSE_NAME: str = "AGPL-3.0"
 # --- Session store ---
 MAX_SESSIONS: int = 20
 SESSION_TTL_SECONDS: int = 1800

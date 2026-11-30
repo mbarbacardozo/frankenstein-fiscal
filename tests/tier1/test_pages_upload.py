@@ -4,7 +4,7 @@ from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
 
-PAGE = str(Path(__file__).resolve().parents[2] / "app" / "pages" / "1_Carga_de_proyecto.py")
+PAGE = str(Path(__file__).resolve().parents[2] / "app" / "pages" / "1_Project_Upload.py")
 
 
 def test_upload_page_renders_with_usd_note_and_demo_button():

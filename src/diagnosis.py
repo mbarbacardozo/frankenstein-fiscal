@@ -349,7 +349,7 @@ class DiagnosisResult:
     source: Source
     provider: Optional[str] = None
     model_id: Optional[str] = None
-    notice: Optional[str] = None     # "cache_missing", "no_credentials", "auth", "rate_limit", "config", "llm_failed", "invalid_numbers"
+    notice: Optional[str] = None     # "cache_missing", "no_credentials", "auth", "rate_limit", "quota", "config", "llm_failed", "invalid_numbers"
     message: str = ""                # user-facing text for the notice
 def _cached_entry(cache: Any, project_key: str, language: str) -> Optional[Mapping[str, Any]]:
     try:
@@ -396,6 +396,8 @@ def generate_diagnosis(
             return DiagnosisResult(template, "template", notice="auth", message=str(exc))
         except llm.LLMRateLimitError as exc:
             return DiagnosisResult(template, "template", notice="rate_limit", message=str(exc))
+        except llm.LLMQuotaError as exc:
+            return DiagnosisResult(template, "template", notice="quota", message=str(exc))
         except llm.LLMConfigError as exc:
             return DiagnosisResult(template, "template", notice="config", message=str(exc))
         except llm.LLMError:

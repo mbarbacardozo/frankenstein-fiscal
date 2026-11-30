@@ -3,7 +3,7 @@ Requirements: 2.9, 2.10, 10.9, 11.9
 """
 from pathlib import Path
 import pytest
-from streamlit.testing.v1 import AppTest
+from tests.helpers import home_app
 from app import ui_helpers as ui
 from src import db, demo
 HOME = str(Path(__file__).resolve().parents[2] / "app" / "Home.py")
@@ -31,7 +31,7 @@ def test_button_condition_only_for_empty_store():
     assert ui.show_load_demo_button(1) is False
     assert ui.show_load_demo_button(10) is False
 def test_home_shows_button_when_empty_and_loads_dashboard_in_one_click():
-    at = AppTest.from_file(HOME, default_timeout=60).run()
+    at = home_app(60).run()
     assert not at.exception
     buttons = [b for b in at.button if b.key == "home_load_demo"]
     assert [b.label for b in buttons] == ["Load demo portfolio"]
@@ -42,7 +42,7 @@ def test_home_shows_button_when_empty_and_loads_dashboard_in_one_click():
     assert "Compressor plant" in types
     assert not any("_" in t for t in types)
 def test_home_hides_button_when_projects_exist():
-    at = AppTest.from_file(HOME, default_timeout=60).run()
+    at = home_app(60).run()
     store, _ = db.get_store(at.session_state["session_id"])
     demo.load_demo_portfolio(store)
     at.run()

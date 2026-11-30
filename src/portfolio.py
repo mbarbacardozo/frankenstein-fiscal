@@ -31,6 +31,7 @@ class PortfolioRow:
     eac: Optional[float]
     bac: float                   # BAC_current at the Status_Date
     status_date: date
+    ev: Optional[float] = None   # earned value at the Status_Date (progress bar numerator)
 
 
 def metrics_for_project(store: db.SessionStore, project: ProjectRecord) -> ProjectMetrics:
@@ -63,7 +64,8 @@ def portfolio_rows(store: db.SessionStore) -> list[PortfolioRow]:
         rows.append(PortfolioRow(
             id=p.id, project_id=p.project_id, name=p.name, type=p.type, is_demo=p.is_demo,
             state=evm.classify_state(m.cpi, m.spi, m.eac, m.bac),
-            cpi=m.cpi, spi=m.spi, eac=m.eac, bac=m.bac, status_date=p.status_date))
+            cpi=m.cpi, spi=m.spi, eac=m.eac, bac=m.bac, status_date=p.status_date,
+            ev=m.ev))
     return rows
 
 

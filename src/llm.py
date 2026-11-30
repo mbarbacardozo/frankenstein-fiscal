@@ -59,6 +59,8 @@ class LLMRateLimitError(LLMError):
     """The Session_Rate_Limit was reached."""
 
 
+class LLMQuotaError(LLMError):
+    """The provider answered 429 or a quota/throttling error (free tier exhausted)."""
 class LLMCallError(LLMError):
     """Any other failure or timeout of a live call, or an unusable response."""
 
@@ -73,6 +75,7 @@ MSG_RATE_LIMIT = (
     "demo content or start a new session."
 )
 MSG_CALL_FAILED = "The LLM call failed. Try again later."
+MSG_QUOTA = "The LLM provider quota or rate limit was reached. Wait and try again later."
 
 
 @dataclass
@@ -296,6 +299,16 @@ def _is_auth_error(provider: str, exc: Exception) -> bool:
     return "API_KEY_INVALID" in str(exc) or "API key not valid" in str(exc)
 
 
+_BEDROCK_QUOTA_CODES = {"ThrottlingException", "TooManyRequestsException", "ServiceQuotaExceededException"}
+def _is_quota_error(provider: str, exc: Exception) -> bool:
+    """True for a provider 429 / quota / throttling error. Classification only; text is never kept."""
+    if provider == "bedrock":
+        resp = getattr(exc, "response", None)
+        code = str(resp.get("Error", {}).get("Code", "")) if isinstance(resp, dict) else ""
+        return code in _BEDROCK_QUOTA_CODES
+    code = getattr(exc, "code", None)
+    status = str(getattr(exc, "status", "") or "")
+    return code == 429 or status == "RESOURCE_EXHAUSTED"
 def _run(system: Optional[str], text: str, image: Optional[bytes], max_tokens: int,
          vision: bool) -> tuple[str, LLMCallInfo]:
     """Rate-limit, call the selected provider and return (text, provenance)."""
@@ -317,6 +330,8 @@ def _run(system: Optional[str], text: str, image: Optional[bytes], max_tokens: i
     except Exception as exc:  # sanitized: never surface raw error text
         if _is_auth_error(provider, exc):
             raise LLMAuthError(MSG_AUTH) from None
+        if _is_quota_error(provider, exc):
+            raise LLMQuotaError(MSG_QUOTA) from None
         raise LLMCallError(MSG_CALL_FAILED) from None
     if not out:
         raise LLMCallError(MSG_CALL_FAILED)

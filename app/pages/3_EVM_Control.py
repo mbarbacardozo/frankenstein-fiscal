@@ -1,0 +1,165 @@
+"""Page 3: EVM control, project detail view.
+MODULE: 3_EVM_Control
+PURPOSE: Project metrics, package table, main variance driver, BAC_original
+         split into matched and Unmatched amounts, diagnosis, S_Curve and the
+         Change_Order list. Every visible string comes from the i18n_Dictionary.
+AUTHOR: Frankenstein Fiscal team
+VERSION: 1.1
+"""
+import hashlib
+import json
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+import pandas as pd  # noqa: E402
+import streamlit as st  # noqa: E402
+from app import charts, chrome, ui_helpers as ui  # noqa: E402
+from app.session import current_store  # noqa: E402
+from src import db, detail, diagnosis, llm  # noqa: E402
+from src.i18n import t  # noqa: E402
+UPLOAD_PAGE = "pages/1_Project_Upload.py"
+lang = chrome.page_setup("evm_control")
+store = current_store()
+
+def _page() -> None:
+    projects = db.list_projects(store)
+    if not projects:
+        chrome.empty_state(t("ev.no_projects", lang), lang, link_path=UPLOAD_PAGE)
+        chrome.stop_page(lang)
+    chrome.demo_label_if(projects, lang)
+    keys = [p.project_id for p in projects]
+    wanted = st.session_state.get("selected_project")
+    index = keys.index(wanted) if wanted in keys else 0
+    by_key = {p.project_id: p for p in projects}
+    choice = st.selectbox(t("common.project", lang), keys, index=index,
+                          format_func=lambda k: f"{k} · {by_key[k].name}", key="detail_project")
+    st.session_state["selected_project"] = choice
+    view = detail.build_project_detail(store, by_key[choice])
+    m = view.metrics
+    st.subheader(f"{view.project.name}")
+    st.markdown(
+        f"{ui.state_icon(view.state)} **{ui.state_label(view.state, lang)}** · "
+        f"{ui.project_type_label(view.project.type, lang)} · "
+        f"{t('ev.status_line', lang, date=view.project.status_date.isoformat())} · "
+        f"{t('common.usd_note', lang)}")
+
+    # --- Project metrics ---------------------------------------------------------
+    def _metric_row(items: list[tuple[str, object, str]]) -> None:
+        for col, (label, value, kind) in zip(st.columns(len(items)), items):
+            col.metric(label, ui.format_metric(value, kind))  # type: ignore[arg-type]
+
+    _metric_row([(t("ev.bac_current", lang), m.bac, "money"), ("PV", m.pv, "money"),
+                 ("EV", m.ev, "money"), ("AC", m.ac, "money")])
+    _metric_row([("CV", m.cv, "money"), ("SV", m.sv, "money"),
+                 ("CPI", m.cpi, "index"), ("SPI", m.spi, "index")])
+    _metric_row([("EAC", m.eac, "money"), ("ETC", m.etc, "money"),
+                 ("VAC", m.vac, "money"), ("TCPI", m.tcpi, "index")])
+
+    # --- Budget split --------------------------------------------------------------
+    st.subheader(t("ev.split_header", lang))
+    sp = view.split
+    c1, c2, c3 = st.columns(3)
+    c1.metric(t("ev.matched", lang), ui.format_metric(sp.matched, "money"))
+    c2.metric(t("ev.unmatched", lang), ui.format_metric(sp.unmatched, "money"))
+    c3.metric(t("ev.bac_original", lang), ui.format_metric(sp.bac_original, "money"))
+    if sp.unmatched > 0:
+        st.caption(t("ev.unmatched_note", lang))
+    if abs(sp.cbs_total - sp.bac_original) > 0.01:
+        st.warning(t("ev.cbs_differs", lang, cbs=ui.format_metric(sp.cbs_total, "money"),
+                     wbs=ui.format_metric(sp.bac_original, "money")))
+
+    # --- Packages ------------------------------------------------------------------
+    st.subheader(t("ev.packages_header", lang))
+    if not view.packages:
+        st.info(t("ev.no_packages", lang))
+    else:
+        st.dataframe(pd.DataFrame([{
+            t("ev.col_code", lang): r.code,
+            t("ev.col_package", lang): r.name,
+            t("ev.col_budget", lang): ui.format_metric(r.budget, "money"),
+            t("ev.col_percent", lang): ui.format_metric(r.percent_complete, "percent"),
+            "PV": ui.format_metric(r.pv, "money"),
+            "EV": ui.format_metric(r.ev, "money"),
+            "AC": ui.format_metric(r.ac, "money"),
+            "CPI": ui.format_metric(r.cpi, "index"),
+            "SPI": ui.format_metric(r.spi, "index"),
+        } for r in view.packages]), use_container_width=True, hide_index=True)
+        d = view.driver
+        st.markdown(t("ev.driver", lang, code=d.code, name=d.name,
+                      cv=ui.format_metric(d.cv, "money")))
+
+    # --- Slots: the diagnosis comes before the S-curve --------------------------------
+    diagnosis_slot = st.container()
+    s_curve_slot = st.container()
+
+    # --- Diagnosis ----------------------------------------------------------------------
+    project = view.project
+    context = diagnosis.context_for_project(store, project)
+    # One result per project, language and data fingerprint, so reruns never repeat a live call.
+    fingerprint = hashlib.sha1(json.dumps(context, sort_keys=True, default=str).encode()).hexdigest()[:12]
+    diag_key = f"diagnosis::{project.project_id}::{lang}::{fingerprint}"
+    with diagnosis_slot:
+        st.subheader(t("ev.diag_header", lang))
+        regenerate = st.button(t("ev.regenerate", lang), key=f"regen::{project.project_id}",
+                               help=t("ev.regenerate_help", lang))
+        previous = st.session_state.get(diag_key)
+        if regenerate or previous is None:
+            with st.spinner(t("ev.spinner", lang)):
+                result = diagnosis.generate_diagnosis(
+                    context, lang, project_key=project.project_id,
+                    demo_mode=project.is_demo, regenerate=regenerate)
+            if regenerate and result.source == "template" and previous is not None:
+                st.warning(result.message)            # keep the text already on screen
+                result = previous
+            else:
+                st.session_state[diag_key] = result
+        else:
+            result = previous
+        st.write(result.text)
+        if result.source == "cache":
+            who = f" ({result.provider} / {result.model_id})" if result.provider and result.model_id else ""
+            st.caption(t("ev.diag_cached", lang, who=who))
+        elif result.source == "llm":
+            st.caption(t("ev.diag_live", lang, provider=result.provider, model=result.model_id))
+        else:
+            st.caption(t("ev.diag_template", lang))
+        if result.notice and not regenerate:
+            st.warning(result.message)
+        st.caption(t("ev.calls_left", lang, n=llm.calls_remaining()))
+
+    # --- S_Curve and Change_Orders ------------------------------------------------------
+    data = detail.build_series_data(store, view.project)
+    with s_curve_slot:
+        st.subheader(t("ev.scurve_header", lang))
+        if data.weekly:
+            steps = charts.bac_step_points(data.bac_original, data.change_order_inputs,
+                                           data.weekly[0].date, max(data.weekly[-1].date,
+                                                                    view.project.status_date))
+        else:
+            steps = []
+        curve = charts.build_s_curve_figure(data.weekly, view.project.status_date, steps,
+                                            data.pv_daily, lang=lang)
+        if curve.figure is not None:
+            st.plotly_chart(curve.figure, use_container_width=True)
+        else:
+            st.info(t("ev.need_snapshots", lang))
+        st.subheader(t("ev.co_header", lang))
+        table = charts.change_order_table(data.orders, data.bac_original, view.project.status_date)
+        k1, k2, k3, k4 = st.columns(4)
+        k1.metric(t("ev.co_bac_original", lang), ui.format_metric(table.bac_original, "money"))
+        k2.metric(t("ev.co_bac_current", lang), ui.format_metric(table.bac_current, "money"))
+        k3.metric(t("ev.co_approved", lang), ui.format_metric(table.approved_total, "money"))
+        k4.metric(t("ev.co_pending", lang), ui.format_metric(table.pending_total, "money"))
+        if table.rows:
+            flag_keys = {charts.FLAG_IN_EFFECT: "flag.in_effect", charts.FLAG_NOT_YET: "flag.not_yet",
+                         charts.FLAG_NOT_COUNTED: "flag.not_counted"}
+            st.dataframe(pd.DataFrame([{
+                "co_id": r["co_id"], "wbs_code": r["wbs_code"], "description": r["description"],
+                "amount_usd": r["amount_usd"], "status": r["status"], "date": r["date"],
+                "flag": t(flag_keys[r["flag"]], lang) if lang != "en" else r["flag"],
+            } for r in table.rows]), use_container_width=True, hide_index=True)
+            st.caption(t("ev.co_note", lang))
+        else:
+            st.caption(t("ev.co_none", lang))
+with chrome.page_guard(lang):
+    _page()

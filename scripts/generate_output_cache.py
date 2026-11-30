@@ -49,11 +49,17 @@ def write_section(name: str, data: Any, cache_dir: Path = CACHE_DIR) -> Path:
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
                     encoding="utf-8")
     return path
-PAUSE_SECONDS = 7.0       # keeps a free-tier provider under its requests-per-minute limit
-ATTEMPTS = 3              # attempts per diagnosis (each one already retries once on invalid numbers)
+MIN_PAUSE_SECONDS = 15.0  # free-tier providers allow only a few requests per minute
+PAUSE_SECONDS = MIN_PAUSE_SECONDS
+ATTEMPTS = 3              # attempts per diagnosis (each waits PAUSE_SECONDS before the call)
 MAX_CONSECUTIVE_FAILURES = 2   # entries in a row without a valid text: stop calling the provider
 # Notices that mean every further call would fail too: stop instead of retrying.
 _FATAL_NOTICES = {"no_credentials", "auth", "config"}
+# Notices that mean the provider quota is used up: stop cleanly, keep progress, report what is left.
+_QUOTA_NOTICES = {"quota", "rate_limit"}
+EXIT_QUOTA = 3
+class QuotaReached(CacheError):
+    """The provider answered 429 or a quota error. Finished entries were saved."""
 def _existing(path: Path) -> dict[str, Any]:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -63,7 +69,37 @@ def _existing(path: Path) -> dict[str, Any]:
 def _default_generate(context: dict, language: str, project_key: str):
     from src import diagnosis, llm
     llm.reset_rate_limit()    # the per-session limit protects visitors, not this offline script
-    return diagnosis.generate_diagnosis(context, language, project_key=project_key, demo_mode=False)
+    # attempts=1: the script owns the retries so every call waits PAUSE_SECONDS first.
+    return diagnosis.generate_diagnosis(context, language, project_key=project_key,
+                                        demo_mode=False, attempts=1)
+def _is_valid_entry(data: Any, key: str, language: str, context: dict) -> bool:
+    """True when the cached entry exists, records its provenance and passes the Diagnosis_Validator."""
+    from src import diagnosis
+    try:
+        entry = data[key][language]
+    except (KeyError, TypeError):
+        return False
+    if not isinstance(entry, dict) or db.entries_missing_provenance(entry):
+        return False
+    text = entry.get("text")
+    return bool(isinstance(text, str) and text.strip() and diagnosis.validate_numbers(text, context))
+def _demo_projects(store) -> list:
+    return [p for p in db.list_projects(store) if p.is_demo]
+def pending_diagnoses(languages: Sequence[str] = LANGUAGES, cache_dir: Path = CACHE_DIR) -> list[str]:
+    """Project/language pairs ("P03/en") that have no valid entry yet. No network, no writes."""
+    from src import demo, diagnosis
+    store = db.get_store("output-cache-status")[0]
+    loaded = demo.load_demo_portfolio(store)
+    if not loaded.ok:
+        raise CacheError(loaded.error)
+    data = _existing(cache_dir / SECTION_FILES["diagnoses"])
+    missing = []
+    for project in _demo_projects(store):
+        context = diagnosis.context_for_project(store, project)
+        for language in languages:
+            if not _is_valid_entry(data, project.project_id, language, context):
+                missing.append(f"{project.project_id}/{language}")
+    return missing
 def generate_diagnoses(
     languages: Sequence[str] = LANGUAGES,
     *,
@@ -75,10 +111,11 @@ def generate_diagnoses(
     out: Callable[[str], None] = print,
 ) -> Path:
     """Diagnoses (es, en) of the 10 Demo_Portfolio projects through the real provider.
-    Each text passed the Diagnosis_Validator against its computed context; a template
-    fallback is never cached. Entries already in diagnoses.json are kept unless
-    `force`, so an interrupted run can be resumed: finished entries are saved and
-    a CacheError lists the ones that failed.
+    Resumable: entries already in diagnoses.json that record provenance and pass the
+    Diagnosis_Validator are kept, and only the missing project/language pairs are
+    generated (`force` regenerates all). Calls are `pause` seconds apart. On a 429 or
+    quota error the script saves what it has and raises QuotaReached with the number of
+    pairs still missing. A template fallback is never cached.
     """
     from src import demo, diagnosis
     generate = generate or _default_generate
@@ -87,21 +124,27 @@ def generate_diagnoses(
     if not loaded.ok:
         raise CacheError(loaded.error)
     path = cache_dir / SECTION_FILES["diagnoses"]
-    # With `force` every entry is regenerated, but an old entry is only replaced by a new
-    # valid one: a failed call never removes what the file already had.
     data: dict[str, Any] = _existing(path)
+    projects = _demo_projects(store)
+    contexts = {p.project_id: diagnosis.context_for_project(store, p) for p in projects}
+    # An old entry is only replaced by a new valid one (a failed call never removes it),
+    # except entries that are no longer valid: they count as missing and are dropped.
+    valid_before = {(k, lang) for k in contexts for lang in languages
+                    if _is_valid_entry(data, k, lang, contexts[k])}
+    for k in list(data):
+        for lang in list(data[k]) if isinstance(data[k], dict) else []:
+            if lang in languages and (k, lang) not in valid_before:
+                del data[k][lang]
     failures: list[str] = []
+    quota_hit = False
     first_call = True
     consecutive_failures = 0
-    for project in db.list_projects(store):
-        if not project.is_demo:
-            continue
+    for project in projects:
         key = project.project_id
-        context = diagnosis.context_for_project(store, project)
+        context = contexts[key]
         for language in languages:
-            have = (key in data and language in data[key]
-                    and not db.entries_missing_provenance(data[key][language]))
-            if have and not force:
+            have = (key, language) in valid_before
+            if quota_hit or (have and not force):
                 continue
             if consecutive_failures >= MAX_CONSECUTIVE_FAILURES:
                 if not have:
@@ -116,12 +159,20 @@ def generate_diagnoses(
                 if result.source == "llm" and result.provider and result.model_id:
                     data.setdefault(key, {})[language] = make_entry(
                         result.text, result.provider, result.model_id)
+                    write_section("diagnoses", data, cache_dir)     # save after every entry
                     out(f"{key} {language}: ok ({result.provider} / {result.model_id})")
                     done = True
                     break
+                if result.notice in _QUOTA_NOTICES:
+                    quota_hit = True
+                    out(f"{key} {language}: provider quota reached ({result.notice})")
+                    break
                 if result.notice in _FATAL_NOTICES:
+                    write_section("diagnoses", data, cache_dir)
                     raise CacheError(f"{result.notice}: {result.message}")
                 out(f"{key} {language}: attempt {attempt} gave {result.notice or result.source}")
+            if quota_hit:
+                continue
             if done:
                 consecutive_failures = 0
             else:
@@ -129,8 +180,16 @@ def generate_diagnoses(
                 if not have:
                     failures.append(f"{key}/{language}")
                 if consecutive_failures == MAX_CONSECUTIVE_FAILURES:
-                    out("Provider keeps failing (quota or outage). Skipping the remaining calls.")
+                    out("Provider keeps failing (outage). Skipping the remaining calls.")
     written = write_section("diagnoses", data, cache_dir)   # progress is kept even on failure
+    total = len(projects) * len(languages)
+    remaining = [f"{p.project_id}/{lang}" for p in projects for lang in languages
+                 if not _is_valid_entry(data, p.project_id, lang, contexts[p.project_id])]
+    if quota_hit:
+        raise QuotaReached(
+            f"Provider quota reached. {total - len(remaining)} of {total} diagnoses are saved; "
+            f"{len(remaining)} remain ({', '.join(remaining)}). Wait for the quota to reset "
+            "and run the same command again.")
     if failures:
         raise CacheError(f"No valid diagnosis for: {', '.join(failures)}. The finished entries "
                          "were saved; run the script again to resume.")
@@ -144,13 +203,34 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--languages", nargs="+", choices=LANGUAGES, default=list(LANGUAGES))
     parser.add_argument("--force", action="store_true",
                         help="regenerate entries that already exist in the cache file")
+    parser.add_argument("--pause", type=float, default=PAUSE_SECONDS,
+                        help=f"seconds between provider calls (minimum {MIN_PAUSE_SECONDS:g})")
+    parser.add_argument("--status", action="store_true",
+                        help="list the diagnoses still missing and exit (no network calls)")
     args = parser.parse_args(argv)
+    if args.status:
+        if args.section != "diagnoses":
+            print("ERROR: --status only supports --section diagnoses.", file=sys.stderr)
+            return 2
+        try:
+            missing = pending_diagnoses(tuple(args.languages))
+        except CacheError as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 1
+        print(f"{len(missing)} diagnoses missing" + (f": {', '.join(missing)}" if missing else ""))
+        return 0
+    if args.pause < MIN_PAUSE_SECONDS:
+        print(f"ERROR: --pause must be at least {MIN_PAUSE_SECONDS:g} seconds.", file=sys.stderr)
+        return 2
     generator = SECTIONS.get(args.section)
     if generator is None:
         print(f"ERROR: the {args.section!r} section is not implemented yet.", file=sys.stderr)
         return 2
     try:
-        path = generator(languages=tuple(args.languages), force=args.force)
+        path = generator(languages=tuple(args.languages), force=args.force, pause=args.pause)
+    except QuotaReached as exc:
+        print(f"STOPPED: {exc}", file=sys.stderr)
+        return EXIT_QUOTA
     except CacheError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1

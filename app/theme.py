@@ -1,0 +1,146 @@
+"""Fiscal Fantasma visual design: palette, CSS and Plotly template.
+MODULE: theme
+PURPOSE: One source of colors (PALETTE) for the CSS, the Streamlit config theme,
+         the state colors and every Plotly chart (Req 30). The palette, the
+         contrast function and the Plotly template have no Streamlit import, so
+         they are unit-testable; `apply()` imports Streamlit lazily.
+AUTHOR: Frankenstein Fiscal team
+VERSION: 1.0
+"""
+from __future__ import annotations
+from types import MappingProxyType
+from typing import Mapping
+import plotly.graph_objects as go
+import plotly.io as pio
+# Original dark design: near-black charcoal page, dark purple cards with a subtle
+# purple glow, pumpkin orange accent, toxic green / amber / crimson for the states.
+PALETTE: Mapping[str, str] = MappingProxyType({
+    "background": "#0F0D14",     # page, near-black charcoal
+    "sidebar": "#151020",
+    "surface": "#1F1533",       # card surface, dark purple
+    "border": "#4A2F86",        # card border (purple, subtle)
+    "glow": "#8B5CF6",          # glow color (used at low alpha)
+    "accent": "#FF7A1A",        # pumpkin orange
+    "accent_text": "#1A0F00",   # text on the accent color
+    "text": "#F4EFFA",
+    "muted": "#BFB5D1",
+    "grid": "#3A2D57",          # chart grid lines, muted purple
+    "alive": "#7CFF3F",         # toxic green
+    "zombie": "#FFB020",        # amber
+    "flatline": "#FF3B5C",      # crimson
+    "undetermined": "#9A90AE",
+    "series_pv": "#B79CFF",     # lilac: planned value
+    "series_bac": "#C9C2D8",    # light grey: BAC
+})
+FONT_STACK = '"Inter", "Segoe UI", system-ui, -apple-system, sans-serif'
+BASE_FONT_PX = 16
+CARD_RADIUS_PX = 16
+CARD_PADDING_PX = 20
+CARD_GAP_PX = 16
+def _luminance(color: str) -> float:
+    h = color.lstrip("#")
+    rgb = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+def contrast_ratio(foreground: str, background: str) -> float:
+    """WCAG contrast ratio between two #RRGGBB colors (1 to 21)."""
+    a, b = sorted((_luminance(foreground), _luminance(background)), reverse=True)
+    return (a + 0.05) / (b + 0.05)
+def rgba(color: str, alpha: float) -> str:
+    h = color.lstrip("#")
+    return f"rgba({int(h[0:2], 16)}, {int(h[2:4], 16)}, {int(h[4:6], 16)}, {alpha})"
+def plotly_template() -> go.layout.Template:
+    """Shared dark Plotly template built from the PALETTE."""
+    axis = dict(gridcolor=PALETTE["grid"], zerolinecolor=PALETTE["grid"],
+                linecolor=PALETTE["grid"], tickfont=dict(color=PALETTE["muted"]),
+                title=dict(font=dict(color=PALETTE["muted"])))
+    return go.layout.Template(layout=go.Layout(
+        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor=rgba(PALETTE["surface"], 0.55),
+        font=dict(family=FONT_STACK, size=14, color=PALETTE["text"]),
+        xaxis=axis, yaxis=axis,
+        legend=dict(font=dict(color=PALETTE["text"]), bgcolor="rgba(0,0,0,0)"),
+        colorway=[PALETTE["series_pv"], PALETTE["alive"], PALETTE["accent"],
+                  PALETTE["zombie"], PALETTE["flatline"]],
+        hoverlabel=dict(bgcolor=PALETTE["surface"], font=dict(color=PALETTE["text"])),
+    ))
+def config_toml() -> str:
+    """Text of `.streamlit/config.toml` (a test checks the file equals this)."""
+    return (
+        "[theme]\n"
+        'base = "dark"\n'
+        f'primaryColor = "{PALETTE["accent"]}"\n'
+        f'backgroundColor = "{PALETTE["background"]}"\n'
+        f'secondaryBackgroundColor = "{PALETTE["surface"]}"\n'
+        f'textColor = "{PALETTE["text"]}"\n'
+        'font = "sans serif"\n'
+        "\n[client]\n"
+        "showSidebarNavigation = false\n"
+        "\n[browser]\n"
+        "gatherUsageStats = false\n"
+    )
+def css() -> str:
+    p = PALETTE
+    glow = rgba(p["glow"], 0.25)
+    border = rgba(p["glow"], 0.45)
+    return f"""
+<style>
+html, body, [class*="st-"], .stApp {{ font-family: {FONT_STACK}; }}
+.stApp {{ background: {p["background"]}; color: {p["text"]}; font-size: {BASE_FONT_PX}px; }}
+[data-testid="stSidebar"] {{ background: {p["sidebar"]}; border-right: 1px solid {border}; }}
+[data-testid="stHeader"] {{ background: transparent; }}
+.block-container {{ padding-top: 2rem; padding-bottom: 3rem; max-width: 1280px; }}
+h1, h2, h3, h4 {{ color: {p["text"]}; letter-spacing: -0.01em; }}
+a {{ color: {p["accent"]}; }}
+[data-testid="stCaptionContainer"], .stCaption {{ color: {p["muted"]}; }}
+/* Cards */
+.ff-card, div[class*="st-key-ffcard-"], [data-testid="stMetric"] {{
+  background: {p["surface"]}; border: 1px solid {border}; border-radius: {CARD_RADIUS_PX}px;
+  box-shadow: 0 0 18px {glow}; padding: {CARD_PADDING_PX}px; }}
+div[class*="st-key-ffcard-"] {{ margin-bottom: {CARD_GAP_PX}px; gap: 0.6rem; }}
+[data-testid="stMetric"] {{ padding: 14px 18px; }}
+[data-testid="stMetricLabel"] {{ color: {p["muted"]}; }}
+[data-testid="stDataFrame"] {{ border-radius: {CARD_RADIUS_PX}px; overflow: hidden;
+  border: 1px solid {border}; }}
+[data-testid="stExpander"] {{ background: {p["surface"]}; border: 1px solid {border};
+  border-radius: {CARD_RADIUS_PX}px; }}
+/* Buttons */
+.stButton > button[kind="primary"], .stDownloadButton > button[kind="primary"] {{
+  background: {p["accent"]}; color: {p["accent_text"]}; border: 0; font-weight: 700;
+  border-radius: 999px; }}
+.stButton > button, .stDownloadButton > button {{ border-radius: 999px;
+  border: 1px solid {border}; }}
+.stButton > button:hover {{ border-color: {p["accent"]}; color: {p["accent"]}; }}
+/* Header, avatar, ghost tip, footer */
+.ff-header {{ display: flex; align-items: center; gap: 14px; margin-bottom: 0.5rem; }}
+.ff-avatar {{ width: 44px; height: 44px; border-radius: 50%; display: inline-flex;
+  align-items: center; justify-content: center; font-weight: 800; font-size: 1.05rem;
+  color: {p["accent_text"]}; background: {p["accent"]}; box-shadow: 0 0 14px {glow}; }}
+.ff-welcome {{ font-weight: 600; }}
+.ff-role {{ color: {p["muted"]}; font-size: 0.9rem; }}
+.ff-tip {{ background: {rgba(p["glow"], 0.12)}; border-left: 4px solid {p["accent"]};
+  border-radius: 12px; padding: 10px 16px; color: {p["text"]}; margin: 0.25rem 0 1.25rem 0; }}
+.ff-footer {{ text-align: center; color: {p["muted"]}; font-size: 0.9rem; margin-top: 3rem;
+  padding-top: 1rem; border-top: 1px solid {border}; }}
+/* Board */
+.ff-col-head {{ display: flex; justify-content: space-between; align-items: baseline;
+  padding: 10px 16px; margin-bottom: {CARD_GAP_PX}px; border-radius: 12px;
+  background: {p["surface"]}; border: 1px solid {border}; }}
+.ff-col-title {{ font-weight: 700; font-size: 1.1rem; }}
+.ff-col-count {{ font-size: 1.8rem; font-weight: 800; }}
+.ff-card-title {{ font-weight: 700; font-size: 1.1rem; line-height: 1.3; }}
+.ff-card-type {{ color: {p["muted"]}; font-size: 0.9rem; }}
+.ff-bar {{ height: 10px; border-radius: 999px; background: {rgba(p["text"], 0.12)};
+  overflow: hidden; margin: 6px 0 2px 0; }}
+.ff-bar > span {{ display: block; height: 100%; border-radius: 999px; }}
+.ff-bar-label {{ color: {p["muted"]}; font-size: 0.85rem; }}
+.ff-stats {{ display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; }}
+.ff-stat-label {{ color: {p["muted"]}; font-size: 0.8rem; }}
+.ff-stat-value {{ font-weight: 700; }}
+</style>
+"""
+def apply() -> None:
+    """Inject the CSS and register the Plotly template as the default (call once per render)."""
+    import streamlit as st
+    st.markdown(css(), unsafe_allow_html=True)
+    pio.templates["fiscal_fantasma"] = plotly_template()
+    pio.templates.default = "fiscal_fantasma"

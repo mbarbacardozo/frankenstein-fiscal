@@ -5,7 +5,7 @@ Requirements: 10.1-10.8, 18.4
 from pathlib import Path
 
 import pytest
-from streamlit.testing.v1 import AppTest
+from tests.helpers import home_app
 
 from src import db, demo, matching, match_view, portfolio
 
@@ -22,7 +22,7 @@ def clean_registry():
 
 
 def _home_with_demo():
-    at = AppTest.from_file(HOME, default_timeout=60).run()
+    at = home_app(60).run()
     store, _ = db.get_store(at.session_state["session_id"])
     demo.load_demo_portfolio(store)
     return at.run(), store
@@ -54,7 +54,7 @@ def test_metrics_follow_stored_matches_on_every_read():
 
 
 def test_empty_state_with_link_to_upload():
-    at = AppTest.from_file(HOME, default_timeout=30).run()
+    at = home_app(30).run()
     assert not at.exception
     assert any("crypt is empty" in i.value for i in at.info)
     assert at.get("page_link")  # link to the upload page

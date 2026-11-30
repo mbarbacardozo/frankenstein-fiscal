@@ -8,6 +8,8 @@ VERSION: 1.0
 from __future__ import annotations
 
 from typing import Any, Optional, Sequence, TypeVar
+from app.theme import PALETTE
+from src.i18n import t
 
 UNDEFINED = "n/d"
 
@@ -19,10 +21,7 @@ STATE_LABELS: dict[str, str] = {
     "undetermined": "Undetermined",
 }
 STATE_COLORS: dict[str, str] = {
-    "alive": "#3DDC84",
-    "zombie": "#F5A623",
-    "flatline": "#FF4D4D",
-    "undetermined": "#8A8FA3",
+    state: PALETTE[state] for state in ("alive", "zombie", "flatline", "undetermined")
 }
 STATE_ICONS: dict[str, str] = {
     "alive": "🟢",
@@ -59,20 +58,21 @@ PROJECT_TYPE_LABELS: dict[str, str] = {
     "separation_battery": "Separation battery",
     "well_pad": "Well pad",
 }
-def project_type_label(type_id: str) -> str:
-    """Human-readable label for a project type identifier.
+def project_type_label(type_id: str, lang: str = "en") -> str:
+    """Human-readable label for a project type identifier (English by default).
     Unknown identifiers get underscores replaced by spaces and a capital first letter.
     """
     known = PROJECT_TYPE_LABELS.get(type_id)
     if known is not None:
-        return known
+        return t(f"type.{type_id}", lang)
     text = str(type_id).replace("_", " ").strip()
     return text[:1].upper() + text[1:]
 def show_load_demo_button(project_count: int) -> bool:
     """The Home empty-state button is shown only when the session has no projects (Req 2.9, 2.10)."""
     return project_count == 0
-def state_label(state: str) -> str:
-    return STATE_LABELS.get(state, STATE_LABELS["undetermined"])
+def state_label(state: str, lang: str = "en") -> str:
+    key = state if state in STATE_LABELS else "undetermined"
+    return t(f"state.{key}", lang)
 
 
 def state_color(state: str) -> str:
@@ -102,3 +102,19 @@ def sort_by_severity(items: Sequence[T]) -> list[T]:
         worst = worst_index(getattr(item, "cpi", None), getattr(item, "spi", None))
         return rank, float("inf") if worst is None else worst
     return sorted(items, key=key)
+
+def progress_fraction(ev: Optional[float], bac: Optional[float]) -> Optional[float]:
+    """EV / BAC_current clamped to 0..1, or None when EV is undefined or BAC is not positive (Req 10.3)."""
+    if ev is None or bac is None or bac <= 0:
+        return None
+    return min(1.0, max(0.0, ev / bac))
+BOARD_STATES: tuple[str, ...] = ("alive", "zombie", "flatline")
+def board_columns(rows: Sequence[T]) -> dict[str, list[T]]:
+    """Group rows by state for the Portfolio_Board (Req 10.1, 10.2).
+    Keys: alive, zombie, flatline and undetermined; each list is in Severity_Order.
+    Any state outside the three known ones counts as undetermined, so every row appears once."""
+    groups: dict[str, list[T]] = {s: [] for s in (*BOARD_STATES, "undetermined")}
+    for item in sort_by_severity(rows):
+        state = getattr(item, "state", "undetermined")
+        groups[state if state in BOARD_STATES else "undetermined"].append(item)
+    return groups

@@ -430,18 +430,18 @@ Sequencing notes:
     - Return clear messages when `data/synthetic/` is missing (point to `python scripts/generate_synthetic.py`) or a Demo_Photo or metadata entry is missing (load the rest)
     - _Requirements: 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 13.2, 13.3, 19.2, 19.3_
 
-  - [x] 6.3 Build `app/pages/1_Carga_de_proyecto.py`
+  - [x] 6.3 Build `app/pages/1_Project_Upload.py`
     - WBS and CBS upload, validation error list, "All amounts in USD" text next to the schema, a single "Load demo portfolio" action, progress indicator while matching, count per Confidence_Band, pending-matching message when the model fails to load, message when a project has no Work_Packages
     - Use only `src/` functions and `current_store()`
     - _Requirements: 1.4, 1.7, 1.12, 1.13, 2.1, 4.6, 4.7, 4.8, 4.9_
   - [x] 6.12 Offer downloadable sample WBS and CBS files on the upload page (follow-up to 6.3)
-    - New `src/samples.py` with `sample_wbs_csv()` and `sample_cbs_csv()` (one synthetic project `SAMPLE-01`, written by `io.print_wbs` and `io.print_cbs`, CBS_Total equal to WBS_Total); two `st.download_button` widgets on `app/pages/1_Carga_de_proyecto.py` before the uploaders
+    - New `src/samples.py` with `sample_wbs_csv()` and `sample_cbs_csv()` (one synthetic project `SAMPLE-01`, written by `io.print_wbs` and `io.print_cbs`, CBS_Total equal to WBS_Total); two `st.download_button` widgets on `app/pages/1_Project_Upload.py` before the uploaders
     - _Requirements: 1.32, 1.33, 1.34_
   - [x] 6.13 Write unit tests for the Sample_Files (follow-up to 6.12)
     - Both files parse and pass the Schema_Validator, the `project_id` is not a Demo_Portfolio id, no budget-total warning, ingestion into a fresh store succeeds, the output is deterministic
     - _Requirements: 1.32, 1.33, 1.34_
 
-  - [x] 6.4 Build `app/pages/2_Match_semantico.py`
+  - [x] 6.4 Build `app/pages/2_Semantic_Match.py`
     - Table with description, assigned package, Match_Score and band, filters by band and project, reassignment control limited to packages of the same project, manual flag display, visible Unmatched list, retry-matching action
     - _Requirements: 4.8, 5.5, 5.6, 5.7, 6.1, 6.2, 6.5, 6.6_
 
@@ -463,20 +463,20 @@ Sequencing notes:
     - **Validates: Requirements 19.2, 19.3, 19.4, 19.5**
 
   - [x] 6.9 Extend the upload page for the BOQ, Change_Order and Snapshot files
-    - In `app/pages/1_Carga_de_proyecto.py` show the BOQ schema (hierarchy, `unit`, `quantity`, `unit_price`, `total`) and the optional `scope_description`, with "All amounts in USD"
+    - In `app/pages/1_Project_Upload.py` show the BOQ schema (hierarchy, `unit`, `quantity`, `unit_price`, `total`) and the optional `scope_description`, with "All amounts in USD"
     - Add upload of `change_orders.csv` and a Snapshot_File with the full error lists from `validate_change_orders` and `validate_snapshots` (negative `amount_usd` accepted), stored through `db.py` only after validation
     - Run matching after the CBS upload with the progress indicator and show the count per Confidence_Band
     - After each WBS or CBS store, call `check_budget_totals` (4.27) and show a non-blocking `st.warning` per project with the CBS_Total, the WBS_Total and the difference in USD; the upload is not rejected
     - _Requirements: 1.4, 1.7, 1.13, 1.20, 1.22, 1.23, 4.6, 4.7, 25.1, 25.2, 25.3, 25.4, 26.1, 26.2, 26.3_
 
   - [x] 6.10 Extend the Match page with Top3_Candidates, accuracy and reassignment of low-confidence lines
-    - In `app/pages/2_Match_semantico.py` add the Top3_Candidates with scores to each row and list Review and Unmatched Cost_Items for manual reassignment
+    - In `app/pages/2_Semantic_Match.py` add the Top3_Candidates with scores to each row and list Review and Unmatched Cost_Items for manual reassignment
     - The reassignment control offers the Top3_Candidates first, then the other packages of the same project; a Cost_Item always keeps exactly one package; reject packages of another project; the PV of the item respreads over the chosen package dates because PV is derived on read
     - Add `accuracy_panel` showing the measured Top1 and Top3 with the 85 percent target while Demo_Mode is active, whether or not the target is met
     - _Requirements: 4.12, 4.14, 4.17, 4.18, 5.5, 5.8, 6.1, 6.5, 6.6, 6.7, 6.8_
 
   - [x] 6.11 Show name-only accuracy in the Match page accuracy panel (follow-up to 6.10)
-    - In `app/pages/2_Match_semantico.py` extend `accuracy_panel` to show the name-only Top1 and Top3 read from `accuracy.json` next to the name-plus-scope figures, each pair labeled with its text composition (EN and ES strings) and the 85 percent target beside both Top3 values, whether or not the target is met
+    - In `app/pages/2_Semantic_Match.py` extend `accuracy_panel` to show the name-only Top1 and Top3 read from `accuracy.json` next to the name-plus-scope figures, each pair labeled with its text composition (EN and ES strings) and the 85 percent target beside both Top3 values, whether or not the target is met
     - _Requirements: 4.19, 4.20, 15.5_
 
 - [ ] 7. Dashboard and project detail view
@@ -489,7 +489,7 @@ Sequencing notes:
     - Metrics recomputed from the session store on every render
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 18.4_
 
-  - [x] 7.3 Build `app/pages/3_Control_EVM.py` (detail view)
+  - [x] 7.3 Build `app/pages/3_EVM_Control.py` (detail view)
     - Project metrics, package table (budget, percent, PV, EV, AC, CPI, SPI), main variance driver, BAC_original split into the matched amount and the Unmatched amount
     - Leave clearly marked slots for the S_Curve chart and Change_Order list (wired in 7.7) and for the diagnosis (wired in 8.5)
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.7_
@@ -516,7 +516,7 @@ Sequencing notes:
     - _Requirements: 11.5, 11.7, 11.8, 25.9, 26.7, 26.8_
 
   - [x] 7.7 Wire the S_Curve and Change_Order list into the detail page
-    - In `app/pages/3_Control_EVM.py` fill the chart and Change_Order slots from `compute_weekly_series`, `pv_series` and `change_order_table`; show the message that tells the user to upload a Snapshot_File or save Progress_Reports when there are fewer than 2 snapshot dates
+    - In `app/pages/3_EVM_Control.py` fill the chart and Change_Order slots from `compute_weekly_series`, `pv_series` and `change_order_table`; show the message that tells the user to upload a Snapshot_File or save Progress_Reports when there are fewer than 2 snapshot dates
     - _Requirements: 11.5, 11.8, 25.9, 26.7, 26.8_
 
   - [ ]* 7.8 Write unit tests for the S_Curve figure and Change_Order table
@@ -545,7 +545,7 @@ Sequencing notes:
     - **Property 21: Diagnosis number fidelity**
     - **Validates: Requirements 12.5**
 
-  - [x] 8.5 Wire the diagnosis into `app/pages/3_Control_EVM.py`
+  - [x] 8.5 Wire the diagnosis into `app/pages/3_EVM_Control.py`
     - Show the diagnosis, the "Precomputed demo output" label for cached content, "Regenerate" with the Session_Rate_Limit message, missing-credentials and authorization messages, template fallback with a retry-later message
     - _Requirements: 11.6, 12.1, 12.7, 12.8, 13.2, 13.4, 13.5, 13.6, 13.8, 16.4, 16.7_
 
@@ -582,21 +582,25 @@ Sequencing notes:
     - In `scripts/generate_output_cache.py` (skeleton from 2.3) and the loader in `src/db.py`/`src/demo.py`, every cached diagnosis, photo check and site report keeps `provider` and `model_id`; the UI shows them next to the "Precomputed demo output" label
     - _Requirements: 13.9, 20.12, 20.14_
 - [ ] 9. Theme, i18n, Fiscal_Fantasma and friendly errors
-  - [ ] 9.1 Apply the dark Halloween theme
-    - Write `.streamlit/config.toml` and `app/theme.py` with custom CSS and consistent Alive, Zombie and Flatline colors
-    - _Requirements: 15.1, 15.3_
+  - [x] 9.1 Apply the Fiscal_Fantasma visual design
+    - Write `app/theme.py` with the frozen `PALETTE` (near-black charcoal background, dark purple card surface, subtle purple glowing border, pumpkin orange accent, toxic green, amber and crimson state colors), `apply()` that injects the CSS (rounded cards, spacing, readable font stack, orange primary button, styled sidebar, card, avatar and footer classes) and `plotly_template()` built from the Palette
+    - Write `.streamlit/config.toml` (dark base theme from the same values, `showSidebarNavigation = false`); make `ui_helpers.STATE_COLORS` read from `PALETTE`; apply the template and the series styling and labels (PV, EV, AC legend names and direct end labels, "USD" axis) in `app/charts.py`
+    - Unit tests: WCAG contrast of text, muted text and each state color against the card surface and background is at least 4.5:1; every color in `config.toml` comes from `PALETTE`; the S_Curve figure has the traces PV, EV, AC and BAC with distinct colors and dashes and the y-axis title "USD"
+    - _Requirements: 15.1, 15.3, 30.1, 30.2, 30.3, 30.4, 30.6, 30.7_
 
-  - [ ] 9.2 Implement `src/i18n.py` and `app/chrome.py`
-    - `STRINGS` with English and Spanish for every key, `t(key, lang)`, English default, sidebar EN/ES toggle in session state
-    - `fiscal_fantasma(page_key, lang)` one-line caption, `friendly_error(exc, lang)` that logs internally and shows a humorous message with a next step and no stack trace, empty-state helper
+  - [x] 9.2 Implement `src/i18n.py` and `app/chrome.py`
+    - `STRINGS` with English and Spanish for every key (nav, tips, profile, board, footer, roles, messages), `t(key, lang)` with English default, and the EN/ES toggle in the sidebar in session state (default `"en"` for every new session)
+    - `NAV_ITEMS` for the seven pages with English labels Dashboard, Project Upload, Semantic Match, EVM Control, Visual Inspection, Progress Report, Site Report (Spanish labels as in Requirement 28.5) and Material icons; `chrome.sidebar(lang)` draws the icon menu with `st.page_link`, skips pages whose file does not exist and falls back to a plain label when a link cannot be resolved
+    - Rename the page files to English (`1_Project_Upload.py`, `2_Semantic_Match.py`, `3_EVM_Control.py`) and update every reference and test that uses the old names
+    - `fiscal_fantasma(page_key, lang)` one-line Ghost_Tip, `friendly_error(exc, lang)` that logs internally and shows a humorous message with a next step and no stack trace, empty-state helper, `page_setup(page_key)` (page config, theme, sidebar, ghost tip)
     - `demo_label(lang)` helper that renders the "Synthetic demo scenario" label, with an i18n key in English and Spanish
-    - _Requirements: 15.2, 15.4, 15.5, 15.6, 15.7, 15.8, 15.9, 15.10, 15.11, 15.12_
+    - _Requirements: 15.2, 15.4, 15.5, 15.6, 15.7, 15.8, 15.9, 15.10, 15.11, 15.12, 28.1, 28.2, 28.3, 28.4, 28.5, 28.6, 28.7_
 
-  - [ ] 9.3 Apply the theme, i18n, ghost and error wrapper to the Tier 1 pages
-    - Update `Home.py` and pages 1, 2 and 3 to use `t()`, `fiscal_fantasma`, the language toggle, and the page-level `friendly_error` wrapper
+  - [x] 9.3 Apply the theme, i18n, ghost and error wrapper to the Tier 1 pages
+    - Update `Home.py` and pages 1, 2 and 3 to use `t()`, `chrome.page_setup`, `fiscal_fantasma`, the language toggle, and the page-level `friendly_error` wrapper; every visible string (titles, buttons, table headers, messages, chart labels) comes from the i18n_Dictionary and is English by default
     - Keep Spanish synthetic descriptions unchanged
     - Show the "Synthetic demo scenario" label on pages that display Demo_Portfolio data while Demo_Mode is active
-    - _Requirements: 15.2, 15.5, 15.6, 15.8, 15.10, 15.11, 15.12_
+    - _Requirements: 15.2, 15.5, 15.6, 15.8, 15.10, 15.11, 15.12, 28.2, 30.8_
 
   - [ ]* 9.4 Write property test for i18n completeness and selection
     - **Property 22: i18n completeness and selection**
@@ -606,14 +610,32 @@ Sequencing notes:
     - No stack trace in the message, next step text present, empty-state text for Dashboard and match page
     - _Requirements: 15.9, 15.10, 15.11_
 
+  - [x] 9.6 Add the Session_Profile
+    - `src/profile.py` (pure): `ROLES`, `Profile`, `GUEST`, `validate_profile`, `initials`, `reported_by`; i18n keys for the profile card, roles and header text in English and Spanish
+    - `chrome.profile_gate(lang)` (Dashboard only): profile card with name, Role select, "Continue" and "Skip as Guest" (one click, name "Guest"), field-level errors; `chrome.header(lang)` on every page with the initials avatar (name escaped with `html.escape`), "Welcome back, <name>", Role label and "Change profile"; `chrome.current_profile()` returns the session profile or Guest and never blocks other pages
+    - Profile only in `st.session_state`; nothing written to files, logs, cookies or the LLM prompt; update the existing page tests to start with a profile set where the Dashboard is opened
+    - Unit tests: validation (empty, 31 characters, control characters, missing Role, valid), initials ("Ana Maria Lopez" gives "AM", "guest" gives "G", one word, extra spaces), `reported_by(None)`, escaping of `<b>x</b>`, skip sets Guest with one click (AppTest), "Welcome back, <name>" in the header, the profile never appears in the Data_Store of a new session
+    - _Requirements: 29.1, 29.2, 29.3, 29.4, 29.5, 29.6, 29.7, 29.8, 29.9_
+
+  - [x] 9.7 Build the Portfolio_Board on the Dashboard
+    - `PortfolioRow.ev`; pure `ui_helpers.progress_fraction(ev, bac)` and `ui_helpers.board_columns(rows)`; `chrome.project_card(row)` with name, Project_Type_Label, progress bar (EV / BAC_current), CPI, SPI, EAC (`n/d` for undefined) and a "View details" button that stores `selected_project` and opens `pages/3_EVM_Control.py`
+    - `Home.py`: three columns Alive, Zombie, Flatline with counts, an "Undetermined" group below when needed, then the sortable Table_View under the heading "Table view" built from the same rows; keep the empty state and the "Load demo portfolio" button
+    - Unit tests: `progress_fraction` (None cases, clamping, exact value), `board_columns` (each row once, severity order), the demo portfolio shows 10 cards in the right columns, "View details" selects the project, the Table_View has the same states as the board
+    - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.6, 10.9, 10.10, 10.11_
+
+  - [x] 9.8 Add Ghost_Tips and the footer
+    - One short Ghost_Tip per page in English and Spanish (at most 140 characters, no digits); `chrome.footer(lang)` with "Built with Kiro" and `config.LICENSE_NAME` ("AGPL-3.0") on every page, "Hecho con Kiro" in Spanish
+    - Unit tests: every `tip.*` key exists in both languages, is at most 140 characters and has no digit; the footer text is present on the Dashboard and on pages 1, 2 and 3 in both languages; `config.LICENSE_NAME` matches the first line of `LICENSE`
+    - _Requirements: 31.1, 31.2, 31.3, 31.4, 15.2_
+
 - [ ] 10. Deployment, secrets and memory limits
-  - [ ] 10.1 Prepare Streamlit Community Cloud deployment files and docs
+  - [x] 10.1 Prepare Streamlit Community Cloud deployment files and docs
     - `requirements.txt` with a CPU-only PyTorch build and all dependencies, `.env.example` with placeholders for `LLM_PROVIDER`, `GEMINI_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`
     - README sections for entry point `app/Home.py`, secrets in Streamlit secrets, the Gemini key, the IAM user limited to `bedrock:InvokeModel`, how to switch `LLM_PROVIDER`, regenerating caches, and the memory strategy (demo never loads the Embedding_Model)
     - Confirm `sentence_transformers` and `torch` imports occur only on the live matching path
     - _Requirements: 16.3, 16.6, 18.1, 18.3, 19.7, 19.11_
 
-  - [ ] 10.2 Write repository checks
+  - [x] 10.2 Write repository checks
     - Tests that no credential patterns appear in tracked source, that `data/app.db`, `.env` and `.streamlit/secrets.toml` are git-ignored, that `.env.example` and `requirements.txt` (CPU torch) exist, and that no absolute local paths are committed
     - A test that `pytest -q` needs no network or credentials by running the Tier 1 suite with credentials unset and sockets blocked
     - _Requirements: 14.6, 16.2, 16.3, 16.7, 17.9, 19.7_
@@ -622,7 +644,7 @@ Sequencing notes:
     - Load the demo portfolio and render Dashboard data paths, assert resident memory stays below 1 GB and the Embedding_Model is not loaded
     - _Requirements: 18.5, 19.10_
 
-  - [ ] 10.4 README accuracy section and honest reporting
+  - [x] 10.4 README accuracy section and honest reporting
     - Add the README block between `<!-- ACCURACY:START -->` and `<!-- ACCURACY:END -->` (rewritten by `scripts/generate_caches.py`) with the measured Top1_Accuracy, the measured Top3_Accuracy, the 85 percent Top3 target and the date of the last cache run
     - Document the shortfall procedure: improve the synthetic Scope_Descriptions and the abbreviation list, rerun the cache script, never lower the target, and keep the real measured figures in the README and on the Match page when the target is still not met
     - Document the optional `scope_description`, the Change_Order and Snapshot file schemas (negative `amount_usd` allowed), the BAC_current by date rule and the rule that an approved Change_Order counts in full as a step in PV and BAC on its date
@@ -647,13 +669,13 @@ Sequencing notes:
     - **Property 24: Discrepancy rule**
     - **Validates: Requirements 20.4, 20.5, 20.13**
 
-  - [ ] 12.4 Build `app/pages/4_Inspeccion_visual.py`
+  - [ ] 12.4 Build `app/pages/4_Visual_Inspection.py`
     - Photo and Work_Package selection, analysis action, result with reported percent, AI Visible_Progress shown next to the human ground-truth `visible_progress` from the Photo_Metadata_File, difference and Discrepancy flag computed from the AI value, evidence-only wording
     - Show the "Synthetic demo scenario" label on demo photo checks
     - _Requirements: 20.1, 20.2, 20.7, 20.8, 20.9, 20.10, 20.11, 20.12, 20.15_
 
   - [ ] 12.5 Pass photo Discrepancy into the diagnosis on the detail page
-    - Update `app/pages/3_Control_EVM.py` and `build_context` call so the latest `DiscrepancyInfo` is included in the diagnosis context
+    - Update `app/pages/3_EVM_Control.py` and `build_context` call so the latest `DiscrepancyInfo` is included in the diagnosis context
     - _Requirements: 12.2, 20.7_
 
   - [ ]* 12.6 Write unit tests for the inspection flow with a mocked LLM
@@ -664,10 +686,12 @@ Sequencing notes:
   - [ ] 13.1 Implement `src/progress.py`
     - Pure predicates for field validation (names the bad field), percent range, decrease requires a non-blank comment, Work_Package filter by project
     - `submit_progress_report`: one transaction that appends the report and updates the package percent; EVM is recomputed on read; runs the photo check when a photo is attached and marks it pending on failure while keeping the report
-    - _Requirements: 21.3, 21.4, 21.5, 21.6, 21.7, 21.8, 21.9, 21.10, 22.1, 22.2_
+    - Record `reported_by` and `reported_role` from the Session_Profile (Guest when none) in each Progress_Report; `src/profile.py` supplies the values
+    - _Requirements: 21.3, 21.4, 21.5, 21.6, 21.7, 21.8, 21.9, 21.10, 21.14, 22.1, 22.2_
 
-  - [ ] 13.2 Build `app/pages/5_Parte_de_avance.py`
+  - [ ] 13.2 Build `app/pages/5_Progress_Report.py`
     - Single-column form (date, project, Work_Package, percent, comment, optional photo) usable at 360 px, new Project_State and photo result after save, Report_History by project and Work_Package newest first with date, percent, comment and photo result, no edit or delete actions
+    - Show who reported each history entry; the form has no "reported by" input
     - _Requirements: 21.1, 21.2, 21.3, 21.11, 22.3, 22.4, 22.5_
 
   - [ ] 13.3 Write property test for report history append-only growth
@@ -706,7 +730,7 @@ Sequencing notes:
 
   - [ ] 13.11 Validate the progress report date against the latest project snapshot
     - In `src/progress.py` add `validate_report_date(report_date, project_snapshots)`: reject a date on or before the latest Weekly_Snapshot date of the project (taken over all its packages) with an error message that shows the report date and the latest snapshot date and asks for a later date; accept any date after it, and any date when the project has no snapshot
-    - Call it first in `submit_progress_report` (13.1, 13.8) so a rejected report stores nothing (no report, no snapshot, no percent change); show the message in `app/pages/5_Parte_de_avance.py`
+    - Call it first in `submit_progress_report` (13.1, 13.8) so a rejected report stores nothing (no report, no snapshot, no percent change); show the message in `app/pages/5_Progress_Report.py`
     - _Requirements: 21.12, 21.13, 26.4, 26.10_
 
   - [ ] 13.12 Write unit tests for the progress report date rule
@@ -718,9 +742,10 @@ Sequencing notes:
     - `SECTIONS` in the fixed order, `build_site_report` for the 7-day period ending on the Status_Date: section 1 state, CPI, SPI, EAC, BAC; section 2 top 5 packages by absolute CV; section 3 discrepancies of the period or "none"; section 4 Unmatched Cost_Items or "none"; section 5 at most 3 actions
     - Numbers passed as computed values and text validated with the Diagnosis_Validator; Output_Cache with footer "Generado con datos sintÃ©ticos" in Demo_Mode; template fallback on LLM failure or rate limit
     - `render_markdown`, `render_html`, and file naming with project id and period
-    - _Requirements: 23.1, 23.2, 23.3, 23.4, 23.5, 23.6, 23.7, 23.8, 23.9, 23.10, 23.11, 24.3, 24.4, 24.5_
+    - Record `reported_by` and `reported_role` from the Session_Profile and add "Prepared by <name>, <Role>" after validation; the name is never sent to the LLM
+    - _Requirements: 23.1, 23.2, 23.3, 23.4, 23.5, 23.6, 23.7, 23.8, 23.9, 23.10, 23.11, 23.14, 24.3, 24.4, 24.5_
 
-  - [ ] 14.2 Build `app/pages/6_Reporte_de_obra.py`
+  - [ ] 14.2 Build `app/pages/6_Site_Report.py`
     - Project and period selection, generate action, display of the report, "Download Markdown" and "Download HTML" buttons
     - _Requirements: 23.1, 23.12, 24.1, 24.2_
 
@@ -742,7 +767,7 @@ Sequencing notes:
     - _Requirements: 23.4, 23.9, 23.13, 25.10_
 
 - [ ] 15. Theme, i18n and error handling for Tier 2 pages
-  - Add EN and ES strings for pages 4, 5 and 6, apply `fiscal_fantasma`, the language toggle and the `friendly_error` wrapper to them, and keep forms mobile friendly
+  - Add EN and ES strings for pages 4, 5 and 6 (their menu labels already exist in `NAV_ITEMS`; the pages appear in the menu once their files exist), apply `chrome.page_setup`, `fiscal_fantasma`, the footer, the language toggle and the `friendly_error` wrapper to them, and keep forms mobile friendly
   - _Requirements: 15.2, 15.5, 15.6, 15.7, 15.9, 15.10, 15.11, 21.2_
 
 - [ ] 16. Final checkpoint
@@ -756,6 +781,7 @@ Sequencing notes:
 - The accuracy test (2.9) never lowers the 85 percent Top3 target. When the measured Top3 is below it, the test is an expected failure that reports the measured figure, and the README and Match page show the measured values.
 - Rework tasks (2.6, 2.7, 3.15, 4.14, 4.17, 5.5, 4.18, 4.19, 5.6) replace deliverables of completed tasks without changing those tasks' checkboxes.
 - Follow-up tasks 4.29 to 4.34 (ISO_Date and duplicate-code rules in `src/io.py` and their tests) and 2.10, 2.11, 6.11 (name-only accuracy) were added after the completed tasks 4.1, 4.14, 4.15, 2.2, 2.7 and 4.17; those checkboxes are unchanged. Property tests 42 and 43 are optional.
+- Tasks 9.1 and 9.2 were rewritten and 9.6 to 9.8 added for the Fiscal_Fantasma design, English-first navigation, the Session_Profile and the Portfolio_Board (Requirements 10, 28 to 31). Page files are now English (`1_Project_Upload.py`, `2_Semantic_Match.py`, `3_EVM_Control.py`, `4_Visual_Inspection.py`, `5_Progress_Report.py`, `6_Site_Report.py`); the sidebar menu is drawn by `app/chrome.py` from the i18n_Dictionary. Properties 44 and 45 are optional.
 - Task 2.3 stays on hold until the LLM_Credentials of the selected provider are set.
 - Each task references requirements for traceability. Checkpoints (tasks 11 and 16) ensure incremental validation.
 - This plan only covers coding tasks. Deploying to Streamlit Community Cloud and adding the Demo_Photo are manual owner steps documented in the README (task 10.1 and task 2.1).
@@ -775,16 +801,17 @@ Sequencing notes:
     { "id": 7, "tasks": ["4.33", "4.34", "2.5", "2.9", "4.21", "6.10", "7.7", "7.8", "8.6", "8.9"] },
     { "id": 8, "tasks": ["6.11", "8.5", "9.1", "9.2"] },
     { "id": 9, "tasks": ["9.3", "9.4", "9.5"] },
-    { "id": 10, "tasks": ["10.1"] },
-    { "id": 11, "tasks": ["10.2", "10.3", "10.4"] },
-    { "id": 12, "tasks": ["11"] },
-    { "id": 13, "tasks": ["12.1"] },
-    { "id": 14, "tasks": ["12.2"] },
-    { "id": 15, "tasks": ["12.3", "12.4", "12.5", "12.6", "13.1", "14.1"] },
-    { "id": 16, "tasks": ["13.2", "13.3", "13.4", "13.5", "13.6", "13.8", "14.2", "14.4", "14.6"] },
-    { "id": 17, "tasks": ["13.7", "13.9", "13.10", "13.11", "14.3", "14.5"] },
-    { "id": 18, "tasks": ["13.12", "15"] },
-    { "id": 19, "tasks": ["16"] }
+    { "id": 10, "tasks": ["9.6", "9.7", "9.8"] },
+    { "id": 11, "tasks": ["10.1"] },
+    { "id": 12, "tasks": ["10.2", "10.3", "10.4"] },
+    { "id": 13, "tasks": ["11"] },
+    { "id": 14, "tasks": ["12.1"] },
+    { "id": 15, "tasks": ["12.2"] },
+    { "id": 16, "tasks": ["12.3", "12.4", "12.5", "12.6", "13.1", "14.1"] },
+    { "id": 17, "tasks": ["13.2", "13.3", "13.4", "13.5", "13.6", "13.8", "14.2", "14.4", "14.6"] },
+    { "id": 18, "tasks": ["13.7", "13.9", "13.10", "13.11", "14.3", "14.5"] },
+    { "id": 19, "tasks": ["13.12", "15"] },
+    { "id": 20, "tasks": ["16"] }
   ]
 }
 ```

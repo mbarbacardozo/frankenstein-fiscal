@@ -6,7 +6,7 @@ from streamlit.testing.v1 import AppTest
 
 from src import db, demo, match_view, matching
 
-PAGE = str(Path(__file__).resolve().parents[2] / "app" / "pages" / "2_Match_semantico.py")
+PAGE = str(Path(__file__).resolve().parents[2] / "app" / "pages" / "2_Semantic_Match.py")
 
 
 @pytest.fixture(autouse=True)
