@@ -1,0 +1,42 @@
+{
+  "P01": {
+    "en": {
+      "model_id": "gemini-3.5-flash",
+      "provider": "gemini",
+      "text": "The project remains alive and healthily performing, with a CPI of 1.02 and an SPI of 1.01 reflecting strong cost efficiency and schedule adherence. Favorable performance is primarily driven by package 3.2 Pruebas hidrostáticas y arranque, which is currently at 57% progress with a main package cost variance of USD 93,739. Consequently, the forecast remains under budget, with an EAC of USD 6,705,299 compared to the BAC of USD 6,839,405 (original BAC of USD 6,839,405). To maintain this positive momentum, project management should conduct a detailed cost review of package 3.2 Pruebas hidrostáticas y arranque to capture lessons learned and lock in savings through project completion."
+    },
+    "es": {
+      "model_id": "gemini-3.5-flash",
+      "provider": "gemini",
+      "text": "El proyecto se encuentra en estado activo, manteniendo un desempeño saludable con un CPI de 1,02 y un SPI de 1,01. La proyección de costo a la conclusión se ubica favorablemente en USD 6.705.299 frente a un BAC de USD 6.839.405, influenciado principalmente por el paquete 3.2 Pruebas hidrostáticas y arranque, el cual presenta una variación de costo de USD 93.739 y registra un avance del 57%. Se recomienda realizar un seguimiento continuo a la ejecución de este paquete crítico para asegurar que los ahorros proyectados se consoliden hasta el cierre de la obra."
+    }
+  },
+  "P02": {
+    "es": {
+      "model_id": "gemini-3.5-flash",
+      "provider": "gemini",
+      "text": "El proyecto presenta un estado zombie, caracterizado por un CPI de 0,90 y un SPI de 1,08, lo que refleja una ejecución adelantada pero con sobrecostos. La estimación a la conclusión (EAC) de USD 9.098.751 excede el presupuesto actual (BAC) de USD 8.188.876, el cual incluye un total de órdenes de cambio aprobadas de USD 39.000 sobre el presupuesto original. La desviación financiera está impulsada principalmente por el paquete 1.1 Ingeniería de planta compresora, el cual registra un avance del 100% y una variación de costo en el paquete principal de -USD 243.458. Se recomienda auditoría financiera inmediata a la ingeniería ejecutada para congelar compromisos y mitigar desviaciones."
+    }
+  },
+  "P03": {
+    "en": {
+      "model_id": "gemini-3.5-flash",
+      "provider": "gemini",
+      "text": "The project has entered a flatline state, maintaining an on-schedule velocity with an SPI of 1.03 but suffering severe cost degradation reflected in a CPI of 0.78. Total forecast costs have escalated to an EAC of USD 10,820,688 against a revised BAC of USD 8,440,136, which grew from a BAC original of USD 8,349,536 following approved change orders total of USD 90,600. Despite reaching main package progress of 98%, this critical path has generated a main package cost variance of -USD 629,836, heavily driven by package 3.1 Excavación de zanja de línea. Management must immediately perform a detailed forensic audit on package 3.1 to halt further financial leakage."
+    }
+  },
+  "P04": {
+    "es": {
+      "model_id": "gemini-3.5-flash",
+      "provider": "gemini",
+      "text": "El proyecto se encuentra en estado zombie, registrando una desviación negativa en desempeño con un CPI de 0,93 y un SPI de 0,96. La proyección al cierre (EAC) se sitúa en USD 7.806.174 frente a un BAC de USD 7.259.741, impulsada por el paquete 2.1 Obra civil y cimentaciones, el cual representa el principal generador de la variación con una desviación en costo de -USD 155.084 y un avance del 89%. Se recomienda auditar inmediatamente la productividad del paquete 2.1 para renegociar rendimientos y congelar gastos no esenciales antes de autorizar nuevos compromisos financieros."
+    }
+  },
+  "P05": {
+    "es": {
+      "model_id": "gemini-3.5-flash",
+      "provider": "gemini",
+      "text": "El proyecto se encuentra en estado zombie, registrando un CPI de 0,88 y un SPI de 1,00, lo que refleja desviaciones financieras importantes pese al cumplimiento del cronograma. El EAC ha alcanzado USD 8.941.231 frente a un BAC de USD 7.868.283 (el cual incluye un BAC original de USD 7.768.883 y un total de órdenes de cambio aprobadas por USD 99.400). El principal impulsor de esta variación de costo es el paquete 2.2 Instalación de tubería, con un progreso del 35% y una variación acumulada de -USD 187.341. Se recomienda realizar una auditoría técnica y financiera inmediata sobre el paquete 2.2 para renegociar los rendimientos con el contratista."
+    }
+  }
+}

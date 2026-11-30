@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import streamlit as st  # noqa: E402
 
 from app.session import clear_session_expired, current_store, session_expired  # noqa: E402
-from src import demo, upload  # noqa: E402
+from src import demo, samples, upload  # noqa: E402
 
 st.set_page_config(page_title="Project upload", page_icon="📥", layout="wide")
 store = current_store()
@@ -61,6 +61,13 @@ with st.expander("Change orders and weekly snapshots (optional)"):
         "Stored snapshots are never overwritten."
     )
 
+st.markdown("**Want to try an upload first?** Download the synthetic sample files, "
+            "then upload them below (WBS first, then CBS).")
+dl1, dl2 = st.columns(2)
+dl1.download_button("Download sample WBS file", data=samples.sample_wbs_csv(),
+                    file_name=samples.SAMPLE_WBS_FILENAME, mime="text/csv", key="dl_sample_wbs")
+dl2.download_button("Download sample CBS file", data=samples.sample_cbs_csv(),
+                    file_name=samples.SAMPLE_CBS_FILENAME, mime="text/csv", key="dl_sample_cbs")
 wbs_file = st.file_uploader("WBS file", type=["csv", "xlsx"], key="wbs_file")
 cbs_file = st.file_uploader("CBS file", type=["csv", "xlsx"], key="cbs_file")
 co_file = st.file_uploader("Change orders file (optional)", type=["csv", "xlsx"], key="co_file")

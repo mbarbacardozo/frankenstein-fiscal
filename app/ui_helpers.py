@@ -51,6 +51,26 @@ def format_metric(value: Optional[float], kind: str = "number") -> str:
     return f"{value:,.2f}"
 
 
+# Project type identifier -> human-readable label (Req 10.9, 11.9).
+PROJECT_TYPE_LABELS: dict[str, str] = {
+    "pipeline": "Pipeline",
+    "flowline": "Flowline",
+    "compressor_plant": "Compressor plant",
+    "separation_battery": "Separation battery",
+    "well_pad": "Well pad",
+}
+def project_type_label(type_id: str) -> str:
+    """Human-readable label for a project type identifier.
+    Unknown identifiers get underscores replaced by spaces and a capital first letter.
+    """
+    known = PROJECT_TYPE_LABELS.get(type_id)
+    if known is not None:
+        return known
+    text = str(type_id).replace("_", " ").strip()
+    return text[:1].upper() + text[1:]
+def show_load_demo_button(project_count: int) -> bool:
+    """The Home empty-state button is shown only when the session has no projects (Req 2.9, 2.10)."""
+    return project_count == 0
 def state_label(state: str) -> str:
     return STATE_LABELS.get(state, STATE_LABELS["undetermined"])
 

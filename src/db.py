@@ -704,6 +704,27 @@ def output_provenance(entry: Any) -> Optional[tuple[str, str]]:
     return str(provider), str(model_id)
 
 
+# Keys that mark a dict as one Output_Cache entry (diagnosis, photo check or site report).
+_ENTRY_MARKERS = ("text", "markdown", "visible_progress")
+def entries_missing_provenance(data: Any, _path: str = "") -> list[str]:
+    """Paths of the Output_Cache entries in `data` that lack `provider` or `model_id`.
+    `data` is the content of a diagnoses.json, photo_checks.json or site_reports.json
+    file (nested dicts and lists); an entry is any dict holding one of the entry
+    markers. An empty list means every entry records its provider and model (Req 13.9).
+    """
+    if hasattr(data, "get") and any(k in data for k in _ENTRY_MARKERS):
+        return [] if output_provenance(data) else [_path or "<root>"]
+    if hasattr(data, "items"):
+        out: list[str] = []
+        for key, value in data.items():
+            out += entries_missing_provenance(value, f"{_path}/{key}" if _path else str(key))
+        return out
+    if isinstance(data, (list, tuple)):
+        out = []
+        for i, value in enumerate(data):
+            out += entries_missing_provenance(value, f"{_path}[{i}]")
+        return out
+    return []
 def _freeze(obj: Any) -> Any:
     if isinstance(obj, dict):
         return MappingProxyType({k: _freeze(v) for k, v in obj.items()})

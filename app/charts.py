@@ -1,0 +1,119 @@
+"""Chart and table helpers for the project detail page (no Streamlit import).
+MODULE: charts
+PURPOSE: Build the S_Curve Plotly figure (PV, EV, AC, Status_Date marker and the
+         BAC_current step line) and the Change_Order table with its totals
+         (Req 11.5, 11.8, 25.9, 26.7, 26.8). Pure functions, unit-testable.
+AUTHOR: Frankenstein Fiscal team
+VERSION: 1.0
+"""
+from __future__ import annotations
+from dataclasses import dataclass
+from datetime import date
+from typing import Optional, Sequence
+import plotly.graph_objects as go
+from src import evm
+from src.evm import WeeklyPoint
+from src.models import ChangeOrderRecord
+from src.pv import ChangeOrderInput
+Y_AXIS_TITLE = "USD"
+# Message key and text shown instead of the chart with fewer than 2 snapshot dates (Req 26.8).
+MSG_NEED_SNAPSHOTS = "s_curve_need_snapshots"
+MESSAGES: dict[str, str] = {
+    MSG_NEED_SNAPSHOTS: ("Not enough history for an S-curve yet. Upload a weekly snapshots file "
+                         "or save progress reports to give the ghost something to plot."),
+}
+FLAG_IN_EFFECT = "in effect"
+FLAG_NOT_YET = "not yet in effect"
+FLAG_NOT_COUNTED = "not counted"
+@dataclass
+class SCurve:
+    """Either a figure or a message key (never both)."""
+    figure: Optional[go.Figure] = None
+    message_key: Optional[str] = None
+def bac_step_points(
+    bac_original: float,
+    change_orders: Sequence[ChangeOrderInput],
+    first: date,
+    last: date,
+) -> list[tuple[date, float]]:
+    """BAC_current at `first` and at each approved Change_Order date inside (first, last]."""
+    dates = sorted({c.date for c in change_orders
+                    if c.status == "approved" and first < c.date <= last})
+    return [(first, evm.bac_current(bac_original, change_orders, first))] + [
+        (d, evm.bac_current(bac_original, change_orders, d)) for d in dates]
+def build_s_curve_figure(
+    series: Sequence[WeeklyPoint],
+    status_date: date,
+    bac_steps: Sequence[tuple[date, float]],
+    pv_daily: Optional[Sequence[tuple[date, float]]] = None,
+) -> SCurve:
+    """S_Curve of cumulative PV, EV and AC in USD.
+    PV is drawn daily from `pv_daily` when given, otherwise at the snapshot dates.
+    EV and AC are drawn at the snapshot dates. BAC_current is a step line that
+    changes on each approved Change_Order date. With fewer than 2 snapshot
+    dates, returns a message key instead of a figure (Req 26.8).
+    """
+    if len({p.date for p in series}) < 2:
+        return SCurve(message_key=MSG_NEED_SNAPSHOTS)
+    fig = go.Figure()
+    pv_x, pv_y = ([d for d, _ in pv_daily], [v for _, v in pv_daily]) if pv_daily else (
+        [p.date for p in series], [p.pv for p in series])
+    fig.add_trace(go.Scatter(x=pv_x, y=pv_y, mode="lines", name="PV", line=dict(color="#8A8FA3")))
+    fig.add_trace(go.Scatter(x=[p.date for p in series], y=[p.ev for p in series],
+                             mode="lines+markers", name="EV", line=dict(color="#3DDC84")))
+    fig.add_trace(go.Scatter(x=[p.date for p in series], y=[p.ac for p in series],
+                             mode="lines+markers", name="AC", line=dict(color="#FF4D4D")))
+    if bac_steps:
+        last_x = max([p.date for p in series] + [d for d, _ in bac_steps] + [status_date])
+        xs = [d for d, _ in bac_steps]
+        ys = [v for _, v in bac_steps]
+        if xs[-1] < last_x:               # extend the last level to the end of the chart
+            xs.append(last_x)
+            ys.append(ys[-1])
+        fig.add_trace(go.Scatter(x=xs, y=ys, mode="lines", name="BAC (current)",
+                                 line=dict(color="#F5A623", dash="dash", shape="hv")))
+    iso = status_date.isoformat()
+    fig.add_shape(type="line", x0=iso, x1=iso, y0=0, y1=1, xref="x", yref="paper",
+                  line=dict(color="#FFFFFF", width=1, dash="dot"), name="status_date")
+    fig.add_annotation(x=iso, y=1, xref="x", yref="paper", text="Status date", showarrow=False,
+                       yanchor="bottom")
+    fig.update_layout(yaxis_title=Y_AXIS_TITLE, xaxis_title="Date", template="plotly_dark",
+                      legend=dict(orientation="h"), margin=dict(l=10, r=10, t=30, b=10))
+    return SCurve(figure=fig)
+@dataclass
+class ChangeOrderTable:
+    rows: list[dict]
+    bac_original: float
+    bac_current: float
+    approved_total: float            # approved orders in effect at the Status_Date (may be negative)
+    pending_total: float
+def change_order_flag(status: str, order_date: date, status_date: date) -> str:
+    """"in effect", "not yet in effect" (approved after the Status_Date) or "not counted" (pending)."""
+    if status == "pending":
+        return FLAG_NOT_COUNTED
+    return FLAG_IN_EFFECT if order_date <= status_date else FLAG_NOT_YET
+def change_order_table(
+    orders: Sequence[ChangeOrderRecord],
+    bac_original: float,
+    status_date: date,
+) -> ChangeOrderTable:
+    """Rows with a flag per order plus BAC_original, BAC_current, Approved_Total and Pending_Total."""
+    inputs = [ChangeOrderInput(amount=o.amount_usd, date=o.date, status=o.status, wbs_code=o.wbs_code)
+              for o in orders]
+    rows = [{
+        "co_id": o.co_id,
+        "wbs_code": o.wbs_code,
+        "description": o.description,
+        "amount_usd": o.amount_usd,
+        "status": o.status,
+        "date": o.date.isoformat(),
+        "flag": change_order_flag(o.status, o.date, status_date),
+    } for o in sorted(orders, key=lambda o: (o.date, o.co_id))]
+    return ChangeOrderTable(
+        rows=rows,
+        bac_original=bac_original,
+        bac_current=evm.bac_current(bac_original, inputs, status_date),
+        approved_total=sum(o.amount_usd for o in orders
+                           if o.status == "approved" and o.date <= status_date),
+        pending_total=sum(o.amount_usd for o in orders if o.status == "pending"),
+    )

@@ -434,6 +434,12 @@ Sequencing notes:
     - WBS and CBS upload, validation error list, "All amounts in USD" text next to the schema, a single "Load demo portfolio" action, progress indicator while matching, count per Confidence_Band, pending-matching message when the model fails to load, message when a project has no Work_Packages
     - Use only `src/` functions and `current_store()`
     - _Requirements: 1.4, 1.7, 1.12, 1.13, 2.1, 4.6, 4.7, 4.8, 4.9_
+  - [x] 6.12 Offer downloadable sample WBS and CBS files on the upload page (follow-up to 6.3)
+    - New `src/samples.py` with `sample_wbs_csv()` and `sample_cbs_csv()` (one synthetic project `SAMPLE-01`, written by `io.print_wbs` and `io.print_cbs`, CBS_Total equal to WBS_Total); two `st.download_button` widgets on `app/pages/1_Carga_de_proyecto.py` before the uploaders
+    - _Requirements: 1.32, 1.33, 1.34_
+  - [x] 6.13 Write unit tests for the Sample_Files (follow-up to 6.12)
+    - Both files parse and pass the Schema_Validator, the `project_id` is not a Demo_Portfolio id, no budget-total warning, ingestion into a fresh store succeeds, the output is deterministic
+    - _Requirements: 1.32, 1.33, 1.34_
 
   - [x] 6.4 Build `app/pages/2_Match_semantico.py`
     - Table with description, assigned package, Match_Score and band, filters by band and project, reassignment control limited to packages of the same project, manual flag display, visible Unmatched list, retry-matching action
@@ -483,7 +489,7 @@ Sequencing notes:
     - Metrics recomputed from the session store on every render
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 18.4_
 
-  - [ ] 7.3 Build `app/pages/3_Control_EVM.py` (detail view)
+  - [x] 7.3 Build `app/pages/3_Control_EVM.py` (detail view)
     - Project metrics, package table (budget, percent, PV, EV, AC, CPI, SPI), main variance driver, BAC_original split into the matched amount and the Unmatched amount
     - Leave clearly marked slots for the S_Curve chart and Change_Order list (wired in 7.7) and for the diagnosis (wired in 8.5)
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.7_
@@ -495,14 +501,21 @@ Sequencing notes:
   - [ ]* 7.5 Write unit tests for UI helpers
     - `format_metric` for `None`, zero and monetary values; empty-state condition
     - _Requirements: 8.5, 10.6, 10.8_
+  - [x] 7.9 Add the Home "Load demo portfolio" button and project type labels (follow-up to 7.2)
+    - `app/ui_helpers.py`: `PROJECT_TYPE_LABELS` and `project_type_label`; use it in the Dashboard table (and in the detail page header when 7.3 is built)
+    - `app/Home.py`: when the session has no projects, a primary "Load demo portfolio" button calls `demo.load_demo_portfolio(store)` and reruns; hidden when projects exist; the upload-page link stays
+    - _Requirements: 2.9, 2.10, 10.6, 10.9, 11.9_
+  - [x] 7.10 Write unit tests for type labels and the Home empty state (follow-up to 7.9)
+    - Known identifiers map to the labels of the glossary, an unknown identifier is humanized, no raw identifier with an underscore is produced for the 4 demo types; the empty-state button condition is true only for an empty store
+    - _Requirements: 2.9, 2.10, 10.9, 11.9_
 
-  - [ ] 7.6 Implement the S_Curve figure and Change_Order table helpers in `app/charts.py`
+  - [x] 7.6 Implement the S_Curve figure and Change_Order table helpers in `app/charts.py`
     - `build_s_curve_figure(series, status_date, bac_steps)`: Plotly lines for daily PV, EV and AC at snapshot dates, a vertical Status_Date marker, BAC_current as a step line changing on each approved Change_Order date, y-axis titled "USD"
     - `change_order_table(...)`: rows with `co_id`, `wbs_code`, `description`, `amount_usd`, `status`, `date` and a flag ("in effect", "not yet in effect" for approved orders after the Status_Date, "not counted" for pending), plus BAC_original, BAC_current, Approved_Total and Pending_Total
     - Return a message key instead of a figure when the project has fewer than 2 snapshot dates
     - _Requirements: 11.5, 11.7, 11.8, 25.9, 26.7, 26.8_
 
-  - [ ] 7.7 Wire the S_Curve and Change_Order list into the detail page
+  - [x] 7.7 Wire the S_Curve and Change_Order list into the detail page
     - In `app/pages/3_Control_EVM.py` fill the chart and Change_Order slots from `compute_weekly_series`, `pv_series` and `change_order_table`; show the message that tells the user to upload a Snapshot_File or save Progress_Reports when there are fewer than 2 snapshot dates
     - _Requirements: 11.5, 11.8, 25.9, 26.7, 26.8_
 
@@ -517,22 +530,22 @@ Sequencing notes:
     - Session_Rate_Limit counter per session
     - _Requirements: 12.10, 12.11, 13.5, 16.1, 16.2, 16.4, 16.7_
 
-  - [ ] 8.2 Implement `src/diagnosis.py`
+  - [x] 8.2 Implement `src/diagnosis.py`
     - `build_context` (drops Undefined_Metrics; includes allowed identifier numbers from WBS codes, package names and cost descriptions)
     - `extract_checked_numbers` limited to monetary amounts, percentages and CPI/SPI/TCPI; `validate_numbers` with rounding to displayed precision; `template_diagnosis`
     - `generate_diagnosis`: Output_Cache in Demo_Mode, otherwise LLM, validate, retry once, fall back to the template; never writes to the Data_Store
     - Prompt requires quoting only given numbers, ending with one action, in the selected language
     - _Requirements: 8.6, 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7, 12.9, 13.2, 13.6_
 
-  - [ ] 8.3 Write unit tests for the Diagnosis_Validator
+  - [x] 8.3 Write unit tests for the Diagnosis_Validator
     - One passing and one failing text; WBS codes like 3.2, kilometers and pipe sizes are ignored; identifier numbers from the context are allowed
     - _Requirements: 12.5, 12.6, 17.8_
 
-  - [ ] 8.4 Write property test for diagnosis number fidelity
+  - [x] 8.4 Write property test for diagnosis number fidelity
     - **Property 21: Diagnosis number fidelity**
     - **Validates: Requirements 12.5**
 
-  - [ ] 8.5 Wire the diagnosis into `app/pages/3_Control_EVM.py`
+  - [x] 8.5 Wire the diagnosis into `app/pages/3_Control_EVM.py`
     - Show the diagnosis, the "Precomputed demo output" label for cached content, "Regenerate" with the Session_Rate_Limit message, missing-credentials and authorization messages, template fallback with a retry-later message
     - _Requirements: 11.6, 12.1, 12.7, 12.8, 13.2, 13.4, 13.5, 13.6, 13.8, 16.4, 16.7_
 
@@ -545,12 +558,12 @@ Sequencing notes:
     - Missing credentials message, sanitized authorization error, rate limit stops live calls, Demo_Mode makes zero provider calls, retry then template fallback, for both providers
     - _Requirements: 12.6, 12.7, 13.5, 13.7, 16.4, 16.7_
 
-  - [ ] 8.8 Add BAC and Change_Order totals to the diagnosis context
+  - [x] 8.8 Add BAC and Change_Order totals to the diagnosis context
     - In `src/diagnosis.py` extend `build_context` with BAC_current, BAC_original, Approved_Total (possibly negative) and Pending_Total as money values computed by `evm.py`; the prompt and `template_diagnosis` use them; the validator compares money by absolute value so a deductive total written as a reduction matches
     - Rerun the diagnosis section of the Output_Cache script (8.6) after this change
     - _Requirements: 12.2, 12.5, 25.10_
 
-  - [ ] 8.9 Write unit tests for the diagnosis context with Change_Order totals
+  - [x] 8.9 Write unit tests for the diagnosis context with Change_Order totals
     - Approved_Total and Pending_Total present in the context as computed values; a text that quotes them passes; a text that quotes a different Change_Order amount fails; a negative Approved_Total passes when written as an absolute amount
     - _Requirements: 12.2, 12.5, 12.6, 17.8, 25.10_
 
@@ -565,7 +578,7 @@ Sequencing notes:
   - [x] 8.11 Write unit tests for both providers with mocked clients (follow-up to 8.10)
     - Provider selection (default `gemini`, `bedrock` by variable, unknown value rejected), missing credentials per provider, sanitized authorization and generic errors per provider with a secret value in the raw text, shared rate limit across providers, vision parsing for both, model id and provider returned, region default `us-east-2`, no credential value in any exception text; no network and no SDK client created
     - _Requirements: 12.12, 12.13, 12.14, 16.1, 16.7, 16.11, 17.9_
-  - [ ] 8.12 Record provider and model in the Output_Cache entries (follow-up to 8.10)
+  - [x] 8.12 Record provider and model in the Output_Cache entries (follow-up to 8.10)
     - In `scripts/generate_output_cache.py` (skeleton from 2.3) and the loader in `src/db.py`/`src/demo.py`, every cached diagnosis, photo check and site report keeps `provider` and `model_id`; the UI shows them next to the "Precomputed demo output" label
     - _Requirements: 13.9, 20.12, 20.14_
 - [ ] 9. Theme, i18n, Fiscal_Fantasma and friendly errors

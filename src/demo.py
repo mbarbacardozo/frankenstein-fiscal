@@ -69,6 +69,19 @@ def load_demo_portfolio(store: db.SessionStore) -> DemoLoadResult:
     return DemoLoadResult(ok=True, projects_loaded=loaded, warnings=photo_warnings())
 
 
+def cached_output_provenance(section: str, *path: str) -> Optional[tuple[str, str]]:
+    """(provider, model_id) of one Output_Cache entry, or None when the entry or the
+    fields are missing. `section` is "diagnoses", "photo_checks" or "site_reports";
+    `path` walks the nested keys, e.g. ("P03", "en"). The UI shows the pair next to
+    the "Precomputed demo output" label (Req 13.9).
+    """
+    try:
+        node: Any = db.load_demo_bundle().caches[section]
+        for key in path:
+            node = node[key]
+    except (db.DemoDataMissingError, OSError, ValueError, KeyError, TypeError, IndexError):
+        return None
+    return db.output_provenance(node)
 def demo_accuracy() -> Optional[dict[str, Any]]:
     """Measured accuracy figures of the bundled cache (accuracy.json), or None."""
     try:

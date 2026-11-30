@@ -97,6 +97,8 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 - **Threshold_Config**: The single configuration (`src/config.py`) that holds state thresholds, band limits, discrepancy margin, model names, the PV_Distribution, the Accuracy_Target and the abbreviation list of the Abbreviation_Normalizer.
 - **Status_Date**: The date at which PV is evaluated. The Demo_Portfolio Status_Date is 2026-11-30.
 - **Dashboard**: The portfolio view on `Home.py` with KPI cards per Project_State and a project list.
+- **Project_Type_Label**: The human-readable English name of a project type identifier (`pipeline` is "Pipeline", `flowline` is "Flowline", `compressor_plant` is "Compressor plant", `separation_battery` is "Separation battery", `well_pad` is "Well pad").
+- **Sample_Files**: The downloadable synthetic sample WBS_File and CBS_File offered on the upload page.
 - **Severity_Order**: The ordering Flatline, then Zombie, then Alive, then Undetermined; within a state, lower min(CPI, SPI) first.
 - **Project_Detail_View**: The per-project view with metrics, package table and diagnosis.
 - **LLM_Client**: The provider-agnostic wrapper in `src/llm.py` that exposes `generate_text` and `analyze_image`.
@@ -160,6 +162,9 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 29. THE Schema_Validator SHALL require that no two Cost_Items of the same project in a CBS_File have the same `code`, and IF a `code` is repeated within a project, THEN THE Schema_Validator SHALL reject the file and list each duplicated `code` with the project id and the row numbers where it appears (this makes the uniqueness rule of criterion 14 explicit for Cost_Items).
 30. THE Schema_Validator SHALL require that no two Work_Packages of the same project in a WBS_File have the same `wbs_code`, and IF a `wbs_code` is repeated within a project, THEN THE Schema_Validator SHALL reject the file and list each duplicated `wbs_code` with the project id and the row numbers where it appears.
 31. THE Schema_Validator SHALL accept the same `code` or `wbs_code` in two different projects.
+32. THE upload page SHALL offer a download of a sample WBS_File and a sample CBS_File (CSV), made of synthetic data only, so that a visitor can test an upload without preparing files.
+33. THE Sample_Files SHALL pass the Schema_Validator (including the BOQ hierarchy, the date and the duplicate-code rules), SHALL belong to one project whose `project_id` is not a Demo_Portfolio project id, and SHALL have equal CBS_Total and WBS_Total so that uploading both files raises no budget-total warning.
+34. THE Sample_Files SHALL be written by the File_Printer, so that they follow the fixed schema and column order of criteria 19 and 21.
 
 ### Requirement 2: Load the demo portfolio in one click [Tier 1]
 
@@ -175,6 +180,8 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 6. IF the files in `data/synthetic/` are missing, THEN THE Platform SHALL display a message that tells the user to run `python scripts/generate_synthetic.py`.
 7. WHEN the Demo_Portfolio is loaded, THE Platform SHALL set the Status_Date to the value stored with the dataset (2026-11-30).
 8. IF the Demo_Photo or its Photo_Metadata_File entry is missing, THEN THE Platform SHALL load the rest of the Demo_Portfolio and display a message that tells the user to add the photo to `data/photos/` and list it in the Photo_Metadata_File.
+9. IF the Data_Store of the current Session contains no projects, THEN THE Dashboard SHALL display a prominent "Load demo portfolio" button; WHEN the user activates it, THE Platform SHALL load the Demo_Portfolio as in criteria 2 to 4 and 7 and THE Dashboard SHALL show the loaded projects on the same page without a visit to the upload page.
+10. IF the Data_Store of the current Session contains at least one project, THEN THE Dashboard SHALL NOT display that prominent button (the upload page keeps its "Load demo portfolio" action, criterion 1).
 
 ### Requirement 3: Generate the synthetic demo dataset [Tier 1]
 
@@ -354,6 +361,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 6. THE Project_Detail_View SHALL display the project diagnosis defined in Requirement 12.
 7. THE Project_Detail_View SHALL display every monetary amount in USD with the label "USD", including the Plotly chart axis.
 8. THE Project_Detail_View SHALL display BAC_original, BAC_current at the Status_Date and the list of the Change_Orders of the project, marking each approved Change_Order dated after the Status_Date as not yet in effect and each pending Change_Order as not counted (Requirement 25).
+9. THE Dashboard and THE Project_Detail_View SHALL display the project type as a Project_Type_Label (for example "Compressor plant" for `compressor_plant`) and SHALL never show the raw type identifier; for a type identifier outside the known list, THE Platform SHALL show the identifier with underscores replaced by spaces and the first letter capitalized.
 
 ### Requirement 12: LLM diagnosis that quotes only computed numbers [Tier 1]
 

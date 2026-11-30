@@ -42,8 +42,9 @@ BEDROCK_TEXT_MODEL_ID: str = "amazon.nova-lite-v1:0"
 BEDROCK_VISION_MODEL_ID: str = "amazon.nova-lite-v1:0"
 BEDROCK_REGION_DEFAULT: str = "us-east-2"
 # Google Gemini (google-genai SDK), multimodal Flash model for text and image input
-GEMINI_TEXT_MODEL_ID: str = "gemini-2.5-flash"
-GEMINI_VISION_MODEL_ID: str = "gemini-2.5-flash"
+# gemini-2.5-flash returned 404 NOT_FOUND for this API key on 2026-11-29; gemini-3.5-flash answers.
+GEMINI_TEXT_MODEL_ID: str = "gemini-3.5-flash"
+GEMINI_VISION_MODEL_ID: str = "gemini-3.5-flash"
 
 # --- Dates ---
 DEFAULT_STATUS_DATE: date = date(2026, 11, 30)

@@ -16,8 +16,8 @@ import pandas as pd  # noqa: E402
 import streamlit as st  # noqa: E402
 
 from app import ui_helpers as ui  # noqa: E402
-from app.session import current_store, session_expired  # noqa: E402
-from src import portfolio  # noqa: E402
+from app.session import clear_session_expired, current_store, session_expired  # noqa: E402
+from src import demo, portfolio  # noqa: E402
 
 PAGES = Path(__file__).resolve().parent / "pages"
 UPLOAD_PAGE = "pages/1_Carga_de_proyecto.py"
@@ -35,6 +35,15 @@ if session_expired():
 
 rows = portfolio.portfolio_rows(store)  # recomputed on every render
 
+if ui.show_load_demo_button(len(rows)):
+    if st.button("Load demo portfolio", type="primary", key="home_load_demo",
+                 use_container_width=True):
+        result = demo.load_demo_portfolio(store)
+        if result.ok:
+            clear_session_expired()
+            st.rerun()
+        else:
+            st.error(result.error)
 if not rows:
     st.info("The crypt is empty. Load the demo portfolio or upload your own WBS and CBS "
             "to wake up some projects.")
@@ -64,7 +73,7 @@ ordered = ui.sort_by_severity(rows)
 table = pd.DataFrame([{
     "Project": r.project_id,
     "Name": r.name,
-    "Type": r.type,
+    "Type": ui.project_type_label(r.type),
     "State": f"{ui.state_icon(r.state)} {ui.state_label(r.state)}",
     "CPI": ui.format_metric(r.cpi, "index"),
     "SPI": ui.format_metric(r.spi, "index"),
