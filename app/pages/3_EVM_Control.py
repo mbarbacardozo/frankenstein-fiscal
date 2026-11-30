@@ -85,7 +85,7 @@ def _page() -> None:
             "AC": ui.format_metric(r.ac, "money"),
             "CPI": ui.format_metric(r.cpi, "index"),
             "SPI": ui.format_metric(r.spi, "index"),
-        } for r in view.packages]), use_container_width=True, hide_index=True)
+        } for r in view.packages]), width="stretch", hide_index=True)
         d = view.driver
         st.markdown(t("ev.driver", lang, code=d.code, name=d.name,
                       cv=ui.format_metric(d.cv, "money")))
@@ -142,7 +142,7 @@ def _page() -> None:
         curve = charts.build_s_curve_figure(data.weekly, view.project.status_date, steps,
                                             data.pv_daily, lang=lang)
         if curve.figure is not None:
-            st.plotly_chart(curve.figure, use_container_width=True)
+            st.plotly_chart(curve.figure, width="stretch")
         else:
             st.info(t("ev.need_snapshots", lang))
         st.subheader(t("ev.co_header", lang))
@@ -159,7 +159,7 @@ def _page() -> None:
                 "co_id": r["co_id"], "wbs_code": r["wbs_code"], "description": r["description"],
                 "amount_usd": r["amount_usd"], "status": r["status"], "date": r["date"],
                 "flag": t(flag_keys[r["flag"]], lang) if lang != "en" else r["flag"],
-            } for r in table.rows]), use_container_width=True, hide_index=True)
+            } for r in table.rows]), width="stretch", hide_index=True)
             st.caption(t("ev.co_note", lang))
         else:
             st.caption(t("ev.co_none", lang))

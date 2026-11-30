@@ -13,7 +13,7 @@ import re
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, Literal, Mapping, Optional, Sequence
-from src import db, llm
+from src import config, db, llm
 from src.models import DiscrepancyInfo, PackageMetrics, ProjectMetrics, ProjectRecord
 Kind = Literal["money", "percent", "index"]
 Source = Literal["cache", "llm", "template"]
@@ -389,7 +389,7 @@ def generate_diagnosis(
     prompt = build_prompt(context, language)
     for _ in range(max(1, attempts)):
         try:
-            raw = llm.generate_text(prompt, language, max_tokens=400)
+            raw = llm.generate_text(prompt, language, max_tokens=config.DIAGNOSIS_MAX_TOKENS)
         except llm.LLMCredentialsMissingError as exc:
             return DiagnosisResult(template, "template", notice="no_credentials", message=str(exc))
         except llm.LLMAuthError as exc:

@@ -47,6 +47,9 @@ BEDROCK_REGION_DEFAULT: str = "us-east-2"
 # gemini-2.5-flash returned 404 NOT_FOUND for this API key on 2026-11-29; gemini-3.5-flash answers.
 GEMINI_TEXT_MODEL_ID: str = "gemini-3.5-flash"
 GEMINI_VISION_MODEL_ID: str = "gemini-3.5-flash"
+GEMINI_TIMEOUT_SECONDS: float = 60.0   # per request; the first failed run waited over 2 minutes
+GEMINI_THINKING_BUDGET: int = 0       # thinking off: a thinking level made calls hit HTTP 504
+DIAGNOSIS_MAX_TOKENS: int = 1024
 
 # --- Dates ---
 DEFAULT_STATUS_DATE: date = date(2026, 11, 30)

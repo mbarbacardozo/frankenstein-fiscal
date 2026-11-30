@@ -75,7 +75,7 @@ with chrome.page_guard(lang):
             t("mt.col_band", lang): BAND_LABELS[r.band],
             t("mt.col_manual", lang): t("mt.manual", lang) if r.manual else "",
             t("mt.col_top3", lang): r.candidates_text,
-        } for r in rows]), use_container_width=True, hide_index=True)
+        } for r in rows]), width="stretch", hide_index=True)
     else:
         st.info(t("mt.no_rows", lang))
     st.subheader(t("mt.unmatched_header", lang))
@@ -87,7 +87,7 @@ with chrome.page_guard(lang):
             t("mt.col_description", lang): r.description,
             t("mt.col_score", lang): round(r.score, 2),
             t("mt.col_top3", lang): r.candidates_text} for r in unmatched]),
-            use_container_width=True, hide_index=True)
+            width="stretch", hide_index=True)
     else:
         st.success(t("mt.unmatched_none", lang))
     st.subheader(t("mt.reassign_header", lang))

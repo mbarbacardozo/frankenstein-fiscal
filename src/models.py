@@ -136,33 +136,41 @@ class ProjectMetrics:
 
 @dataclass
 class ProgressReportRecord:
+    """One Progress_Report. Append-only: db.py has no update or delete for it (Req 22.2, 22.5)."""
     work_package_id: int
     report_date: date
     percent_complete: float
     comment: str = ""
-    photo_path: Optional[str] = None  # relative path only
+    photo_path: Optional[str] = None  # original file name or repo-relative path, never absolute
+    photo_data: Optional[bytes] = None  # uploaded photo kept in the session database
+    reported_by: str = "Guest"
+    reported_role: Optional[str] = None
     id: Optional[int] = None
-
-
 @dataclass
 class VisionResult:
     visible_progress: float
     description: str
-
-
 @dataclass
 class DiscrepancyInfo:
     reported_percent: float
     visible_progress: float
     difference: float
     flagged: bool
-
-
 @dataclass
 class PhotoCheckRecord:
-    visible_progress: float
-    description: str
-    discrepancy_flagged: bool
+    """A stored photo check: linked to a Progress_Report, or to a Work_Package directly
+    (inspection page). `pending` marks a check that failed and must be retried; it has no
+    visible_progress, model or provider."""
+    reported_percent: Optional[float] = None
+    visible_progress: Optional[float] = None
+    description: str = ""
+    discrepancy_flagged: bool = False
     progress_report_id: Optional[int] = None
     work_package_id: Optional[int] = None
+    model_id: Optional[str] = None
+    provider: Optional[str] = None
+    pending: bool = False
+    source: str = "llm"                  # "llm" or "cache"
+    photo_path: Optional[str] = None
+    photo_data: Optional[bytes] = None
     id: Optional[int] = None

@@ -26,7 +26,7 @@ def _page() -> None:
     rows = portfolio.portfolio_rows(store)  # recomputed on every render
     if ui.show_load_demo_button(len(rows)):
         if st.button(t("common.load_demo", lang), type="primary", key="home_load_demo",
-                     use_container_width=True):
+                     width="stretch"):
             result = demo.load_demo_portfolio(store)
             if result.ok:
                 clear_session_expired()
@@ -73,7 +73,7 @@ def _page() -> None:
         "EAC": ui.format_metric(r.eac, "money"),
         "BAC": ui.format_metric(r.bac, "money"),
     } for r in ordered])
-    event = st.dataframe(table, use_container_width=True, hide_index=True,
+    event = st.dataframe(table, width="stretch", hide_index=True,
                          on_select="rerun", selection_mode="single-row", key="project_table")
     selected = event.selection.rows if event is not None else []
     if selected:

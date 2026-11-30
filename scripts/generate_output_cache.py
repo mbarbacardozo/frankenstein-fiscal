@@ -3,8 +3,16 @@ Run:  python scripts/generate_output_cache.py --section diagnoses
 Writes JSON files to data/synthetic/cache/, keyed by project_id:
   diagnoses.json    {project_id: {"es": entry, "en": entry}}
                     entry = {"text", "provider", "model_id"}
-  photo_checks.json {project_id: {wbs_code: entry}}   (task 2.3, on hold)
-  site_reports.json {project_id: {"es": entry, ...}}  (task 14.3)
+  photo_checks.json {project_id: {wbs_code: entry}}
+                    entry = {"visible_progress", "description", "reported_percent",
+                             "discrepancy_flagged", "file", "label", "provider", "model_id"}
+  site_reports.json {project_id: {"es": entry, "en": entry}}
+                    entry = {"markdown", "period_start", "period_end", "provider", "model_id"}
+Commands (each is resumable, rate limited and stops cleanly on a quota error):
+  python scripts/generate_output_cache.py --section diagnoses
+  python scripts/generate_output_cache.py --section photo_checks
+  python scripts/generate_output_cache.py --section site_reports
+  python scripts/generate_output_cache.py --section <name> --status   (no network)
 Every entry records the `provider` and the `model_id` that produced it
 (Req 13.9); a file with an entry that lacks either field is never written.
 Credentials come only from the environment or .streamlit/secrets.toml and are
@@ -194,9 +202,161 @@ def generate_diagnoses(
         raise CacheError(f"No valid diagnosis for: {', '.join(failures)}. The finished entries "
                          "were saved; run the script again to resume.")
     return written
-# Section generators are registered here. `photo_checks` is added in task 2.3 (on hold until the
-# provider credentials exist) and `site_reports` in task 14.3.
-SECTIONS: dict[str, Callable[..., Any]] = {"diagnoses": generate_diagnoses}
+# --- photo_checks (task 2.3) ------------------------------------------------------------------
+# Integrity rule (Req 20.12, 20.14): the cached visible_progress is the real output of the
+# vision model; the Photo_Metadata_File `visible_progress` (human ground truth) is never read here.
+
+def _photo_targets(store) -> list[dict]:
+    """One target per Demo_Photo: project, package, reported percent and image path."""
+    from src import vision
+    projects = {p.project_id: p for p in _demo_projects(store)}
+    targets = []
+    for meta in vision.load_photo_metadata():
+        project = projects.get(str(meta.get("project_id")))
+        if project is None:
+            continue
+        wp = next((w for w in db.get_work_packages(store, project.id)
+                   if w.wbs_code == str(meta.get("wbs_code"))), None)
+        if wp is None:
+            continue
+        targets.append({"project_id": project.project_id, "wbs_code": wp.wbs_code,
+                        "wbs_name": wp.wbs_name, "scope": wp.scope_description,
+                        "reported_percent": float(wp.percent_complete),
+                        "file": str(meta["file"]), "path": vision.PHOTOS_DIR / str(meta["file"])})
+    return targets
+
+
+def _is_valid_photo_entry(data: Any, target: dict) -> bool:
+    from src import vision
+    try:
+        entry = data[target["project_id"]][target["wbs_code"]]
+    except (KeyError, TypeError):
+        return False
+    if not isinstance(entry, dict) or db.entries_missing_provenance(entry):
+        return False
+    visible = vision.valid_progress(entry.get("visible_progress"))
+    if visible is None or entry.get("reported_percent") != target["reported_percent"]:
+        return False
+    return bool(entry.get("discrepancy_flagged")) == vision.is_discrepancy(target["reported_percent"], visible)
+
+
+def _default_analyze(image: bytes, target: dict):
+    from src import llm, vision
+    llm.reset_rate_limit()    # the per-session limit protects visitors, not this offline script
+    return vision.check_photo_live(image, target["reported_percent"], target["wbs_code"],
+                                   target["wbs_name"], target["scope"])
+
+
+def _demo_store(name: str):
+    from src import demo
+    store = db.get_store(name)[0]
+    loaded = demo.load_demo_portfolio(store)
+    if not loaded.ok:
+        raise CacheError(loaded.error)
+    return store
+
+
+def pending_photo_checks(cache_dir: Path = CACHE_DIR) -> list[str]:
+    """Demo photos ("P03/3.2") without a valid cached check. No network, no writes."""
+    targets = _photo_targets(_demo_store("output-cache-status"))
+    data = _existing(cache_dir / SECTION_FILES["photo_checks"])
+    return [f"{t['project_id']}/{t['wbs_code']}" for t in targets if not _is_valid_photo_entry(data, t)]
+
+
+def generate_photo_checks(
+    languages: Sequence[str] = LANGUAGES,      # unused: photo checks have no language
+    *,
+    force: bool = False,
+    cache_dir: Path = CACHE_DIR,
+    analyze: Optional[Callable[[bytes, dict], Any]] = None,
+    pause: float = PAUSE_SECONDS,
+    attempts: int = ATTEMPTS,
+    out: Callable[[str], None] = print,
+) -> Path:
+    """Real vision checks of every Demo_Photo, resumable and `pause` seconds apart.
+    The file is saved after every entry. On a quota error the finished entries are kept
+    and QuotaReached reports what is left; any other failure is retried `attempts` times.
+    """
+    analyze = analyze or _default_analyze
+    store = _demo_store("output-cache-photos")
+    targets = _photo_targets(store)
+    if not targets:
+        raise CacheError("No Demo_Photo matches a demo Work_Package. Check data/photos/metadata.json.")
+    path = cache_dir / SECTION_FILES["photo_checks"]
+    data: dict[str, Any] = _existing(path)
+    first_call, quota_hit, failures, consecutive = True, False, [], 0
+    for target in targets:
+        key = f"{target['project_id']}/{target['wbs_code']}"
+        if quota_hit or (_is_valid_photo_entry(data, target) and not force):
+            continue
+        if consecutive >= MAX_CONSECUTIVE_FAILURES:
+            failures.append(key)
+            continue
+        try:
+            image = Path(target["path"]).read_bytes()
+        except OSError:
+            failures.append(key)
+            out(f"{key}: photo file {target['file']} not found")
+            continue
+        done = False
+        for attempt in range(1, attempts + 1):
+            if not first_call and pause:
+                time.sleep(pause)
+            first_call = False
+            check = analyze(image, target)
+            if check.status == "ok" and check.provider and check.model_id:
+                data.setdefault(target["project_id"], {})[target["wbs_code"]] = {
+                    "visible_progress": check.visible_progress,
+                    "description": check.description,
+                    "reported_percent": target["reported_percent"],
+                    "discrepancy_flagged": bool(check.discrepancy),
+                    "file": target["file"],
+                    "label": "Synthetic demo scenario",
+                    "provider": check.provider,
+                    "model_id": check.model_id,
+                }
+                write_section("photo_checks", data, cache_dir)
+                out(f"{key}: ok, visible {check.visible_progress:g} vs reported "
+                    f"{target['reported_percent']:g} ({check.provider} / {check.model_id})")
+                done = True
+                break
+            if check.status == "rate_limit":
+                quota_hit = True
+                out(f"{key}: provider quota reached")
+                break
+            if check.status in ("no_credentials", "unsupported"):
+                write_section("photo_checks", data, cache_dir)
+                raise CacheError(f"{key}: {check.message}")
+            out(f"{key}: attempt {attempt} gave {check.status}")
+        if quota_hit:
+            continue
+        consecutive = 0 if done else consecutive + 1
+        if not done:
+            failures.append(key)
+            if consecutive == MAX_CONSECUTIVE_FAILURES:
+                out("Provider keeps failing (outage). Skipping the remaining calls.")
+    written = write_section("photo_checks", data, cache_dir)
+    remaining = [f"{t['project_id']}/{t['wbs_code']}" for t in targets
+                 if not _is_valid_photo_entry(data, t)]
+    if quota_hit:
+        raise QuotaReached(f"Provider quota reached. {len(targets) - len(remaining)} of {len(targets)} "
+                           f"photo checks are saved; {len(remaining)} remain ({', '.join(remaining)}). "
+                           "Wait for the quota to reset and run the same command again.")
+    if failures:
+        raise CacheError(f"No valid photo check for: {', '.join(failures)}. The finished entries "
+                         "were saved; run the script again to resume.")
+    return written
+
+
+# Section generators are registered here; `site_reports` is added in task 14.3.
+SECTIONS: dict[str, Callable[..., Any]] = {"diagnoses": generate_diagnoses,
+                                           "photo_checks": generate_photo_checks}
+PENDING: dict[str, Callable[..., list[str]]] = {
+    "diagnoses": lambda languages: pending_diagnoses(languages),
+    "photo_checks": lambda languages: pending_photo_checks(),
+}
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Generate the Output_Cache of the Demo_Portfolio.")
     parser.add_argument("--section", choices=sorted(SECTION_FILES), required=True)
@@ -206,18 +366,22 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--pause", type=float, default=PAUSE_SECONDS,
                         help=f"seconds between provider calls (minimum {MIN_PAUSE_SECONDS:g})")
     parser.add_argument("--status", action="store_true",
-                        help="list the diagnoses still missing and exit (no network calls)")
+                        help="list the entries still missing and exit (no network calls)")
     args = parser.parse_args(argv)
+    import logging
+    logging.basicConfig(level=logging.WARNING, format="%(name)s: %(message)s")  # real cause of each failed call
     if args.status:
-        if args.section != "diagnoses":
-            print("ERROR: --status only supports --section diagnoses.", file=sys.stderr)
+        pending = PENDING.get(args.section)
+        if pending is None:
+            print(f"ERROR: the {args.section!r} section is not implemented yet.", file=sys.stderr)
             return 2
         try:
-            missing = pending_diagnoses(tuple(args.languages))
+            missing = pending(tuple(args.languages))
         except CacheError as exc:
             print(f"ERROR: {exc}", file=sys.stderr)
             return 1
-        print(f"{len(missing)} diagnoses missing" + (f": {', '.join(missing)}" if missing else ""))
+        label = args.section.replace("_", " ")
+        print(f"{len(missing)} {label} missing" + (f": {', '.join(missing)}" if missing else ""))
         return 0
     if args.pause < MIN_PAUSE_SECONDS:
         print(f"ERROR: --pause must be at least {MIN_PAUSE_SECONDS:g} seconds.", file=sys.stderr)

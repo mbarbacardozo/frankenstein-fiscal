@@ -86,7 +86,7 @@ def header(lang: str, page_key: str) -> None:
         f"<div><div class='ff-welcome'>{_escape(t('profile.welcome', lang, name=who.name))}</div>"
         + (f"<div class='ff-role'>{_escape(role)}</div>" if role else "")
         + "</div></div>", unsafe_allow_html=True)
-    if right.button(t("profile.change", lang), key="change_profile", use_container_width=True):
+    if right.button(t("profile.change", lang), key="change_profile", width="stretch"):
         _clear_profile()
         if page_key != "dashboard":
             try:
@@ -109,8 +109,8 @@ def profile_gate(lang: str) -> None:
                                 format_func=lambda r: t(f"role.{r}", lang), key="profile_role")
             c1, c2 = st.columns(2)
             go = c1.form_submit_button(t("profile.continue", lang), type="primary",
-                                       use_container_width=True)
-            skip = c2.form_submit_button(t("profile.skip", lang), use_container_width=True)
+                                       width="stretch")
+            skip = c2.form_submit_button(t("profile.skip", lang), width="stretch")
     if skip:
         _set_profile(profile_rules.GUEST)
         st.rerun()
@@ -146,7 +146,7 @@ def project_card(row, lang: str, detail_page: str) -> None:
             f"aria-valuenow='{percent}'><span style='width:{percent}%;background:{color}'></span></div>"
             f"<div class='ff-bar-label'>{_escape(t('board.progress', lang))}: {label}</div>"
             f"<div class='ff-stats'>{stats}</div>", unsafe_allow_html=True)
-        if st.button(t("board.view", lang), key=f"view::{row.project_id}", use_container_width=True):
+        if st.button(t("board.view", lang), key=f"view::{row.project_id}", width="stretch"):
             st.session_state["selected_project"] = row.project_id
             st.switch_page(detail_page)
 def fiscal_fantasma(page_key: str, lang: str) -> None:

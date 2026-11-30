@@ -31,6 +31,8 @@ from src.models import (
     SnapshotRecord,
     CostItemRecord,
     MatchRecord,
+    PhotoCheckRecord,
+    ProgressReportRecord,
     ProjectRecord,
     WorkPackageRecord,
 )
@@ -124,7 +126,10 @@ CREATE TABLE IF NOT EXISTS progress_reports (
     report_date      TEXT NOT NULL,
     percent_complete REAL NOT NULL,
     comment          TEXT NOT NULL DEFAULT '',
-    photo_path       TEXT
+    photo_path       TEXT,
+    photo_data       BLOB,
+    reported_by      TEXT NOT NULL DEFAULT 'Guest',
+    reported_role    TEXT
 );
 -- progress_report_id and work_package_id are a nullable pair enforced in
 -- application code. model_id records the vision model behind a cached or
@@ -140,7 +145,10 @@ CREATE TABLE IF NOT EXISTS photo_checks (
     discrepancy_flagged INTEGER NOT NULL DEFAULT 0,
     model_id            TEXT,
     pending             INTEGER NOT NULL DEFAULT 0,
-    provider            TEXT
+    provider            TEXT,
+    source              TEXT NOT NULL DEFAULT 'llm',
+    photo_path          TEXT,
+    photo_data          BLOB
 );
 CREATE INDEX IF NOT EXISTS idx_wp_project ON work_packages(project_id);
 CREATE INDEX IF NOT EXISTS idx_cbs_project ON cbs_rows(project_id);
@@ -554,6 +562,127 @@ def get_snapshots(store: SessionStore, project_id: int) -> list[SnapshotRecord]:
                        actual_percent=r[4], actual_cost_usd=r[5])
         for r in rows
     ]
+
+
+# --- Progress_Reports (append-only) and photo checks (Req 20.3, 21.4, 22) ---------------------------
+# There is deliberately no update or delete function for a Progress_Report.
+
+def _check_relative(path: Optional[str]) -> None:
+    if path and (Path(path).is_absolute() or re.match(r"^[A-Za-z]:", path)):
+        raise ValueError("photo_path must be a file name or a repository-relative path")
+
+
+def save_progress_report(store: SessionStore, report: ProgressReportRecord) -> int:
+    """Append one Progress_Report and return its id. Joins an outer transaction."""
+    _check_relative(report.photo_path)
+    def _do(c: sqlite3.Connection) -> int:
+        cur = c.execute(
+            """INSERT INTO progress_reports (work_package_id, report_date, percent_complete,
+                   comment, photo_path, photo_data, reported_by, reported_role)
+               VALUES (?,?,?,?,?,?,?,?)""",
+            (report.work_package_id, _d(report.report_date), float(report.percent_complete),
+             report.comment or "", report.photo_path, report.photo_data,
+             report.reported_by or "Guest", report.reported_role))
+        return int(cur.lastrowid)
+    return run_in_transaction(store, _do)
+
+
+def set_package_percent(store: SessionStore, work_package_id: int, percent: float) -> None:
+    """Set a Work_Package percent complete (used only by a saved Progress_Report)."""
+    run_in_transaction(store, lambda c: c.execute(
+        "UPDATE work_packages SET percent_complete = ? WHERE id = ?", (float(percent), work_package_id)))
+
+
+_PR_COLS = """pr.id, pr.work_package_id, pr.report_date, pr.percent_complete, pr.comment,
+              pr.photo_path, pr.photo_data, pr.reported_by, pr.reported_role"""
+
+
+def _report_from_row(r: tuple) -> ProgressReportRecord:
+    return ProgressReportRecord(
+        id=r[0], work_package_id=r[1], report_date=date.fromisoformat(r[2]),
+        percent_complete=r[3], comment=r[4], photo_path=r[5], photo_data=r[6],
+        reported_by=r[7], reported_role=r[8])
+
+
+def list_progress_reports(store: SessionStore, project_id: Optional[int] = None,
+                          work_package_id: Optional[int] = None) -> list[ProgressReportRecord]:
+    """Report_History, newest first (report date, then insertion order), optionally filtered."""
+    sql = (f"SELECT {_PR_COLS} FROM progress_reports pr "
+           "JOIN work_packages w ON w.id = pr.work_package_id WHERE 1=1")
+    args: list[Any] = []
+    if project_id is not None:
+        sql += " AND w.project_id = ?"
+        args.append(project_id)
+    if work_package_id is not None:
+        sql += " AND pr.work_package_id = ?"
+        args.append(work_package_id)
+    sql += " ORDER BY pr.report_date DESC, pr.id DESC"
+    with store.lock:
+        rows = store.conn.execute(sql, args).fetchall()
+    return [_report_from_row(r) for r in rows]
+
+
+def save_photo_check(store: SessionStore, check: PhotoCheckRecord) -> int:
+    """Store one photo check (linked to a report or to a Work_Package) and return its id."""
+    if check.progress_report_id is None and check.work_package_id is None:
+        raise ValueError("A photo check needs a progress_report_id or a work_package_id")
+    _check_relative(check.photo_path)
+    def _do(c: sqlite3.Connection) -> int:
+        cur = c.execute(
+            """INSERT INTO photo_checks (progress_report_id, work_package_id, reported_percent,
+                   visible_progress, description, discrepancy_flagged, model_id, pending,
+                   provider, source, photo_path, photo_data)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+            (check.progress_report_id, check.work_package_id, check.reported_percent,
+             check.visible_progress, check.description or "", int(bool(check.discrepancy_flagged)),
+             check.model_id, int(bool(check.pending)), check.provider, check.source or "llm",
+             check.photo_path, check.photo_data))
+        return int(cur.lastrowid)
+    return run_in_transaction(store, _do)
+
+
+def mark_photo_check_pending(store: SessionStore, *, progress_report_id: Optional[int] = None,
+                             work_package_id: Optional[int] = None,
+                             reported_percent: Optional[float] = None,
+                             photo_path: Optional[str] = None,
+                             photo_data: Optional[bytes] = None) -> int:
+    """Record a failed check as pending (Req 21.10); the photo is kept with it."""
+    return save_photo_check(store, PhotoCheckRecord(
+        reported_percent=reported_percent, progress_report_id=progress_report_id,
+        work_package_id=work_package_id, pending=True, photo_path=photo_path,
+        photo_data=photo_data))
+
+
+def get_photo_checks(store: SessionStore, project_id: Optional[int] = None, *,
+                     work_package_id: Optional[int] = None,
+                     progress_report_id: Optional[int] = None) -> list[PhotoCheckRecord]:
+    """Photo checks, newest first. The Work_Package of a report-linked check is the report's."""
+    sql = """SELECT pc.id, pc.progress_report_id, COALESCE(pc.work_package_id, pr.work_package_id),
+                    pc.reported_percent, pc.visible_progress, pc.description,
+                    pc.discrepancy_flagged, pc.model_id, pc.provider, pc.pending, pc.source,
+                    pc.photo_path, pc.photo_data
+             FROM photo_checks pc
+             LEFT JOIN progress_reports pr ON pr.id = pc.progress_report_id
+             JOIN work_packages w ON w.id = COALESCE(pc.work_package_id, pr.work_package_id)
+             WHERE 1=1"""
+    args: list[Any] = []
+    if project_id is not None:
+        sql += " AND w.project_id = ?"
+        args.append(project_id)
+    if work_package_id is not None:
+        sql += " AND w.id = ?"
+        args.append(work_package_id)
+    if progress_report_id is not None:
+        sql += " AND pc.progress_report_id = ?"
+        args.append(progress_report_id)
+    sql += " ORDER BY pc.id DESC"
+    with store.lock:
+        rows = store.conn.execute(sql, args).fetchall()
+    return [PhotoCheckRecord(
+        id=r[0], progress_report_id=r[1], work_package_id=r[2], reported_percent=r[3],
+        visible_progress=r[4], description=r[5], discrepancy_flagged=bool(r[6]), model_id=r[7],
+        provider=r[8], pending=bool(r[9]), source=r[10], photo_path=r[11], photo_data=r[12])
+        for r in rows]
 
 
 def _project_from_row(r: tuple) -> ProjectRecord:

@@ -15,8 +15,10 @@ in error messages.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
+import time
 from dataclasses import dataclass
 from typing import Any, Callable, Optional
 
@@ -34,6 +36,7 @@ _AUTH_ERROR_CODES = {
 }
 _GEMINI_AUTH_STATUSES = {"PERMISSION_DENIED", "UNAUTHENTICATED"}
 _RATE_KEY = "_llm_live_calls"
+logger = logging.getLogger("src.llm")
 
 # Fallback counter used when no Streamlit session is available (tests, scripts).
 _fallback_calls = 0
@@ -84,6 +87,32 @@ class LLMCallInfo:
 
     provider: str
     model_id: str
+
+
+@dataclass
+class LLMFailure:
+    """Why one live call failed. Holds no key, prompt or provider message text."""
+
+    provider: str
+    model_id: str
+    exc_class: str
+    http_code: Optional[int]
+    status: Optional[str]
+    finish_reason: Optional[str]
+    empty_text: bool
+    elapsed_s: float
+    output_tokens: Optional[int] = None
+    thought_tokens: Optional[int] = None
+
+    def summary(self) -> str:
+        return (f"provider={self.provider} model={self.model_id} exc={self.exc_class} "
+                f"http={self.http_code} status={self.status} finish_reason={self.finish_reason} "
+                f"empty_text={self.empty_text} output_tokens={self.output_tokens} "
+                f"thought_tokens={self.thought_tokens} elapsed={self.elapsed_s:.1f}s")
+
+
+class _EmptyResponse(Exception):
+    """The provider answered but no text could be read (reason in the call metadata)."""
 
 
 @dataclass
@@ -221,14 +250,24 @@ def _make_bedrock_client() -> Any:
 def _make_gemini_client() -> Any:
     key = resolve_gemini_key()
     from google import genai
+    from google.genai import types
 
-    return genai.Client(api_key=key)
+    return genai.Client(
+        api_key=key,
+        http_options=types.HttpOptions(timeout=int(config.GEMINI_TIMEOUT_SECONDS * 1000)),
+    )
 
 
 bedrock_client_factory: Callable[[], Any] = _make_bedrock_client
 gemini_client_factory: Callable[[], Any] = _make_gemini_client
 
 _last_call: Optional[LLMCallInfo] = None
+_last_failure: Optional["LLMFailure"] = None
+
+
+def last_failure() -> Optional["LLMFailure"]:
+    """Diagnostics of the latest failed live call (no key, no prompt)."""
+    return _last_failure
 
 
 def last_call_info() -> Optional[LLMCallInfo]:
@@ -267,6 +306,41 @@ def _bedrock_complete(client: Any, model_id: str, system: Optional[str], text: s
     return "".join(p.get("text", "") for p in parts).strip()
 
 
+# Metadata of the latest Gemini response, read by _run to log a failure.
+_call_meta: dict = {}
+
+
+def _gemini_thinking_config(model_id: str) -> dict:
+    """Thinking off (budget 0) so thinking tokens never consume max_output_tokens.
+
+    Measured 2026-11-30 on gemini-3.5-flash: with a thinking level, or with no
+    thinking config, even a two-word prompt ran into the server deadline (HTTP 504
+    DEADLINE_EXCEEDED after ~40-60 s); with thinking_budget=0 it answered at once.
+    """
+    return {"thinking_budget": config.GEMINI_THINKING_BUDGET}
+
+
+def _gemini_text(response: Any) -> str:
+    """Visible answer text: ``response.text``, else the non-thought text parts of the candidates."""
+    text = ""
+    try:
+        text = response.text or ""
+    except Exception:  # noqa: BLE001  (the SDK raises on some multi-part or blocked responses)
+        text = ""
+    if text.strip():
+        return text.strip()
+    pieces: list[str] = []
+    for cand in getattr(response, "candidates", None) or []:
+        content = getattr(cand, "content", None)
+        for part in getattr(content, "parts", None) or []:
+            if getattr(part, "thought", False):
+                continue
+            value = getattr(part, "text", None)
+            if value:
+                pieces.append(value)
+    return "".join(pieces).strip()
+
+
 def _gemini_complete(client: Any, model_id: str, system: Optional[str], text: str,
                      image: Optional[bytes], max_tokens: int) -> str:
     parts: list = []
@@ -276,14 +350,25 @@ def _gemini_complete(client: Any, model_id: str, system: Optional[str], text: st
     cfg: dict = {
         "max_output_tokens": max_tokens,
         "temperature": 0.2,
-        "thinking_config": {"thinking_budget": 0},
+        "thinking_config": _gemini_thinking_config(model_id),
     }
     if system:
         cfg["system_instruction"] = system
     response = client.models.generate_content(
         model=model_id, contents=[{"role": "user", "parts": parts}], config=cfg
     )
-    return (response.text or "").strip()
+    out = _gemini_text(response)
+    cands = getattr(response, "candidates", None) or []
+    reason = getattr(cands[0], "finish_reason", None) if cands else None
+    usage = getattr(response, "usage_metadata", None)
+    _call_meta.update(
+        finish_reason=getattr(reason, "name", None) or (str(reason) if reason is not None else None),
+        output_tokens=getattr(usage, "candidates_token_count", None),
+        thought_tokens=getattr(usage, "thoughts_token_count", None),
+    )
+    if not out:
+        raise _EmptyResponse()
+    return out
 
 
 def _is_auth_error(provider: str, exc: Exception) -> bool:
@@ -323,11 +408,25 @@ def _run(system: Optional[str], text: str, image: Optional[bytes], max_tokens: i
         client = bedrock_client_factory()
         complete = _bedrock_complete
     _consume_call()
+    global _last_failure
+    _call_meta.clear()
+    started = time.monotonic()
     try:
         out = complete(client, model_id, system, text, image, max_tokens)
     except LLMError:
         raise
     except Exception as exc:  # sanitized: never surface raw error text
+        _last_failure = LLMFailure(
+            provider=provider, model_id=model_id, exc_class=type(exc).__name__,
+            http_code=getattr(exc, "code", None) if isinstance(getattr(exc, "code", None), int) else None,
+            status=str(getattr(exc, "status", "") or "") or None,
+            finish_reason=_call_meta.get("finish_reason"),
+            empty_text=isinstance(exc, _EmptyResponse),
+            elapsed_s=time.monotonic() - started,
+            output_tokens=_call_meta.get("output_tokens"),
+            thought_tokens=_call_meta.get("thought_tokens"),
+        )
+        logger.warning("LLM call failed: %s", _last_failure.summary())
         if _is_auth_error(provider, exc):
             raise LLMAuthError(MSG_AUTH) from None
         if _is_quota_error(provider, exc):
