@@ -11,7 +11,7 @@ This design follows the two-tier sequencing fixed in requirements.md and in the 
 
 Within each tier, components are grouped so that Tier 2 modules depend only on stable Tier 1 interfaces (`src/evm.py`, `src/db.py`, `src/llm.py`), never the reverse. A reviewer can read this document top to bottom and build Tier 1 completely before opening the Tier 2 sections.
 
-Design decisions carry over the non-negotiables from steering: the LLM never computes a number (AH-03/AH-04), only synthetic data ships in the repo (AH-05), credentials never enter source or logs (AH-06/AH-07), and the demo must run with the Embedding_Model unloaded and with zero Bedrock calls (tech.md memory and cost constraints).
+Design decisions carry over the non-negotiables from steering: the LLM never computes a number (AH-03/AH-04), only synthetic data ships in the repo (AH-05), credentials never enter source or logs (AH-06/AH-07), and the demo must run with the Embedding_Model unloaded and with zero LLM provider calls (tech.md memory and cost constraints).
 
 The revised requirements (owner decisions on the budget and schedule structure, steering section "Real-world budget and schedule structure") change the core of the model. These design decisions apply throughout this document:
 
@@ -68,6 +68,7 @@ graph TB
 
     subgraph "External"
         BEDROCK["Amazon Bedrock (bedrock-runtime, Converse API)"]
+        GEMINI["Google Gemini (google-genai SDK)"]
         ST["sentence-transformers (CPU)"]
     end
 
@@ -98,6 +99,7 @@ graph TB
     DIAG -. demo projects .-> SYN
     VISION -. demo projects .-> SYN
     LLM --> BEDROCK
+    LLM --> GEMINI
     DB --> SQLITE
     SYN -. "copied into the session DB on Load demo portfolio" .-> DB
     VISION --> PHOTOS
@@ -150,7 +152,7 @@ graph LR
 ### Tier 1 components
 
 **`src/config.py` — Threshold_Config**
-Single source of truth for: state thresholds (0.95, 0.85, 1.15), confidence band limits (0.80, 0.60), discrepancy margin (15), Session_Rate_Limit, `MAX_SESSIONS` (20), `SESSION_TTL_SECONDS` (1800), `SESSION_DB_MODE` ("memory" or "file"), Embedding_Model name, Bedrock provider/model identifiers, Status_Date default, `PV_DISTRIBUTION` (`linear` default), `TOP3_ACCURACY_TARGET` (0.85, never lowered) and the abbreviation list. Plain module-level constants or a frozen dataclass, imported everywhere else instead of literals.
+Single source of truth for: state thresholds (0.95, 0.85, 1.15), confidence band limits (0.80, 0.60), discrepancy margin (15), Session_Rate_Limit, `MAX_SESSIONS` (20), `SESSION_TTL_SECONDS` (1800), `SESSION_DB_MODE` ("memory" or "file"), Embedding_Model name, `LLM_PROVIDER` default (`gemini`; accepted `bedrock`, `gemini`), Bedrock and Gemini model identifiers, `BEDROCK_REGION_DEFAULT` (`us-east-2`), Status_Date default, `PV_DISTRIBUTION` (`linear` default), `TOP3_ACCURACY_TARGET` (0.85, never lowered) and the abbreviation list. Plain module-level constants or a frozen dataclass, imported everywhere else instead of literals.
 
 ```python
 @dataclass(frozen=True)
@@ -396,12 +398,18 @@ def template_diagnosis(context: dict, language: str) -> str: ...
 ```
 `extract_checked_numbers` returns only three kinds of numbers: monetary amounts (a number with `$`, `USD` or `US$`, or a magnitude suffix such as M/MM/million/millones), percentages (a number followed by `%`), and EVM indices (a number directly after the labels CPI, SPI or TCPI). All other numbers are out of scope and never cause a rejection: WBS codes such as 3.2, kilometers, pipe sizes in inches, dates and counts. `validate_numbers` checks each in-scope number, rounded to the displayed precision of its kind (money 0 decimals, percent 0 decimals, index 2 decimals), against the rounded values of the same kind in `context`. A number is also accepted if it appears as a numeric token in any entry of `context["identifiers"]` (WBS codes, package names and cost descriptions passed in the context). Change_Order totals (`approved_total`, possibly negative, and `pending_total`) are money values in the context; money comparison uses the absolute value, so a text that writes a deductive total as "a reduction of USD 40,000" matches the context value -40,000 (Req 12.2). The same validator is used for the site report (Req 23.9, 23.13). `generate_diagnosis` calls `llm.generate_text`, validates, retries once on failure, then falls back to `template_diagnosis` (Req 12.6/12.7). Undefined metrics are dropped from `context` before it reaches the LLM (Req 8.6).
 
-**`src/llm.py` — LLM_Client (Bedrock_Provider behind one interface)**
+**`src/llm.py` â€” LLM_Client (two providers behind one interface)**
 ```python
 def generate_text(prompt: str, language: str, max_tokens: int = 400) -> str: ...
-def analyze_image(image_bytes: bytes, prompt: str) -> VisionResult: ...
+def analyze_image(image_bytes: bytes, prompt: str) -> LLMVisionResult: ...   # visible_progress, description, provider, model_id
+def active_provider() -> str: ...          # "gemini" | "bedrock"
+def last_call_info() -> LLMCallInfo | None  # provider and model_id of the latest text call
 ```
-Implemented with `boto3` `bedrock-runtime` Converse API. Credentials resolved only from `os.environ` / `st.secrets` (Req 16.1). Provider/model ids come from `Threshold_Config` (Req 12.11). Authorization errors are caught and re-raised as a `LLMAuthError` with a sanitized message (no key values, no raw AWS error text) (Req 16.7).
+`LLM_PROVIDER` is read from `os.environ` / `st.secrets` and falls back to `config.LLM_PROVIDER` (`gemini`). Any other value raises `LLMConfigError` naming the accepted values (Req 12.12). Two private adapters implement one internal contract `complete(model_id, system, parts, max_tokens) -> str`:
+- **Bedrock adapter:** `boto3` `bedrock-runtime` Converse API, model `config.BEDROCK_*_MODEL_ID` (`amazon.nova-lite-v1:0`), region from `AWS_REGION` (default `us-east-2`), credentials `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` (+ optional `AWS_SESSION_TOKEN`).
+- **Gemini adapter:** `google-genai` SDK (`genai.Client(api_key=...)`, `client.models.generate_content`), model `config.GEMINI_TEXT_MODEL_ID` / `GEMINI_VISION_MODEL_ID` (a multimodal Flash model), image sent as an inline `Part.from_bytes`, system text as `system_instruction`; credential `GEMINI_API_KEY`. The SDK is imported lazily inside the adapter.
+
+Everything else is shared and provider-neutral: the Session_Rate_Limit counter (one counter, consumed before any call), the vision-response parser (`_parse_vision`), the sanitized error classes (`LLMCredentialsMissingError`, `LLMAuthError`, `LLMRateLimitError`, `LLMCallError`, `LLMConfigError`) and the client factories (`client_factory` per provider, overridable in tests). Each adapter maps its SDK failures to the shared classes by error code or HTTP status (401/403, `PERMISSION_DENIED`, `UNAUTHENTICATED`, `API_KEY_INVALID`, AWS access errors become `LLMAuthError`); the raw exception text is never kept. No credential value is logged or placed in any message (Req 16.11). The Diagnosis_Validator and the Site_Report validation sit above the LLM_Client and are unchanged (Req 12.13). Each result carries `provider` and `model_id` (Req 12.14), which the cache script stores in the Output_Cache.
 
 **`src/i18n.py` — i18n_Dictionary**
 ```python
@@ -463,7 +471,7 @@ def render_html(report: SiteReport) -> str: ...
 
 **`scripts/generate_caches.py` — Embedding_Cache.** Builds embedding texts with `package_embedding_text` and `item_embedding_text` (the same functions as the live Matcher), embeds on CPU, computes top-1 and Top3_Candidates per Cost_Item, bands from `band_for_score`, then `compute_accuracy` against the ground truth. Writes `embeddings.npz`, `matches.json` (one record per Cost_Item with code, score, band and candidates), `accuracy.json` (`n`, `top1`, `top3`, `target`, `meets_target`) and the README accuracy block. Prints the shortfall when `top3 < target`.
 
-**`scripts/generate_output_cache.py` — Output_Cache.** Diagnoses (es, en) use the new context (BAC_original, BAC_current, Approved_Total, Pending_Total). Photo checks call the real Bedrock vision model and store `model_id` (task 2.3 stays on hold until credentials exist). Site reports follow in Tier 2.
+**`scripts/generate_output_cache.py` — Output_Cache.** Diagnoses (es, en) use the new context (BAC_original, BAC_current, Approved_Total, Pending_Total). Every entry in `diagnoses.json`, `photo_checks.json` and `site_reports.json` stores `provider` and `model_id` (Req 13.9). Photo checks call the real vision model of the selected provider (task 2.3 stays on hold until credentials of that provider exist). Site reports follow in Tier 2.
 
 ## Data Models
 
@@ -563,7 +571,8 @@ erDiagram
         float visible_progress "AI estimate"
         string description
         bool discrepancy_flagged
-        string model_id "Bedrock vision model that produced the result"
+        string model_id "vision model that produced the result"
+        string provider "bedrock or gemini"
     }
 ```
 
@@ -574,7 +583,7 @@ Notes:
 - `MATCH` has one row per Cost_Item (top-1 or the manual choice). `MATCH_CANDIDATE` keeps the 3 ranked candidates and scores for the Match page. A manual reassignment sets `MATCH.work_package_code` and `manual = 1` and leaves the candidates unchanged.
 - `CHANGE_ORDER` and `WEEKLY_SNAPSHOT` have unique keys (`project_id`, `co_id`) and (`project_id`, `wbs_code`, `snapshot_date`). `WEEKLY_SNAPSHOT` is insert-only: `db.py` has no update or delete for it (Req 26.4).
 - A `PROGRESS_REPORT` appends one `WEEKLY_SNAPSHOT` dated on the report date, with the reported percent and the previous cost carried forward (0 without an earlier snapshot). The report has no cost field.
-- `PHOTO_CHECK.model_id` records the model that produced the visible-progress estimate (Req 20.12, 20.14). It is null only for a pending check.
+- `PHOTO_CHECK.model_id` and `PHOTO_CHECK.provider` record the model and provider that produced the visible-progress estimate (Req 20.12, 20.14). It is null only for a pending check.
 - EVM metrics (`PV`, `EV`, `AC`, `CPI`, ...), `BAC_current` and the weekly series are **not stored**; they are always derived on read by `evm.py` and `pv.py` from `WORK_PACKAGE`, `CBS_ROW`, `MATCH`, `CHANGE_ORDER` and `WEEKLY_SNAPSHOT`, so there is no stale-metric risk after a reassignment or a new Progress_Report.
 - `WORK_PACKAGE.percent_complete` equals the `actual_percent` of the latest snapshot of that package (Req 26.3, 26.10). The upload validator enforces it, and `submit_progress_report` updates both in one transaction.
 - `MATCH.manual` persists a user reassignment across re-matching runs (Req 6.4).
@@ -591,7 +600,7 @@ Notes:
 | 14.5 rollback on failed write | `run_in_transaction` on the session's store |
 | 14.6 exclude `data/app.db` from version control | No `data/app.db` exists. Keep it in `.gitignore` as a safeguard |
 
-File-level records (not in SQLite, read-only and shared by all sessions, loaded once per process as immutable data): `Embedding_Cache` (`data/synthetic/cache/embeddings.npz`, `matches.json` with one record per Cost_Item holding the top-1 code, score, band and Top3_Candidates, and `accuracy.json` with `n`, `top1`, `top3`, `target`, `meets_target`) and `Output_Cache` (`data/synthetic/cache/diagnoses.json`, `photo_checks.json`, `site_reports.json`), keyed by `project_id` (+ `wbs_code` for photo checks). `Photo_Metadata_File` (`data/photos/metadata.json`) is a flat list of `{file, source, license, ai_generated, project_id, wbs_code, visible_progress, reported_progress, description}`. Here `visible_progress` is the human expert ground-truth estimate and `reported_progress` is the synthetic contractor report. The Dataset_Generator copies `reported_progress` unchanged into the linked Work_Package `percent_complete` (project ids P01-P10; P01, P03, P05, P07 match the metadata). Each `photo_checks.json` entry stores the real Bedrock vision model output (AI `visible_progress`, description, `model_id`, `discrepancy_flagged`). The cache generation script calls the real vision model and never copies the metadata `visible_progress` into the cache (Req 20.12, 20.14). The inspection page shows the AI Visible_Progress next to the human ground-truth estimate, and the Discrepancy is computed from the AI value against the reported percent.
+File-level records (not in SQLite, read-only and shared by all sessions, loaded once per process as immutable data): `Embedding_Cache` (`data/synthetic/cache/embeddings.npz`, `matches.json` with one record per Cost_Item holding the top-1 code, score, band and Top3_Candidates, and `accuracy.json` with `n`, `top1`, `top3`, `target`, `meets_target`) and `Output_Cache` (`data/synthetic/cache/diagnoses.json`, `photo_checks.json`, `site_reports.json`), keyed by `project_id` (+ `wbs_code` for photo checks); every entry carries `provider` and `model_id`. `Photo_Metadata_File` (`data/photos/metadata.json`) is a flat list of `{file, source, license, ai_generated, project_id, wbs_code, visible_progress, reported_progress, description}`. Here `visible_progress` is the human expert ground-truth estimate and `reported_progress` is the synthetic contractor report. The Dataset_Generator copies `reported_progress` unchanged into the linked Work_Package `percent_complete` (project ids P01-P10; P01, P03, P05, P07 match the metadata). Each `photo_checks.json` entry stores the real vision model output (AI `visible_progress`, description, `provider`, `model_id`, `discrepancy_flagged`). The cache generation script calls the real vision model and never copies the metadata `visible_progress` into the cache (Req 20.12, 20.14). The inspection page shows the AI Visible_Progress next to the human ground-truth estimate, and the Discrepancy is computed from the AI value against the reported percent.
 
 **Synthetic demo labeling (Req 15.12, 20.15).** While Demo_Mode is active, every page that shows Demo_Portfolio data, and every demo photo check, carries the label "Synthetic demo scenario". The label is an i18n key rendered by a shared helper in `app/chrome.py`.
 
@@ -847,7 +856,8 @@ File-level records (not in SQLite, read-only and shared by all sessions, loaded 
 | LLM call fails or times out (diagnosis, photo check, site report) | Fall back to template-based output; message to retry/regenerate later | 12.7, 20.10, 23.11 |
 | Session_Rate_Limit reached | Stop live calls for the session; message to use cached demo content or start a new session | 13.5 |
 | Output_Cache entry missing for a demo item | Show template-based output; message to run cache generation script | 13.6 |
-| Bedrock authorization error | Message to check credentials/IAM permission; never show credential values or raw error text | 16.7 |
+| LLM provider authorization error (Bedrock or Gemini) | Message to check credentials/provider permission; never show credential values or raw error text | 16.7 |
+| Unknown `LLM_PROVIDER` value | Configuration error naming the accepted values (`bedrock`, `gemini`) | 12.12 |
 | LLM_Credentials missing when a live call is requested | Message to set credentials or use the demo portfolio | 16.4 |
 | Data_Store write fails | Roll back via `run_in_transaction` on that session's store; keep earlier data; message to retry | 14.5 |
 | Session store lost (idle TTL eviction, LRU eviction at capacity, server restart or reconnect with a new session) | `current_store()` creates a new empty store and shows a friendly message: the session timed out and its uploads were cleared; use "Load demo portfolio" or upload the files again. Other sessions are unaffected | 14.2, 15.9, 15.11 |
@@ -862,7 +872,7 @@ File-level records (not in SQLite, read-only and shared by all sessions, loaded 
 
 ## Testing Strategy
 
-**Unit tests** (pytest) cover concrete examples, UI wiring and infrastructure/configuration checks that are not meaningfully input-varying: file-format acceptance (Req 1.1, 1.12, 1.13), demo portfolio load scenarios (Req 2), dataset generator output on the fixed seed (Req 3), match-page filtering and progress display (Req 4.6-4.8, 5.5-5.7), demo-mode cache routing and rate limiting (Req 13), Data_Store schema creation and rollback (Req 14), theme/ghost/empty-state text (Req 15), secrets handling and repo scans for committed credentials or `data/app.db` (Req 16), deployment file presence (Req 18), and — for Tier 2 — the inspection/progress-report/site-report orchestration flows with a mocked `LLM_Client` (Req 20-24 non-property ACs). Every EVM_Engine function additionally has hand-computed unit tests (Req 7.8) and explicit threshold-boundary unit tests at 0.95, 0.85 and 1.15 (Req 9.12).
+**Unit tests** (pytest) cover concrete examples, UI wiring and infrastructure/configuration checks that are not meaningfully input-varying: file-format acceptance (Req 1.1, 1.12, 1.13), demo portfolio load scenarios (Req 2), dataset generator output on the fixed seed (Req 3), match-page filtering and progress display (Req 4.6-4.8, 5.5-5.7), demo-mode cache routing and rate limiting (Req 13), Data_Store schema creation and rollback (Req 14), theme/ghost/empty-state text (Req 15), secrets handling and repo scans for committed credentials or `data/app.db` (Req 16), deployment file presence (Req 18), and — for Tier 2 — the inspection/progress-report/site-report orchestration flows with a mocked `LLM_Client` (both providers are tested only through fake SDK clients) (Req 20-24 non-property ACs). Every EVM_Engine function additionally has hand-computed unit tests (Req 7.8) and explicit threshold-boundary unit tests at 0.95, 0.85 and 1.15 (Req 9.12).
 
 **Required vs optional tests (6-day build scope).**
 

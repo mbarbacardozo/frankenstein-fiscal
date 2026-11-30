@@ -33,10 +33,17 @@ SESSION_DB_MODE: str = "memory"    # "memory" (default) or "file"
 # --- Embeddings (local, CPU, never a paid API) ---
 EMBEDDING_MODEL_NAME: str = "paraphrase-multilingual-MiniLM-L12-v2"
 
-# --- LLM provider (Amazon Bedrock, Converse API) ---
-LLM_PROVIDER: str = "bedrock"
+# --- LLM provider: "gemini" (default for now) or "bedrock" ---
+# Override at run time with the LLM_PROVIDER environment variable or Streamlit secret.
+LLM_PROVIDERS: tuple[str, ...] = ("bedrock", "gemini")
+LLM_PROVIDER: str = "gemini"
+# Amazon Bedrock (Converse API)
 BEDROCK_TEXT_MODEL_ID: str = "amazon.nova-lite-v1:0"
 BEDROCK_VISION_MODEL_ID: str = "amazon.nova-lite-v1:0"
+BEDROCK_REGION_DEFAULT: str = "us-east-2"
+# Google Gemini (google-genai SDK), multimodal Flash model for text and image input
+GEMINI_TEXT_MODEL_ID: str = "gemini-2.5-flash"
+GEMINI_VISION_MODEL_ID: str = "gemini-2.5-flash"
 
 # --- Dates ---
 DEFAULT_STATUS_DATE: date = date(2026, 11, 30)

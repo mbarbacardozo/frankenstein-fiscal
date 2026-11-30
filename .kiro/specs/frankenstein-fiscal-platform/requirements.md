@@ -16,7 +16,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 - **Tier 1 (priority):** modules 1, 2 and 3, the diagnosis text, the dashboard, the synthetic dataset, and the cross-cutting needs that these depend on (data store, theme, i18n, demo mode, tests, deployment). Tier 1 must work end to end first.
 - **Tier 2 (after Tier 1):** modules 4, 5 and 6. Tier 2 starts only when Tier 1 works end to end (SDD Contract, section 5).
 
-**Governing rules.** Steering files in `.kiro/steering` take precedence over this document. The LLM never computes numbers and never sets progress or cost values. Only synthetic data is allowed in the repository. All monetary amounts are in USD. The LLM provider is Amazon Bedrock, reached only through the provider-agnostic interface in `src/llm.py`.
+**Governing rules.** Steering files in `.kiro/steering` take precedence over this document. The LLM never computes numbers and never sets progress or cost values. Only synthetic data is allowed in the repository. All monetary amounts are in USD. The LLM provider is chosen with `LLM_PROVIDER` (`gemini` by default for now, `bedrock` once the AWS account is activated) and is reached only through the provider-agnostic interface in `src/llm.py`.
 
 **Confirmed assumptions** (confirmed in review):
 
@@ -100,8 +100,10 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 - **Severity_Order**: The ordering Flatline, then Zombie, then Alive, then Undetermined; within a state, lower min(CPI, SPI) first.
 - **Project_Detail_View**: The per-project view with metrics, package table and diagnosis.
 - **LLM_Client**: The provider-agnostic wrapper in `src/llm.py` that exposes `generate_text` and `analyze_image`.
-- **Bedrock_Provider**: The Amazon Bedrock implementation behind the LLM_Client; the provider and model identifiers are set in the Threshold_Config.
-- **LLM_Credentials**: The AWS access key id, secret access key and region of an IAM user whose policy allows only `bedrock:InvokeModel`. LLM_Credentials come only from environment variables or Streamlit secrets.
+- **LLM_Provider**: The model service behind the LLM_Client, selected by the `LLM_PROVIDER` setting: `bedrock` or `gemini`. The default is `gemini` until the AWS account has Bedrock activated.
+- **Bedrock_Provider**: The Amazon Bedrock implementation of the LLM_Provider (Converse API, model `amazon.nova-lite-v1:0`, region from `AWS_REGION`, default `us-east-2`); the model identifiers are set in the Threshold_Config.
+- **Gemini_Provider**: The Google Gemini implementation of the LLM_Provider (`google-genai` SDK, a multimodal Flash model set in the Threshold_Config) for text and image input.
+- **LLM_Credentials**: The credentials of the selected LLM_Provider. For `bedrock`: the AWS access key id, secret access key and region of an IAM user whose policy allows only `bedrock:InvokeModel`. For `gemini`: the `GEMINI_API_KEY`. LLM_Credentials come only from environment variables or Streamlit secrets.
 - **Diagnosis_Generator**: The component that produces the one-paragraph project diagnosis.
 - **Diagnosis_Validator**: The component that checks that every monetary amount, percentage and EVM index (CPI, SPI, TCPI) in a generated text appears in its input context, and that accepts any number that appears in the WBS codes, package names or cost descriptions passed in that context. The Diagnosis_Validator does not check other numbers, such as WBS codes, kilometers or pipe sizes.
 - **Output_Cache**: Precomputed LLM outputs (diagnoses, photo checks, site reports) in `data/synthetic/cache/`, stored next to the Embedding_Cache.
@@ -359,7 +361,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 
 #### Acceptance Criteria
 
-1. WHEN the user opens the Project_Detail_View of a project outside Demo_Mode, THE Diagnosis_Generator SHALL produce one paragraph of diagnosis through the LLM_Client, which calls the Bedrock_Provider.
+1. WHEN the user opens the Project_Detail_View of a project outside Demo_Mode, THE Diagnosis_Generator SHALL produce one paragraph of diagnosis through the LLM_Client, which calls the selected LLM_Provider.
 2. THE Diagnosis_Generator SHALL pass to the LLM_Client the Project_State, CPI, SPI, EAC, BAC_current, BAC_original, the Approved_Total and the Pending_Total (all amounts in USD, the Approved_Total possibly negative), the main variance driver package, and any photo Discrepancy, all computed by Python; the Change_Order totals are computed values subject to the Diagnosis_Validator number rules of criteria 5 and 6.
 3. THE Diagnosis_Generator SHALL instruct the LLM_Client to quote only the numbers provided and to end with one concrete recommended action.
 4. THE Diagnosis_Generator SHALL produce the diagnosis in the UI language selected by the user (Spanish or English).
@@ -369,7 +371,10 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 8. WHEN the user presses "Regenerate", THE Diagnosis_Generator SHALL create a new diagnosis through the LLM_Client, subject to the Session_Rate_Limit.
 9. THE Diagnosis_Generator SHALL not change any progress, cost or metric value stored in the Data_Store.
 10. THE LLM_Client SHALL expose the two operations `generate_text` and `analyze_image`, and the Diagnosis_Generator SHALL call the LLM_Client only through these operations.
-11. THE LLM_Client SHALL read the provider name and model identifiers from the Threshold_Config, so that a change of provider requires a configuration change only.
+11. THE LLM_Client SHALL read the provider name (`LLM_PROVIDER`, from the environment or Streamlit secrets, with the Threshold_Config default `gemini`) and the model identifiers from the Threshold_Config, so that a change of provider requires a configuration change only.
+12. THE LLM_Client SHALL support two LLM_Providers behind the same two operations `generate_text` and `analyze_image`: `bedrock` (Amazon Bedrock Converse API, `amazon.nova-lite-v1:0`, `AWS_REGION` default `us-east-2`) and `gemini` (`google-genai` SDK, `GEMINI_API_KEY`, a multimodal Flash model). WHEN `LLM_PROVIDER` holds any other value, THE LLM_Client SHALL raise a configuration error that names the accepted values.
+13. THE LLM_Client SHALL apply the same Session_Rate_Limit, the same sanitized error classes and the same vision-response parsing to both LLM_Providers, and THE Diagnosis_Validator and the Site_Report validation SHALL apply to the output of both without change.
+14. THE LLM_Client SHALL report, with each text or vision result, the provider name and model identifier that produced it.
 
 ### Requirement 13: Demo mode and live-call protection [Tier 1]
 
@@ -383,8 +388,9 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 4. WHEN the user presses "Regenerate", THE Platform SHALL make a live LLM call for the selected item.
 5. WHEN a session reaches the Session_Rate_Limit, THE Platform SHALL stop live LLM calls for that session and display a message that tells the user to continue with the cached demo content or to start a new session.
 6. IF an Output_Cache entry is missing for a Demo_Portfolio item, THEN THE Platform SHALL display the template-based output and a message that tells the user to run the cache generation script.
-7. WHILE Demo_Mode is active and the Output_Cache and the Embedding_Cache are complete, THE Platform SHALL operate all Tier 1 pages without LLM_Credentials and without any call to the Bedrock_Provider.
+7. WHILE Demo_Mode is active and the Output_Cache and the Embedding_Cache are complete, THE Platform SHALL operate all Tier 1 pages without LLM_Credentials and without any call to an LLM_Provider.
 8. THE Platform SHALL label cached content with "Precomputed demo output".
+9. THE Output_Cache SHALL record the `provider` and the `model_id` that produced every cached output (diagnosis, photo check and site report), and THE Platform SHALL show them next to the "Precomputed demo output" label.
 
 ### Requirement 14: Shared SQLite Data_Store [Tier 1]
 
@@ -431,16 +437,17 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 
 #### Acceptance Criteria
 
-1. THE LLM_Client SHALL read the LLM_Credentials (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`) only from environment variables or from Streamlit secrets.
+1. THE LLM_Client SHALL read the LLM_Credentials of the selected LLM_Provider (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `AWS_REGION` for `bedrock`; `GEMINI_API_KEY` for `gemini`) only from environment variables or from Streamlit secrets.
 2. THE Platform SHALL contain no LLM_Credentials in source code, logs, committed files or the user interface.
 3. THE Platform SHALL provide `.env.example` with placeholder values for the LLM_Credentials and exclude `.env` and `.streamlit/secrets.toml` from version control.
 4. IF the LLM_Credentials are missing and a live LLM call is requested, THEN THE Platform SHALL display a message that tells the user to set the credentials in the environment or in Streamlit secrets, or to use the demo portfolio.
 5. THE Platform SHALL read thresholds, band limits, the discrepancy margin, the rate limit, the LLM provider name and the model names from the Threshold_Config.
-6. THE project documentation SHALL state that the LLM_Credentials belong to an IAM user whose policy allows only the action `bedrock:InvokeModel`.
-7. IF a Bedrock_Provider call returns an authorization error, THEN THE Platform SHALL display a message that tells the user to check the credentials and the IAM permission, without displaying the credential values or the raw error text.
-8. WHILE Demo_Mode is active for a project, THE Platform SHALL make no call to the Bedrock_Provider for that project.
+6. THE project documentation SHALL state that the Bedrock LLM_Credentials belong to an IAM user whose policy allows only the action `bedrock:InvokeModel`, and that the Gemini key is read only from `GEMINI_API_KEY`.
+7. IF a call to an LLM_Provider returns an authorization error, THEN THE Platform SHALL display a message that tells the user to check the credentials and the provider permission, without displaying the credential values or the raw error text.
+8. WHILE Demo_Mode is active for a project, THE Platform SHALL make no call to an LLM_Provider for that project.
 9. THE repository SHALL contain only synthetic data.
 10. THE Platform SHALL not store absolute local file paths in committed files or in the Data_Store.
+11. THE LLM_Client SHALL never write a credential value (AWS keys, session token, `GEMINI_API_KEY`) to logs, exception messages or the user interface, for either LLM_Provider.
 
 ### Requirement 17: Automated tests [Tier 1]
 
@@ -456,7 +463,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 6. THE repository SHALL contain unit tests for the Schema_Validator that cover each error type in Requirement 1.
 7. THE repository SHALL contain a test that checks the Dataset_Generator output against the counts in Requirement 3 (10 projects, at least 1 Alive, at least 2 Flatline, at least 3 Zombie, P03 Flatline), computed with BAC_current.
 8. THE repository SHALL contain a test for the Diagnosis_Validator in Requirement 12 with one passing text and one failing text, where the failing text contains a monetary amount, percentage or EVM index (CPI, SPI, TCPI) that is not in the input context, and the passing text contains a WBS code, kilometers or a pipe size that the Diagnosis_Validator does not check.
-9. WHEN the command `pytest -q` runs, THE test suite SHALL run without live LLM calls, without LLM_Credentials and without network access.
+9. WHEN the command `pytest -q` runs, THE test suite SHALL run without live LLM calls, without LLM_Credentials and without network access, and both LLM_Providers SHALL be exercised only through mocked clients.
 10. THE repository SHALL contain a test that loads the Demo_Portfolio and asserts that the Embedding_Model is not loaded (Requirement 19).
 11. THE repository SHALL contain a test that checks that the Embedding_Cache has one match record for every Demo_Portfolio Cost_Item (Requirement 19).
 12. THE repository SHALL contain a test that checks that the Dataset_Generator sets the `percent_complete` of each Demo_Photo-linked Work_Package equal to the `reported_progress` in the Photo_Metadata_File, without requiring a Discrepancy for every photo (Requirement 3).
@@ -571,7 +578,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 #### Acceptance Criteria
 
 1. THE Platform SHALL allow the user to select a photo and a linked Work_Package on the inspection page.
-2. WHEN the user submits a photo for analysis outside Demo_Mode, THE Vision_Analyzer SHALL send the photo through the `analyze_image` operation of the LLM_Client (Bedrock_Provider) and return a description of visible progress and a Visible_Progress estimate from 0 to 100.
+2. WHEN the user submits a photo for analysis outside Demo_Mode, THE Vision_Analyzer SHALL send the photo through the `analyze_image` operation of the LLM_Client and return a description of visible progress and a Visible_Progress estimate from 0 to 100.
 3. THE Vision_Analyzer SHALL store the description, the Visible_Progress and the linked photo metadata in the Data_Store.
 4. WHEN the Visible_Progress is more than 15 percentage points below the reported percent complete of the linked Work_Package, THE Platform SHALL flag a Discrepancy.
 5. WHEN the Visible_Progress is 15 or fewer percentage points below the reported percent complete, or above it, THE Platform SHALL not flag a Discrepancy.
@@ -581,9 +588,9 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 9. WHILE Demo_Mode is active for the project of the demo photo, THE Platform SHALL show the photo check result from the Output_Cache.
 10. IF the LLM_Client call fails or the photo format is unsupported, THEN THE Platform SHALL keep the photo stored and display a message that tells the user to retry or to upload a JPG or PNG file.
 11. IF the Visible_Progress returned by the LLM_Client is outside 0 to 100 or missing, THEN THE Vision_Analyzer SHALL discard the result and display a message that tells the user to retry.
-12. THE Output_Cache SHALL contain, for each Demo_Photo listed in the Photo_Metadata_File, a photo check that stores the real output of the Bedrock vision model run on that photo, with the model id recorded as provenance, and never a value copied from the Photo_Metadata_File. THE Platform SHALL show the AI Visible_Progress next to the human ground-truth `visible_progress` from the Photo_Metadata_File, and SHALL compute the Discrepancy from the AI Visible_Progress against the reported percent complete (Requirement 3).
+12. THE Output_Cache SHALL contain, for each Demo_Photo listed in the Photo_Metadata_File, a photo check that stores the real output of the configured vision model run on that photo, with the provider and model id recorded as provenance, and never a value copied from the Photo_Metadata_File. THE Platform SHALL show the AI Visible_Progress next to the human ground-truth `visible_progress` from the Photo_Metadata_File, and SHALL compute the Discrepancy from the AI Visible_Progress against the reported percent complete (Requirement 3).
 13. FOR ALL pairs of reported percent and Visible_Progress from 0 to 100, THE Platform SHALL flag a Discrepancy if and only if reported minus Visible_Progress is greater than 15 (property of the discrepancy rule).
-14. THE cache generation script SHALL call the real Bedrock vision model for each Demo_Photo, SHALL record the model id with each cached photo check, and SHALL not use the `visible_progress` of the Photo_Metadata_File as the cached value (integrity rule).
+14. THE cache generation script SHALL call the real vision model of the selected LLM_Provider for each Demo_Photo, SHALL record the provider and model id with each cached photo check, and SHALL not use the `visible_progress` of the Photo_Metadata_File as the cached value (integrity rule).
 15. THE Platform SHALL label every demo photo check shown in the UI with the text "Synthetic demo scenario".
 
 ### Requirement 21: Progress report form [Tier 2]

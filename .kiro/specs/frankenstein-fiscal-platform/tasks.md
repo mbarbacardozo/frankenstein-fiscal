@@ -9,7 +9,7 @@ The plan builds Tier 1 end to end first (tasks 1 to 10), stops at a Tier 1 check
 Revision note (owner decisions on the revised requirements, including Req 25 to 27 and the revised Req 1, 3, 4, 7, 11, 19, 21): the BOQ-shaped CBS, AC from weekly snapshots, the calendarized PV with a configurable distribution, Change_Orders by date (deductive allowed), the top-3 matching with accuracy metrics, the optional `scope_description` and the shared abbreviation normalizer invalidate the deliverables of several completed tasks (2.1, 2.2, 3.1, 4.1, 4.8, 5.1 and the tests 4.2, 4.3, 5.4). Those tasks keep their completed checkboxes. Each one has an explicit, not completed rework sub-task: 2.6, 2.7, 3.15, 4.14, 4.17, 5.5, 4.18, 4.19 and 5.6. Tests 4.9 and 4.10 stay valid because `band_for_score` is unchanged; only their fixtures change (inside 4.17). Parent tasks 4 and 5 are unchecked again because they now contain open rework sub-tasks.
 
 Sequencing notes:
-- Task 2.3 (Output_Cache photo checks) stays on hold until the Bedrock credentials are set.
+- Task 2.3 (Output_Cache photo checks) stays on hold until the credentials of the selected LLM_Provider are set (`GEMINI_API_KEY` for the default `gemini`, or the AWS keys once Bedrock is activated).
 - `src/matching.py` is first built as pure logic (task 4). Persistence wiring comes after the per-session store exists (task 6.1).
 - The dataset generator (task 2) sets project parameters by construction. The test that confirms the Alive/Zombie/Flatline counts (2.4) runs after the EVM engine exists.
 - The output cache script is created in task 2.3 (photo checks and file schema). Its diagnosis section is filled in task 8.6 and its site report section in task 14.3.
@@ -57,10 +57,10 @@ Sequencing notes:
     - _Requirements: 3.14, 4.11, 19.1, 19.6, 19.11_
 
   - [ ] 2.3 Create the Output_Cache script skeleton and photo checks
-    - ON HOLD: do not start until the Bedrock LLM_Credentials are set in the environment or Streamlit secrets (the photo checks call the real Bedrock vision model). No other task depends on it before the Tier 2 inspection page (12.4), which shows the cached checks
-    - The `photo_checks` entries must include `model_id` (see the PHOTO_CHECK data model)
+    - ON HOLD: do not start until the LLM_Credentials of the selected provider are set in the environment or Streamlit secrets (the photo checks call the real vision model of that provider). No other task depends on it before the Tier 2 inspection page (12.4), which shows the cached checks
+    - The `photo_checks` entries must include `provider` and `model_id` (see the PHOTO_CHECK data model); diagnoses and site reports record them too
     - Write `scripts/generate_output_cache.py` with sections `diagnoses`, `photo_checks`, `site_reports` and the JSON file layouts keyed by `project_id` (plus `wbs_code` for photo checks)
-    - Implement the `photo_checks` section so that, for each Demo_Photo, it calls the real Bedrock vision model (`llm.analyze_image`) and stores the real AI Visible_Progress, description, model id and the discrepancy flag computed with `is_discrepancy(reported, AI value)`
+    - Implement the `photo_checks` section so that, for each Demo_Photo, it calls the real vision model (`llm.analyze_image`) and stores the real AI Visible_Progress, description, provider, model id and the discrepancy flag computed with `is_discrepancy(reported, AI value)`
     - Integrity rule: never copy `visible_progress` from the Photo_Metadata_File into the cache; the script records the model id with each entry
     - Label cached photo checks as "Synthetic demo scenario"
     - Leave `diagnoses` and `site_reports` to tasks 8.6 and 14.3
@@ -537,11 +537,12 @@ Sequencing notes:
     - _Requirements: 11.6, 12.1, 12.7, 12.8, 13.2, 13.4, 13.5, 13.6, 13.8, 16.4, 16.7_
 
   - [ ] 8.6 Fill the `diagnoses` section of the Output_Cache script and generate it
+    - Record `provider` and `model_id` with every cached diagnosis
     - Produce Spanish and English diagnoses for the 10 Demo_Portfolio projects, validated with the Diagnosis_Validator, and write `diagnoses.json`
     - _Requirements: 13.1, 13.7_
 
-  - [ ]* 8.7 Write unit tests for the LLM client and diagnosis flow with a mocked Bedrock client
-    - Missing credentials message, sanitized authorization error, rate limit stops live calls, Demo_Mode makes zero Bedrock calls, retry then template fallback
+  - [ ]* 8.7 Write unit tests for the LLM client and diagnosis flow with mocked Bedrock and Gemini clients
+    - Missing credentials message, sanitized authorization error, rate limit stops live calls, Demo_Mode makes zero provider calls, retry then template fallback, for both providers
     - _Requirements: 12.6, 12.7, 13.5, 13.7, 16.4, 16.7_
 
   - [ ] 8.8 Add BAC and Change_Order totals to the diagnosis context
@@ -553,6 +554,20 @@ Sequencing notes:
     - Approved_Total and Pending_Total present in the context as computed values; a text that quotes them passes; a text that quotes a different Change_Order amount fails; a negative Approved_Total passes when written as an absolute amount
     - _Requirements: 12.2, 12.5, 12.6, 17.8, 25.10_
 
+  - [x] 8.10 Make the LLM_Client provider-agnostic (rework of completed 8.1)
+    - Task 8.1 stays marked complete; this task reworks `src/llm.py` and `src/config.py`
+    - Config: `LLM_PROVIDER` default `gemini`, accepted `bedrock` and `gemini`; `BEDROCK_REGION_DEFAULT` `us-east-2`; `GEMINI_TEXT_MODEL_ID` and `GEMINI_VISION_MODEL_ID` set to a multimodal Flash model; keep the Bedrock ids (`amazon.nova-lite-v1:0`)
+    - `src/llm.py`: select the provider from `LLM_PROVIDER` (environment or Streamlit secrets, then config); `LLMConfigError` for an unknown value; Bedrock adapter (Converse, `AWS_REGION` default `us-east-2`) and Gemini adapter (`google-genai`, `GEMINI_API_KEY` from environment or Streamlit secrets, lazy import); same `generate_text` and `analyze_image` signatures, one shared rate-limit counter, one shared vision parser, sanitized errors for both, credentials never logged
+    - `LLMVisionResult` gains `provider`; text results expose `last_call_info()` with provider and model id for the Output_Cache
+    - Add `google-genai` to `requirements.txt`; update `.env.example` (`LLM_PROVIDER`, `GEMINI_API_KEY`, AWS variables)
+    - The Diagnosis_Validator is not changed
+    - _Requirements: 12.10, 12.11, 12.12, 12.13, 12.14, 13.5, 16.1, 16.2, 16.4, 16.7, 16.11_
+  - [x] 8.11 Write unit tests for both providers with mocked clients (follow-up to 8.10)
+    - Provider selection (default `gemini`, `bedrock` by variable, unknown value rejected), missing credentials per provider, sanitized authorization and generic errors per provider with a secret value in the raw text, shared rate limit across providers, vision parsing for both, model id and provider returned, region default `us-east-2`, no credential value in any exception text; no network and no SDK client created
+    - _Requirements: 12.12, 12.13, 12.14, 16.1, 16.7, 16.11, 17.9_
+  - [ ] 8.12 Record provider and model in the Output_Cache entries (follow-up to 8.10)
+    - In `scripts/generate_output_cache.py` (skeleton from 2.3) and the loader in `src/db.py`/`src/demo.py`, every cached diagnosis, photo check and site report keeps `provider` and `model_id`; the UI shows them next to the "Precomputed demo output" label
+    - _Requirements: 13.9, 20.12, 20.14_
 - [ ] 9. Theme, i18n, Fiscal_Fantasma and friendly errors
   - [ ] 9.1 Apply the dark Halloween theme
     - Write `.streamlit/config.toml` and `app/theme.py` with custom CSS and consistent Alive, Zombie and Flatline colors
@@ -580,8 +595,8 @@ Sequencing notes:
 
 - [ ] 10. Deployment, secrets and memory limits
   - [ ] 10.1 Prepare Streamlit Community Cloud deployment files and docs
-    - `requirements.txt` with a CPU-only PyTorch build and all dependencies, `.env.example` with placeholders for `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`
-    - README sections for entry point `app/Home.py`, secrets in Streamlit secrets, the IAM user limited to `bedrock:InvokeModel`, regenerating caches, and the memory strategy (demo never loads the Embedding_Model)
+    - `requirements.txt` with a CPU-only PyTorch build and all dependencies, `.env.example` with placeholders for `LLM_PROVIDER`, `GEMINI_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`
+    - README sections for entry point `app/Home.py`, secrets in Streamlit secrets, the Gemini key, the IAM user limited to `bedrock:InvokeModel`, how to switch `LLM_PROVIDER`, regenerating caches, and the memory strategy (demo never loads the Embedding_Model)
     - Confirm `sentence_transformers` and `torch` imports occur only on the live matching path
     - _Requirements: 16.3, 16.6, 18.1, 18.3, 19.7, 19.11_
 
@@ -728,7 +743,7 @@ Sequencing notes:
 - The accuracy test (2.9) never lowers the 85 percent Top3 target. When the measured Top3 is below it, the test is an expected failure that reports the measured figure, and the README and Match page show the measured values.
 - Rework tasks (2.6, 2.7, 3.15, 4.14, 4.17, 5.5, 4.18, 4.19, 5.6) replace deliverables of completed tasks without changing those tasks' checkboxes.
 - Follow-up tasks 4.29 to 4.34 (ISO_Date and duplicate-code rules in `src/io.py` and their tests) and 2.10, 2.11, 6.11 (name-only accuracy) were added after the completed tasks 4.1, 4.14, 4.15, 2.2, 2.7 and 4.17; those checkboxes are unchanged. Property tests 42 and 43 are optional.
-- Task 2.3 stays on hold until the Bedrock LLM_Credentials are set.
+- Task 2.3 stays on hold until the LLM_Credentials of the selected provider are set.
 - Each task references requirements for traceability. Checkpoints (tasks 11 and 16) ensure incremental validation.
 - This plan only covers coding tasks. Deploying to Streamlit Community Cloud and adding the Demo_Photo are manual owner steps documented in the README (task 10.1 and task 2.1).
 
