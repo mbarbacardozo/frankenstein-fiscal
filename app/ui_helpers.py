@@ -1,0 +1,84 @@
+"""Shared UI helpers (no Streamlit import, so they are unit-testable).
+
+MODULE: ui_helpers
+PURPOSE: Metric formatting, Project_State colors and labels, severity order.
+AUTHOR: Frankenstein Fiscal team
+VERSION: 1.0
+"""
+from __future__ import annotations
+
+from typing import Any, Optional, Sequence, TypeVar
+
+UNDEFINED = "n/d"
+
+# Project_State -> display label and color (shared by every page).
+STATE_LABELS: dict[str, str] = {
+    "alive": "Alive",
+    "zombie": "Zombie",
+    "flatline": "Flatline",
+    "undetermined": "Undetermined",
+}
+STATE_COLORS: dict[str, str] = {
+    "alive": "#3DDC84",
+    "zombie": "#F5A623",
+    "flatline": "#FF4D4D",
+    "undetermined": "#8A8FA3",
+}
+STATE_ICONS: dict[str, str] = {
+    "alive": "🟢",
+    "zombie": "🟠",
+    "flatline": "🔴",
+    "undetermined": "⚪",
+}
+SEVERITY_ORDER: tuple[str, ...] = ("flatline", "zombie", "alive", "undetermined")
+
+
+def format_metric(value: Optional[float], kind: str = "number") -> str:
+    """Format a metric for display; None is an Undefined_Metric and shows "n/d".
+
+    kind: "money" (USD, no decimals, thousands separator), "index" (2 decimals,
+    for CPI, SPI, TCPI), "percent" (1 decimal) or "number" (2 decimals).
+    """
+    if value is None:
+        return UNDEFINED
+    if kind == "money":
+        sign = "-" if value < 0 else ""
+        return f"{sign}USD {abs(value):,.0f}"
+    if kind == "index":
+        return f"{value:.2f}"
+    if kind == "percent":
+        return f"{value:.1f}%"
+    return f"{value:,.2f}"
+
+
+def state_label(state: str) -> str:
+    return STATE_LABELS.get(state, STATE_LABELS["undetermined"])
+
+
+def state_color(state: str) -> str:
+    return STATE_COLORS.get(state, STATE_COLORS["undetermined"])
+
+
+def state_icon(state: str) -> str:
+    return STATE_ICONS.get(state, STATE_ICONS["undetermined"])
+
+
+def worst_index(cpi: Optional[float], spi: Optional[float]) -> Optional[float]:
+    """min(CPI, SPI) over the defined indices, or None when both are undefined."""
+    defined = [v for v in (cpi, spi) if v is not None]
+    return min(defined) if defined else None
+
+
+T = TypeVar("T")
+
+
+def sort_by_severity(items: Sequence[T]) -> list[T]:
+    """Flatline, Zombie, Alive, Undetermined; inside a state, lower min(CPI, SPI)
+    first (undefined last). Items need `state`, `cpi` and `spi` attributes.
+    The sort is stable, so equal items keep their input order."""
+    def key(item: Any) -> tuple[int, float]:
+        state = getattr(item, "state", "undetermined")
+        rank = SEVERITY_ORDER.index(state) if state in SEVERITY_ORDER else len(SEVERITY_ORDER)
+        worst = worst_index(getattr(item, "cpi", None), getattr(item, "spi", None))
+        return rank, float("inf") if worst is None else worst
+    return sorted(items, key=key)

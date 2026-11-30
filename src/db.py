@@ -139,7 +139,8 @@ CREATE TABLE IF NOT EXISTS photo_checks (
     description         TEXT NOT NULL DEFAULT '',
     discrepancy_flagged INTEGER NOT NULL DEFAULT 0,
     model_id            TEXT,
-    pending             INTEGER NOT NULL DEFAULT 0
+    pending             INTEGER NOT NULL DEFAULT 0,
+    provider            TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_wp_project ON work_packages(project_id);
 CREATE INDEX IF NOT EXISTS idx_cbs_project ON cbs_rows(project_id);
@@ -631,6 +632,16 @@ def get_cost_items(store: SessionStore, project_id: int) -> list[CostItemRecord]
     return [CostItemRecord(id=r[0], project_id=r[1], description=r[2], amount=r[3]) for r in rows]
 
 
+def get_cost_item_project(store: SessionStore, cost_item_id: int) -> Optional[int]:
+    """Internal project id that owns the Cost_Item, or None when unknown."""
+    with store.lock:
+        r = store.conn.execute(
+            "SELECT project_id FROM cbs_rows WHERE id = ? AND row_type = 'item'",
+            (cost_item_id,),
+        ).fetchone()
+    return None if r is None else int(r[0])
+
+
 def get_matches(store: SessionStore, project_id: int) -> list[MatchRecord]:
     with store.lock:
         rows = store.conn.execute(
@@ -679,6 +690,18 @@ class DemoBundle:
 _CACHE_FILES = ("matches", "accuracy", "diagnoses", "photo_checks", "site_reports")
 _bundle: Optional[DemoBundle] = None
 _bundle_lock = threading.Lock()
+
+
+def output_provenance(entry: Any) -> Optional[tuple[str, str]]:
+    """Return (provider, model_id) of one Output_Cache entry, or None when the
+    entry lacks either field (Req 13.9). Works on cached diagnoses, photo
+    checks and site reports alike."""
+    if not hasattr(entry, "get"):
+        return None
+    provider, model_id = entry.get("provider"), entry.get("model_id")
+    if not provider or not model_id:
+        return None
+    return str(provider), str(model_id)
 
 
 def _freeze(obj: Any) -> Any:

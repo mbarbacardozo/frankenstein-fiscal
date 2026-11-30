@@ -420,26 +420,26 @@ Sequencing notes:
     - _Requirements: 14.1, 14.2, 14.4, 14.5, 26.4_
 
 - [ ] 6. Demo load, upload page and match page
-  - [ ] 6.1 Wire matching persistence and manual reassignment
+  - [x] 6.1 Wire matching persistence and manual reassignment
     - In `src/matching.py`, add `run_matching(store, project_id, use_cache)` that reads records from `db.py`, runs the core matcher and saves results in one transaction
     - Add `reassign_match(store, cost_item_id, wbs_code)`: reject a Work_Package of another project, set `manual=True` on success
     - _Requirements: 4.1, 4.4, 6.1, 6.2, 6.3, 6.5, 6.6_
 
-  - [ ] 6.2 Implement the demo loader in `src/demo.py`
+  - [x] 6.2 Implement the demo loader in `src/demo.py`
     - `load_demo_portfolio(store)`: copy the 10 projects with their WBS, CBS rows, Change_Orders and Weekly_Snapshots, the Embedding_Cache matches with Top3_Candidates, the accuracy figures and Status_Date 2026-11-30 into the session store, replace demo records and keep non-demo records, activate Demo_Mode for demo projects, never load the Embedding_Model
     - Return clear messages when `data/synthetic/` is missing (point to `python scripts/generate_synthetic.py`) or a Demo_Photo or metadata entry is missing (load the rest)
     - _Requirements: 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 13.2, 13.3, 19.2, 19.3_
 
-  - [ ] 6.3 Build `app/pages/1_Carga_de_proyecto.py`
+  - [x] 6.3 Build `app/pages/1_Carga_de_proyecto.py`
     - WBS and CBS upload, validation error list, "All amounts in USD" text next to the schema, a single "Load demo portfolio" action, progress indicator while matching, count per Confidence_Band, pending-matching message when the model fails to load, message when a project has no Work_Packages
     - Use only `src/` functions and `current_store()`
     - _Requirements: 1.4, 1.7, 1.12, 1.13, 2.1, 4.6, 4.7, 4.8, 4.9_
 
-  - [ ] 6.4 Build `app/pages/2_Match_semantico.py`
+  - [x] 6.4 Build `app/pages/2_Match_semantico.py`
     - Table with description, assigned package, Match_Score and band, filters by band and project, reassignment control limited to packages of the same project, manual flag display, visible Unmatched list, retry-matching action
     - _Requirements: 4.8, 5.5, 5.6, 5.7, 6.1, 6.2, 6.5, 6.6_
 
-  - [ ] 6.5 Write test that loading the demo does not load the Embedding_Model
+  - [x] 6.5 Write test that loading the demo does not load the Embedding_Model
     - Load the Demo_Portfolio and assert `sentence_transformers` is not imported and the model loader was not called
     - _Requirements: 2.3, 17.10, 19.3_
 
@@ -456,29 +456,29 @@ Sequencing notes:
     - Use a mocked loader so no weights are downloaded
     - **Validates: Requirements 19.2, 19.3, 19.4, 19.5**
 
-  - [ ] 6.9 Extend the upload page for the BOQ, Change_Order and Snapshot files
+  - [x] 6.9 Extend the upload page for the BOQ, Change_Order and Snapshot files
     - In `app/pages/1_Carga_de_proyecto.py` show the BOQ schema (hierarchy, `unit`, `quantity`, `unit_price`, `total`) and the optional `scope_description`, with "All amounts in USD"
     - Add upload of `change_orders.csv` and a Snapshot_File with the full error lists from `validate_change_orders` and `validate_snapshots` (negative `amount_usd` accepted), stored through `db.py` only after validation
     - Run matching after the CBS upload with the progress indicator and show the count per Confidence_Band
     - After each WBS or CBS store, call `check_budget_totals` (4.27) and show a non-blocking `st.warning` per project with the CBS_Total, the WBS_Total and the difference in USD; the upload is not rejected
     - _Requirements: 1.4, 1.7, 1.13, 1.20, 1.22, 1.23, 4.6, 4.7, 25.1, 25.2, 25.3, 25.4, 26.1, 26.2, 26.3_
 
-  - [ ] 6.10 Extend the Match page with Top3_Candidates, accuracy and reassignment of low-confidence lines
+  - [x] 6.10 Extend the Match page with Top3_Candidates, accuracy and reassignment of low-confidence lines
     - In `app/pages/2_Match_semantico.py` add the Top3_Candidates with scores to each row and list Review and Unmatched Cost_Items for manual reassignment
     - The reassignment control offers the Top3_Candidates first, then the other packages of the same project; a Cost_Item always keeps exactly one package; reject packages of another project; the PV of the item respreads over the chosen package dates because PV is derived on read
     - Add `accuracy_panel` showing the measured Top1 and Top3 with the 85 percent target while Demo_Mode is active, whether or not the target is met
     - _Requirements: 4.12, 4.14, 4.17, 4.18, 5.5, 5.8, 6.1, 6.5, 6.6, 6.7, 6.8_
 
-  - [ ] 6.11 Show name-only accuracy in the Match page accuracy panel (follow-up to 6.10)
+  - [x] 6.11 Show name-only accuracy in the Match page accuracy panel (follow-up to 6.10)
     - In `app/pages/2_Match_semantico.py` extend `accuracy_panel` to show the name-only Top1 and Top3 read from `accuracy.json` next to the name-plus-scope figures, each pair labeled with its text composition (EN and ES strings) and the 85 percent target beside both Top3 values, whether or not the target is met
     - _Requirements: 4.19, 4.20, 15.5_
 
 - [ ] 7. Dashboard and project detail view
-  - [ ] 7.1 Create shared UI helpers in `app/ui_helpers.py`
+  - [x] 7.1 Create shared UI helpers in `app/ui_helpers.py`
     - `format_metric` ("n/d" for `None`, "USD" label for monetary values), Project_State colors and labels, `sort_by_severity` (Flatline, Zombie, Alive, Undetermined; ascending min(CPI, SPI) inside a state)
     - _Requirements: 8.5, 10.2, 10.8, 11.7, 15.3_
 
-  - [ ] 7.2 Build the Dashboard in `app/Home.py`
+  - [x] 7.2 Build the Dashboard in `app/Home.py`
     - KPI cards for Alive, Zombie and Flatline, severity-ordered project list with name, type, state, CPI, SPI, EAC and BAC, Status_Date, selection opens the detail view, empty state with link to the upload page
     - Metrics recomputed from the session store on every render
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 18.4_

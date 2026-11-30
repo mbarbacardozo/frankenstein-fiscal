@@ -253,15 +253,18 @@ def match_live(
     cost_items: Sequence[CbsRow],
     packages: Sequence[WorkPackageRecord],
     existing: Optional[Iterable[MatchRecord]] = None,
-    model_loader: Callable[[], object] = load_embedding_model,
+    model_loader: Optional[Callable[[], object]] = None,
 ) -> MatchOutcome:
-    """Live matching for user uploads. A load failure yields a pending state."""
+    """Live matching for user uploads. A load failure yields a pending state.
+
+    `model_loader` defaults to `load_embedding_model`, looked up at call time.
+    """
     if not _only_items(cost_items) or not packages:
         # No model needed: nothing to embed or nothing to match against.
         return MatchOutcome(records=match_with_embeddings(
             cost_items, packages, embed=lambda t: [], existing=existing))
     try:
-        model = model_loader()
+        model = (model_loader or load_embedding_model)()
     except Exception:  # model download/load problems must not crash the page
         logger.exception("Embedding_Model failed to load")
         return MatchOutcome(pending=True, reason="model_unavailable")
@@ -291,4 +294,66 @@ def match_records(
             return MatchOutcome(records=[_unmatched(c.id) for c in _only_items(cost_items)])
         return match_from_cache(project_key, cost_items, packages, cache_dir, existing)
     return match_live(cost_items, packages, existing)
+
+
+# --- Persistence wiring (task 6.1) -----------------------------------------
+
+class ReassignError(ValueError):
+    """A manual reassignment was rejected. `reason` is a stable code for the UI:
+    "unknown_item" or "other_project"."""
+
+    def __init__(self, reason: str, message: str):
+        super().__init__(message)
+        self.reason = reason
+
+
+def run_matching(store, project_id: int, use_cache: bool,
+                 model_loader: Optional[Callable[[], object]] = None) -> MatchOutcome:
+    """Match every Cost_Item of a project and save the result in one transaction.
+
+    `project_id` is the internal id. Manual matches are kept (Req 6.4). When
+    the outcome is pending nothing is written. `model_loader` only replaces
+    the Embedding_Model loader on the live path (tests).
+    """
+    from src import db
+
+    project = db.get_project(store, project_id)
+    rows = db.get_cbs_rows(store, project_id)
+    packages = db.get_work_packages(store, project_id)
+    existing = db.get_matches(store, project_id)
+    if use_cache or model_loader is None:
+        outcome = match_records(project.project_id, rows, packages, use_cache, existing)
+    else:
+        outcome = match_live(rows, packages, existing, model_loader)
+    if not outcome.pending:
+        db.save_matches(store, outcome.records)
+    return outcome
+
+
+def reassign_match(store, cost_item_id: int, wbs_code: str) -> MatchRecord:
+    """Assign a Cost_Item to a Work_Package of its own project and mark it manual.
+
+    Raises ReassignError for an unknown Cost_Item or a package of another
+    project (Req 6.6). The score and band of the model are kept, Top3_Candidates
+    are left unchanged, and the item keeps exactly one package (Req 6.8).
+    """
+    from src import db
+
+    project_id = db.get_cost_item_project(store, cost_item_id)
+    if project_id is None:
+        raise ReassignError("unknown_item", "Cost item not found.")
+    codes = {p.wbs_code for p in db.get_work_packages(store, project_id)}
+    if wbs_code not in codes:
+        raise ReassignError("other_project",
+                            "Pick a work package of the same project as the cost item.")
+    prior = next((m for m in db.get_matches(store, project_id)
+                  if m.cost_item_id == cost_item_id), None)
+    record = MatchRecord(
+        cost_item_id=cost_item_id, work_package_code=wbs_code,
+        score=prior.score if prior else 0.0,
+        band=prior.band if prior else "unmatched",
+        manual=True, candidates=(),
+    )
+    db.save_matches(store, [record])
+    return record
 
