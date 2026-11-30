@@ -135,7 +135,7 @@ graph TB
 
 **Data flow for a Tier 2 session (builds on the above):**
 5. `vision.py` compares a photo against the Work_Package's reported percent (via `llm.py` or `Output_Cache`) and stores a Discrepancy flag.
-6. `5_Progress_Report.py` saves a Progress_Report (with `reported_by` and `reported_role` from the Session_Profile), updates the Work_Package percent, appends a Weekly_Snapshot that carries forward the previous `actual_cost_usd`, triggers `evm.py` recompute and, if a photo is attached, `vision.py`.
+6. `5_Progress_Report.py` saves a Progress_Report (with `reported_by` and `reported_role` from the Session_Profile), updates the Work_Package percent, appends a Weekly_Snapshot that carries forward the previous `actual_cost_usd`, moves the project `status_date` to the report date when it is later (same transaction, never backwards), triggers `evm.py` recompute at that one data date and, if a photo is attached, `vision.py`.
 7. `report.py` assembles a weekly Site_Report from `evm.py`, `vision.py` and `db.py` data, via `llm.py` or `Output_Cache`, and `Report_Exporter` renders it to Markdown/HTML.
 
 **Session isolation (applies to every flow above).**
@@ -201,6 +201,7 @@ def save_change_orders(store: SessionStore, project_id: int, rows: list[ChangeOr
 def get_change_orders(store: SessionStore, project_id: int) -> list[ChangeOrderRecord]: ...
 def save_snapshots(store: SessionStore, project_id: int, rows: list[SnapshotRecord]) -> None: ...  # insert only
 def append_snapshot(store: SessionStore, row: SnapshotRecord) -> None: ...                         # used by submit_progress_report
+def advance_status_date(store: SessionStore, project_id: int, new_date: date) -> date: ...         # sets status_date = max(current, new_date); returns the result; used by submit_progress_report
 def get_snapshots(store: SessionStore, project_id: int) -> list[SnapshotRecord]: ...
 # No update or delete function exists for Weekly_Snapshots (Req 26.4).
 def get_project(store: SessionStore, project_id: int) -> ProjectRecord: ...
@@ -859,7 +860,7 @@ File-level records (not in SQLite, read-only and shared by all sessions, loaded 
 **Validates: Requirements 25.4, 25.5, 25.12**
 
 ### Property 39: Snapshot append preserves history and carries cost forward [OPTIONAL]
-*For all* sequences of saved Progress_Reports for a package with strictly increasing report dates after the latest project snapshot date, each save appends exactly one Weekly_Snapshot dated on the report date with the reported percent and the `actual_cost_usd` of the latest earlier snapshot (0 when none), and every earlier Weekly_Snapshot is unchanged.
+*For all* sequences of saved Progress_Reports for a package with strictly increasing report dates after the latest project snapshot date, each save appends exactly one Weekly_Snapshot dated on the report date with the reported percent and the `actual_cost_usd` of the latest earlier snapshot (0 when none), and every earlier Weekly_Snapshot is unchanged. The project Status_Date after each save equals the maximum of its previous value and the report date, so all metrics (PV, EV, AC, state, S_Curve) are evaluated at one data date (Req 21.15, 21.16).
 
 **Validates: Requirements 21.5, 26.4**
 

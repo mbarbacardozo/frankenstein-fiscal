@@ -21,7 +21,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 **Confirmed assumptions** (confirmed in review):
 
 - A1 (revised, confirmed). PV is a calendarized budget S-curve: each budget line is spread over the planned dates of its matched Work_Package (Requirement 7). The earlier package-level linear PV is the default distribution of that curve (`linear`).
-- A2 (confirmed). The status date is configurable. The demo portfolio uses the fixed status date 2026-11-30, stored with the dataset so results are reproducible.
+- A2 (confirmed). The status date is configurable. The demo portfolio uses the fixed status date 2026-11-30, stored with the dataset so results are reproducible. A saved Progress_Report moves the Status_Date of its project to the report date when that date is later (Requirement 21.15), so that PV, EV and AC always refer to one data date.
 - A3 (revised, confirmed). The CBS is a budget bill of quantities, so AC no longer comes from CBS amounts. AC of a Work_Package is the `actual_cost_usd` of its latest Weekly_Snapshot at or before the Status_Date, and project-level AC is the sum over Work_Packages. Cost_Items in the Unmatched band count in project-level PV (spread over the project duration) but in no package-level PV. Each Cost_Item belongs to exactly one Work_Package; the Top3_Candidates are shown for review and never split an amount across packages.
 - A4 (confirmed). A CBS item manually reassigned by the user counts as matched to the chosen package.
 - A5 (confirmed). The state rule uses min(CPI, SPI); if only one of the two is defined, that value is used. If neither is defined, the state is "Undetermined".
@@ -95,7 +95,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 - **Undefined_Metric**: A metric whose denominator is zero; displayed as "n/d".
 - **Project_State**: One of Alive, Zombie, Flatline, or Undetermined.
 - **Threshold_Config**: The single configuration (`src/config.py`) that holds state thresholds, band limits, discrepancy margin, model names, the PV_Distribution, the Accuracy_Target and the abbreviation list of the Abbreviation_Normalizer.
-- **Status_Date**: The date at which PV is evaluated. The Demo_Portfolio Status_Date is 2026-11-30.
+- **Status_Date**: The single data date of a project at which PV, EV and AC are evaluated. The Demo_Portfolio Status_Date starts at 2026-11-30; a saved Progress_Report moves it to the report date (Requirement 21.15).
 - **Dashboard**: The portfolio view on `Home.py` with the Portfolio_Board and the Table_View.
 - **Portfolio_Board**: The three-column board on the Dashboard (Alive, Zombie, Flatline) with one Project_Card per project.
 - **Project_Card**: The card of one project on the Portfolio_Board: name, Project_Type_Label, progress bar (EV / BAC_current), CPI, SPI, EAC and a "View details" button.
@@ -689,6 +689,9 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 12. IF the report date is on or before the date of the latest existing Weekly_Snapshot of the same project (the project-level latest snapshot date, taken over all Work_Packages of that project), THEN THE Platform SHALL reject the save, store nothing, and display an error message that shows the report date and the latest snapshot date and tells the user to choose a later date.
 13. WHEN the report date is after the latest existing Weekly_Snapshot date of the project, or the project has no Weekly_Snapshot, THE Platform SHALL accept the report date.
 14. WHEN a Progress_Report is saved, THE Platform SHALL record in it `reported_by` (the display name) and `reported_role` (the Role, or empty for Guest) from the Session_Profile of that moment (Requirement 29), and SHALL not show a "reported by" input in the form. WITHOUT a Session_Profile the values SHALL be "Guest" and empty.
+15. WHEN a Progress_Report is saved, THE Platform SHALL set the Status_Date of the project of that Session to the report date, in the same transaction as the report, the percent update and the Weekly_Snapshot, whenever the report date is later than the current Status_Date (the Status_Date never moves backwards). A rejected save SHALL leave the Status_Date unchanged.
+16. AFTER the Status_Date moves, THE EVM_Engine SHALL compute PV, EV, AC, the other metrics, BAC_current, the Project_State and the S_Curve at that one Status_Date, using only Weekly_Snapshots and approved Change_Orders dated on or before it. THE Platform SHALL NOT show a metric evaluated at a different date than the others.
+17. THE Status_Date change SHALL apply only to the private Data_Store of the Session; Output_Cache entries of the Demo_Portfolio keep the numbers of the original Status_Date, and THE Platform SHALL show a template or regenerated text instead of a cached text whose numbers no longer match.
 
 ### Requirement 22: Report history [Tier 2]
 

@@ -8,8 +8,10 @@ from src.models import PhotoCheckRecord
 def ctx():
     store = db.get_store("t125")[0]
     demo.load_demo_portfolio(store)
-    p = next(p for p in db.list_projects(store) if p.project_id == "P03")
+    # P02 has no demo photo, so no cached photo check is seeded for it
+    p = next(p for p in db.list_projects(store) if p.project_id == "P02")
     wps = db.get_work_packages(store, p.id)
+    assert db.get_photo_checks(store, p.id) == [] and len(wps) >= 6
     yield store, p, wps
     db.close_store("t125")
 

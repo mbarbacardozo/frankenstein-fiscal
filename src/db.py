@@ -547,6 +547,19 @@ def append_snapshot(store: SessionStore, row: SnapshotRecord) -> None:
     run_in_transaction(store, _do)
 
 
+def advance_status_date(store: SessionStore, project_id: int, new_date: date) -> date:
+    """Set the project Status_Date to `new_date` when it is later; never moves backwards.
+    Returns the Status_Date after the call. Joins an outer transaction (Req 21.15)."""
+    def _do(c: sqlite3.Connection) -> date:
+        r = c.execute("SELECT status_date FROM projects WHERE id = ?", (project_id,)).fetchone()
+        if r is None:
+            raise KeyError(f"Project {project_id!r} not found")
+        current = date.fromisoformat(r[0])
+        if new_date > current:
+            c.execute("UPDATE projects SET status_date = ? WHERE id = ?", (_d(new_date), project_id))
+            return new_date
+        return current
+    return run_in_transaction(store, _do)
 def get_snapshots(store: SessionStore, project_id: int) -> list[SnapshotRecord]:
     with store.lock:
         rows = store.conn.execute(

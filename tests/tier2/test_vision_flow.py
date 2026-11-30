@@ -9,8 +9,10 @@ JPEG = b"\xff\xd8\xff\xe0" + b"0" * 20
 def ctx():
     store = db.get_store("t122")[0]
     demo.load_demo_portfolio(store)
-    p = next(p for p in db.list_projects(store) if p.project_id == "P03")
-    wp = next(w for w in db.get_work_packages(store, p.id) if w.wbs_code == "3.2")
+    # P02 has no demo photo, so the store starts without photo checks
+    p = next(p for p in db.list_projects(store) if p.project_id == "P02")
+    wp = db.get_work_packages(store, p.id)[-1]
+    assert db.get_photo_checks(store, p.id) == []
     yield store, p, wp
     db.close_store("t122")
 
@@ -29,7 +31,7 @@ def test_ok_result_is_stored_and_percent_unchanged(ctx, monkeypatch):
     store, p, wp = ctx
     _fake(monkeypatch, 5)
     check = _run(store, wp)
-    assert check.ok and check.discrepancy and check.source == "llm"
+    assert check.ok and check.discrepancy == (wp.percent_complete - 5 > 15) and check.source == "llm"
     saved = db.get_photo_checks(store, p.id, work_package_id=wp.id)
     assert len(saved) == 1 and saved[0].visible_progress == 5 and saved[0].model_id == "m1"
     after = next(w for w in db.get_work_packages(store, p.id) if w.id == wp.id)
@@ -71,7 +73,7 @@ def test_demo_mode_uses_cache_without_a_live_call(ctx, monkeypatch):
     monkeypatch.setattr(llm, "analyze_image", lambda *a: pytest.fail("no live call in demo mode"))
     entry = {"visible_progress": 8, "description": "d", "provider": "gemini", "model_id": "m"}
     check = _run(store, wp, cache_entry=entry, demo_mode=True)
-    assert check.ok and check.source == "cache" and check.discrepancy
+    assert check.ok and check.source == "cache" and check.discrepancy == (wp.percent_complete - 8 > 15)
     assert db.get_photo_checks(store, p.id)[0].source == "cache"
 
 

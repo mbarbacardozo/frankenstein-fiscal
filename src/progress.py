@@ -1,8 +1,9 @@
 """Progress report rules and the save transaction.
 MODULE: progress
 PURPOSE: Field validation, the report date rule, and `submit_progress_report`: one transaction that
-         appends the Progress_Report, updates the package percent and appends a Weekly_Snapshot
-         (cost carried forward); then the optional photo check. EVM is recomputed on read.
+         appends the Progress_Report, updates the package percent, appends a Weekly_Snapshot
+         (cost carried forward) and moves the project Status_Date to the report date; then the
+         optional photo check. EVM is recomputed on read.
          No Streamlit import.
 AUTHOR: Frankenstein Fiscal team
 VERSION: 1.0
@@ -124,6 +125,7 @@ def submit_progress_report(
         db.set_package_percent(store, package.id, value)
         db.append_snapshot(store, SnapshotRecord(project.project_id, package.wbs_code, report_date,
                                                  value, cost))
+        db.advance_status_date(store, project.id, report_date)     # one data date (Req 21.15)
         return report_id
     report_id = db.run_in_transaction(store, _do)
     result = SubmitResult(report_id=report_id)
@@ -139,6 +141,7 @@ def submit_progress_report(
             db.mark_photo_check_pending(store, progress_report_id=report_id, reported_percent=value,
                                         photo_path=safe_name, photo_data=photo)
             result.photo_pending = True
+    project = db.get_project(store, project.id)                   # fresh Status_Date for the recompute
     result.state = detail.build_project_detail(store, project).state
     return result
 @dataclass(frozen=True)

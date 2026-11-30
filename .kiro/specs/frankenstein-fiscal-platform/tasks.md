@@ -741,6 +741,15 @@ Sequencing notes:
     - Date equal to the latest project snapshot date is rejected; an earlier date is rejected; a day after is accepted; a date later than the latest snapshot of the same package but on or before the latest snapshot of another package of the project is rejected; a project without snapshots accepts any date; the error message contains both dates; a rejected save leaves reports, snapshots and package percent unchanged
     - _Requirements: 21.12, 21.13_
 
+  - [x] 13.13 Move the project Status_Date when a Progress_Report is saved (spec change)
+    - `db.advance_status_date(store, project_id, new_date)` sets `status_date = max(current, new_date)`; call it inside the `submit_progress_report` transaction, so a rejected save leaves it unchanged
+    - PV, EV, AC, state, BAC_current and the S-curve are derived on read, so they all follow the new data date; the Output_Cache site report is shown only for the original status date (a template otherwise)
+    - _Requirements: 21.15, 21.16, 21.17_
+
+  - [x] 13.14 Write tests for the Status_Date move
+    - `tests/tier2/test_status_date_move.py`: the date moves to the report date; PV, EV, AC and the weekly series use that date (the new snapshot is counted); a rejected save leaves it unchanged; it never moves backwards; atomic with the report and snapshot
+    - _Requirements: 21.15, 21.16_
+
 - [ ] 14. Weekly site report and export (Tier 2)
   - [x] 14.1 Implement `src/report.py`
     - `SECTIONS` in the fixed order, `build_site_report` for the 7-day period ending on the Status_Date: section 1 state, CPI, SPI, EAC, BAC; section 2 top 5 packages by absolute CV; section 3 discrepancies of the period or "none"; section 4 Unmatched Cost_Items or "none"; section 5 at most 3 actions

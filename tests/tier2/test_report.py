@@ -68,12 +68,12 @@ def test_section_two_lists_five_packages_by_absolute_cv(ctx):
 
 def test_empty_states_for_findings_and_unassigned(ctx):
     store, p = ctx
-    p01 = next(q for q in db.list_projects(store) if q.project_id == "P01")
-    md = report.generate_site_report(store, p01, "en").markdown
+    p02 = next(q for q in db.list_projects(store) if q.project_id == "P02")   # no demo photo
+    md = report.generate_site_report(store, p02, "en").markdown
     assert "No findings in this period." in md
-    es = report.generate_site_report(store, p01, "es").markdown
+    es = report.generate_site_report(store, p02, "es").markdown
     assert "Sin hallazgos en el periodo." in es
-    data = report.collect_report_data(store, p01)
+    data = report.collect_report_data(store, p02)
     if not data.unmatched:
         assert "No unassigned items." in md
 

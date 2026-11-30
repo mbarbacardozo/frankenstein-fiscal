@@ -57,6 +57,7 @@ def test_absolute_photo_paths_are_refused(store):
 
 def test_photo_checks_linked_to_report_or_package_and_pending(store):
     p, wp = _wp(store)
+    seeded = len(db.get_photo_checks(store, p.id))      # cached demo checks loaded with the portfolio
     rid = db.save_progress_report(store, ProgressReportRecord(wp.id, date(2026, 12, 1), 81,
                                                               photo_path="a.jpg", photo_data=b"\xff\xd8\xff"))
     db.save_photo_check(store, PhotoCheckRecord(reported_percent=81, visible_progress=10,
@@ -67,7 +68,7 @@ def test_photo_checks_linked_to_report_or_package_and_pending(store):
                                                 source="cache", photo_path="data/photos/P03_3.2.jpg"))
     db.mark_photo_check_pending(store, progress_report_id=rid, reported_percent=81)
     checks = db.get_photo_checks(store, p.id)
-    assert len(checks) == 3 and all(c.work_package_id == wp.id for c in checks)
+    assert len(checks) == seeded + 3 and all(c.work_package_id == wp.id for c in checks)
     assert checks[0].pending and checks[0].visible_progress is None
     assert [c.progress_report_id for c in db.get_photo_checks(store, progress_report_id=rid)] == [rid, rid]
     assert db.get_photo_checks(store, work_package_id=wp.id)[1].source == "cache"

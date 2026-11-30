@@ -1,0 +1,50 @@
+{
+  "P01": {
+    "2.2": {
+      "description": "The trench has been excavated and prepared with a gravel bed, with sections of the 6-inch pipe laid and partially covered by additional gravel.",
+      "discrepancy_flagged": true,
+      "file": "P01_2.2.jpg",
+      "label": "Synthetic demo scenario",
+      "model_id": "gemini-3.1-flash-lite",
+      "provider": "gemini",
+      "reported_percent": 60.0,
+      "visible_progress": 40.0
+    }
+  },
+  "P03": {
+    "3.2": {
+      "description": "The trench is fully excavated but remains empty with no pipe laid, backfilling, or signage present.",
+      "discrepancy_flagged": true,
+      "file": "P03_3.2.jpg",
+      "label": "Synthetic demo scenario",
+      "model_id": "gemini-3.1-flash-lite",
+      "provider": "gemini",
+      "reported_percent": 80.0,
+      "visible_progress": 0.0
+    }
+  },
+  "P05": {
+    "2.2": {
+      "description": "The trench is partially excavated with some sections prepared with a gravel bed and a small portion of pipe laid, while the majority of the trench remains empty.",
+      "discrepancy_flagged": false,
+      "file": "P05_2.2.jpg",
+      "label": "Synthetic demo scenario",
+      "model_id": "gemini-3.1-flash-lite",
+      "provider": "gemini",
+      "reported_percent": 35.0,
+      "visible_progress": 20.0
+    }
+  },
+  "P07": {
+    "3.1": {
+      "description": "The excavation of the trench is underway with a backhoe present, but the flowline pipe has not yet been installed in the open trench.",
+      "discrepancy_flagged": false,
+      "file": "P07_3.1.jpg",
+      "label": "Synthetic demo scenario",
+      "model_id": "gemini-3.1-flash-lite",
+      "provider": "gemini",
+      "reported_percent": 55.0,
+      "visible_progress": 40.0
+    }
+  }
+}

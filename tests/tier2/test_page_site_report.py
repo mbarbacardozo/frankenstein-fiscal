@@ -45,7 +45,9 @@ def test_generate_shows_sections_prepared_by_and_footer():
         assert f"{i}. {h}" in text
     assert f"Prepared by {PROFILE['name']}" in text
     assert report.DEMO_FOOTER in text
-    assert at.warning, "cache is not shipped yet: the template notice with the command is shown"
+    cached = i18n.t("sr.src_cache", "en", who="").strip()
+    # either the shipped cached report or, when the cache is missing or stale, the template notice
+    assert at.warning or any(c.value.startswith(cached) for c in at.caption)
 
 
 def test_empty_state_without_projects():
