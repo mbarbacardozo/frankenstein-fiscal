@@ -136,7 +136,7 @@ def project_card(row, lang: str, detail_page: str) -> None:
         f"<div><div class='ff-stat-label'>{name}</div><div class='ff-stat-value'>{_escape(value)}</div></div>"
         for name, value in (("CPI", ui.format_metric(row.cpi, "index")),
                             ("SPI", ui.format_metric(row.spi, "index")),
-                            ("EAC", ui.format_metric(row.eac, "money"))))
+                            ("EAC", ui.format_metric(row.eac, "money_compact"))))
     with st.container(key=f"ffcard-{row.state}-{row.project_id}"):
         st.markdown(
             f"<div class='ff-card-title'>{_escape(row.name)}</div>"

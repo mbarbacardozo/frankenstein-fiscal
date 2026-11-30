@@ -57,3 +57,11 @@ def test_sort_uses_defined_index_when_one_is_undefined_and_is_stable():
 
 def test_sort_empty():
     assert ui.sort_by_severity([]) == []
+
+
+def test_format_metric_money_compact():
+    assert ui.format_metric(6839000.0, "money_compact") == "$6.84M"
+    assert ui.format_metric(104700.0, "money_compact") == "$104.7K"
+    assert ui.format_metric(-86500.0, "money_compact") == "-$86.5K"
+    assert ui.format_metric(950.0, "money_compact") == "$950"
+    assert ui.format_metric(None, "money_compact") == "n/d"

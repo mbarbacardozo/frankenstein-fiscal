@@ -84,7 +84,14 @@ def css() -> str:
     border = rgba(p["glow"], 0.45)
     return f"""
 <style>
-html, body, [class*="st-"], .stApp {{ font-family: {FONT_STACK}; }}
+html, body, .stApp, .stApp p, .stApp label, .stApp li, .stApp h1, .stApp h2, .stApp h3, .stApp h4,
+.stApp input, .stApp textarea, .stApp button, .stApp a,
+[data-testid="stMarkdownContainer"], [data-testid="stMetric"] *, [data-testid="stSidebar"] p {{ font-family: {FONT_STACK}; }}
+/* Restore the icon font so Material icon names render as glyphs, not words */
+[data-testid="stIconMaterial"], span[class*="material-symbols"], .material-icons {{
+  font-family: "Material Symbols Rounded", "Material Icons" !important; }}
+[data-testid="stMetricValue"] {{ font-size: 1.4rem; }}
+[data-testid="stMetricValue"] > div {{ overflow: visible; text-overflow: clip; }}
 .stApp {{ background: {p["background"]}; color: {p["text"]}; font-size: {BASE_FONT_PX}px; }}
 [data-testid="stSidebar"] {{ background: {p["sidebar"]}; border-right: 1px solid {border}; }}
 [data-testid="stHeader"] {{ background: transparent; }}

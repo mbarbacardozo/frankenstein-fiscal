@@ -85,7 +85,7 @@ def test_each_card_shows_name_type_progress_cpi_spi_and_eac():
     frac = ui.progress_fraction(r.ev, r.bac)
     assert f"{frac * 100:.1f}%" in p03 and f"width:{round(frac * 100, 1)}%" in p03
     assert ui.format_metric(r.cpi, "index") in p03 and ui.format_metric(r.spi, "index") in p03
-    assert ui.format_metric(r.eac, "money") in p03
+    assert ui.format_metric(r.eac, "money_compact") in p03
     assert "role='progressbar'" in p03
 def test_cards_use_the_state_color_of_their_column():
     at, store = _with_demo()

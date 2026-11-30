@@ -35,7 +35,7 @@ SEVERITY_ORDER: tuple[str, ...] = ("flatline", "zombie", "alive", "undetermined"
 def format_metric(value: Optional[float], kind: str = "number") -> str:
     """Format a metric for display; None is an Undefined_Metric and shows "n/d".
 
-    kind: "money" (USD, no decimals, thousands separator), "index" (2 decimals,
+    kind: "money" (USD, no decimals, thousands separator), "money_compact" ($6.84M, $104.7K), "index" (2 decimals,
     for CPI, SPI, TCPI), "percent" (1 decimal) or "number" (2 decimals).
     """
     if value is None:
@@ -43,6 +43,13 @@ def format_metric(value: Optional[float], kind: str = "number") -> str:
     if kind == "money":
         sign = "-" if value < 0 else ""
         return f"{sign}USD {abs(value):,.0f}"
+    if kind == "money_compact":
+        sign = "-" if value < 0 else ""
+        a = abs(value)
+        for limit, suffix in ((1e9, "B"), (1e6, "M"), (1e3, "K")):
+            if a >= limit:
+                return f"{sign}${a / limit:,.2f}{suffix}" if suffix != "K" else f"{sign}${a / limit:,.1f}{suffix}"
+        return f"{sign}${a:,.0f}"
     if kind == "index":
         return f"{value:.2f}"
     if kind == "percent":
