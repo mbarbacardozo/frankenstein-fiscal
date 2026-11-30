@@ -7,7 +7,8 @@ Writes JSON files to data/synthetic/cache/, keyed by project_id:
                     entry = {"visible_progress", "description", "reported_percent",
                              "discrepancy_flagged", "file", "label", "provider", "model_id"}
   site_reports.json {project_id: {"es": entry, "en": entry}}
-                    entry = {"markdown", "period_start", "period_end", "provider", "model_id"}
+                    entry = {"markdown", "summary", "actions", "period_start", "period_end",
+                             "provider", "model_id"}   (no "Prepared by" line, no demo footer)
 Commands (each is resumable, rate limited and stops cleanly on a quota error):
   python scripts/generate_output_cache.py --section diagnoses
   python scripts/generate_output_cache.py --section photo_checks
@@ -348,12 +349,124 @@ def generate_photo_checks(
     return written
 
 
-# Section generators are registered here; `site_reports` is added in task 14.3.
+# --- site_reports (task 14.3) -------------------------------------------------------------------
+def _is_valid_report_entry(data: Any, key: str, language: str, store, project) -> bool:
+    """True when the cached report text records its provenance and passes the Diagnosis_Validator."""
+    from src import report
+    try:
+        entry = data[key][language]
+    except (KeyError, TypeError):
+        return False
+    if not isinstance(entry, dict) or db.entries_missing_provenance(entry):
+        return False
+    summary, actions = entry.get("summary"), entry.get("actions")
+    if not (isinstance(summary, str) and summary.strip() and isinstance(actions, list)
+            and 1 <= len(actions) <= report.MAX_ACTIONS and all(isinstance(a, str) and a.strip() for a in actions)):
+        return False
+    rd = report.collect_report_data(store, project)
+    return report.validate_text(report.ReportText(summary, actions), report.report_context(store, project, rd))
+def _default_report(store, project, language: str):
+    from src import llm, report
+    llm.reset_rate_limit()    # the per-session limit protects visitors, not this offline script
+    return report.generate_site_report(store, project, language, demo_mode=False, attempts=1)
+def pending_site_reports(languages: Sequence[str] = LANGUAGES, cache_dir: Path = CACHE_DIR) -> list[str]:
+    """Project/language pairs ("P03/en") without a valid cached site report. No network, no writes."""
+    store = _demo_store("output-cache-status")
+    data = _existing(cache_dir / SECTION_FILES["site_reports"])
+    return [f"{p.project_id}/{lang}" for p in _demo_projects(store) for lang in languages
+            if not _is_valid_report_entry(data, p.project_id, lang, store, p)]
+def generate_site_reports(
+    languages: Sequence[str] = LANGUAGES,
+    *,
+    force: bool = False,
+    cache_dir: Path = CACHE_DIR,
+    generate: Optional[Callable[[Any, Any, str], Any]] = None,
+    pause: float = PAUSE_SECONDS,
+    attempts: int = ATTEMPTS,
+    out: Callable[[str], None] = print,
+) -> Path:
+    """Site reports (es, en) of the 10 Demo_Portfolio projects through the real provider.
+    Resumable and `pause` seconds apart, saved after every entry. The cache holds the model-written
+    summary and actions plus the Markdown body; the "Prepared by" line and the demo footer are never
+    stored (Req 23.10, 23.14). A template fallback is never cached.
+    """
+    generate = generate or _default_report
+    store = _demo_store("output-cache-reports")
+    path = cache_dir / SECTION_FILES["site_reports"]
+    data: dict[str, Any] = _existing(path)
+    projects = _demo_projects(store)
+    valid_before = {(p.project_id, lang) for p in projects for lang in languages
+                    if _is_valid_report_entry(data, p.project_id, lang, store, p)}
+    for k in list(data):
+        for lang in list(data[k]) if isinstance(data[k], dict) else []:
+            if lang in languages and (k, lang) not in valid_before:
+                del data[k][lang]
+    failures: list[str] = []
+    quota_hit, first_call, consecutive = False, True, 0
+    for project in projects:
+        key = project.project_id
+        for language in languages:
+            have = (key, language) in valid_before
+            if quota_hit or (have and not force):
+                continue
+            if consecutive >= MAX_CONSECUTIVE_FAILURES:
+                if not have:
+                    failures.append(f"{key}/{language}")
+                continue
+            done = False
+            for attempt in range(1, attempts + 1):
+                if not first_call and pause:
+                    time.sleep(pause)
+                first_call = False
+                result = generate(store, project, language)
+                if result.source == "llm" and result.provider and result.model_id and result.text:
+                    data.setdefault(key, {})[language] = {
+                        "markdown": result.body, "summary": result.text.summary,
+                        "actions": list(result.text.actions),
+                        "period_start": result.period_start.isoformat(),
+                        "period_end": result.period_end.isoformat(),
+                        "provider": result.provider, "model_id": result.model_id}
+                    write_section("site_reports", data, cache_dir)
+                    out(f"{key} {language}: ok ({result.provider} / {result.model_id})")
+                    done = True
+                    break
+                if result.notice in _QUOTA_NOTICES:
+                    quota_hit = True
+                    out(f"{key} {language}: provider quota reached ({result.notice})")
+                    break
+                if result.notice in _FATAL_NOTICES:
+                    write_section("site_reports", data, cache_dir)
+                    raise CacheError(f"{result.notice}: {result.message}")
+                out(f"{key} {language}: attempt {attempt} gave {result.notice or result.source}")
+            if quota_hit:
+                continue
+            consecutive = 0 if done else consecutive + 1
+            if not done:
+                if not have:
+                    failures.append(f"{key}/{language}")
+                if consecutive == MAX_CONSECUTIVE_FAILURES:
+                    out("Provider keeps failing (outage). Skipping the remaining calls.")
+    written = write_section("site_reports", data, cache_dir)
+    total = len(projects) * len(languages)
+    remaining = [f"{p.project_id}/{lang}" for p in projects for lang in languages
+                 if not _is_valid_report_entry(data, p.project_id, lang, store, p)]
+    if quota_hit:
+        raise QuotaReached(
+            f"Provider quota reached. {total - len(remaining)} of {total} site reports are saved; "
+            f"{len(remaining)} remain ({', '.join(remaining)}). Wait for the quota to reset "
+            "and run the same command again.")
+    if failures:
+        raise CacheError(f"No valid site report for: {', '.join(failures)}. The finished entries "
+                         "were saved; run the script again to resume.")
+    return written
+# Section generators are registered here.
 SECTIONS: dict[str, Callable[..., Any]] = {"diagnoses": generate_diagnoses,
-                                           "photo_checks": generate_photo_checks}
+                                           "photo_checks": generate_photo_checks,
+                                           "site_reports": generate_site_reports}
 PENDING: dict[str, Callable[..., list[str]]] = {
     "diagnoses": lambda languages: pending_diagnoses(languages),
     "photo_checks": lambda languages: pending_photo_checks(),
+    "site_reports": lambda languages: pending_site_reports(languages),
 }
 
 

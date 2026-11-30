@@ -11,7 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import pandas as pd  # noqa: E402
 import streamlit as st  # noqa: E402
-from app import chrome  # noqa: E402
+from app import chrome, ui_helpers as ui  # noqa: E402
 from app.session import current_store, session_expired  # noqa: E402
 from src import db, match_view, matching  # noqa: E402
 from src.i18n import t  # noqa: E402
@@ -39,15 +39,15 @@ with chrome.page_guard(lang):
                 st.markdown(f"**{t('mt.acc_scope_title', lang)}**")
                 st.caption(t("mt.acc_scope_help", lang))
                 a1, a2 = st.columns(2)
-                a1.metric(t("mt.top1", lang), f"{acc.top1:.1%}")
-                a2.metric(t("mt.top3", lang), f"{acc.top3:.1%}")
+                a1.metric(t("mt.top1", lang), f"{acc.top1:.1%}", help=ui.metric_help("top1", lang))
+                a2.metric(t("mt.top3", lang), f"{acc.top3:.1%}", help=ui.metric_help("top3", lang))
                 st.caption(t("mt.meets" if acc.meets_target else "mt.below", lang, target=target))
             with right:
                 st.markdown(f"**{t('mt.acc_name_title', lang)}**")
                 st.caption(t("mt.acc_name_help", lang))
                 b1, b2 = st.columns(2)
-                b1.metric(t("mt.top1_name", lang), f"{acc.name_only_top1:.1%}")
-                b2.metric(t("mt.top3_name", lang), f"{acc.name_only_top3:.1%}")
+                b1.metric(t("mt.top1_name", lang), f"{acc.name_only_top1:.1%}", help=ui.metric_help("top1", lang))
+                b2.metric(t("mt.top3_name", lang), f"{acc.name_only_top3:.1%}", help=ui.metric_help("top3", lang))
                 st.caption(t("mt.meets" if acc.name_only_meets_target else "mt.below", lang,
                              target=target))
     col_p, col_b = st.columns(2)
@@ -62,9 +62,9 @@ with chrome.page_guard(lang):
     counts = {b: sum(1 for r in match_view.filter_rows(all_rows, None, scope) if r.band == b)
               for b in BAND_LABELS}
     m1, m2, m3 = st.columns(3)
-    m1.metric(t("band.high", lang), counts["high"])
-    m2.metric(t("band.review", lang), counts["review"])
-    m3.metric(t("band.unmatched", lang), counts["unmatched"])
+    m1.metric(t("band.high", lang), counts["high"], help=ui.metric_help("band_high", lang))
+    m2.metric(t("band.review", lang), counts["review"], help=ui.metric_help("band_review", lang))
+    m3.metric(t("band.unmatched", lang), counts["unmatched"], help=ui.metric_help("band_unmatched", lang))
     st.subheader(t("mt.cost_items", lang))
     if rows:
         st.dataframe(pd.DataFrame([{
@@ -75,7 +75,13 @@ with chrome.page_guard(lang):
             t("mt.col_band", lang): BAND_LABELS[r.band],
             t("mt.col_manual", lang): t("mt.manual", lang) if r.manual else "",
             t("mt.col_top3", lang): r.candidates_text,
-        } for r in rows]), width="stretch", hide_index=True)
+        } for r in rows]), width="stretch", hide_index=True, column_config={
+            t("mt.col_score", lang): st.column_config.NumberColumn(
+                help=ui.metric_help("score_column", lang)),
+            t("mt.col_band", lang): st.column_config.TextColumn(
+                help=ui.metric_help("band_column", lang)),
+            t("mt.col_top3", lang): st.column_config.TextColumn(
+                help=ui.metric_help("top3_column", lang))})
     else:
         st.info(t("mt.no_rows", lang))
     st.subheader(t("mt.unmatched_header", lang))

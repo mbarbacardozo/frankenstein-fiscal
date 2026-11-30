@@ -952,6 +952,9 @@ def seed_demo(store: SessionStore, bundle: DemoBundle) -> None:
                 for r in by["snap"].get(key, [])])
             _seed_cached_matches(c, pid, cached_matches.get(key) if hasattr(
                 cached_matches, "get") else None)
+            cached_photos = bundle.caches.get("photo_checks") or {}
+            _seed_cached_photo_checks(c, pid, cached_photos.get(key) if hasattr(
+                cached_photos, "get") else None)
 
     run_in_transaction(store, _do)
 
@@ -987,6 +990,26 @@ def _demo_cbs_rows(project_key: str, rows: list[dict]) -> list[CbsRow]:
     return out
 
 
+def _seed_cached_photo_checks(c: sqlite3.Connection, pid: int, entries: Any) -> None:
+    """Copy the Output_Cache photo checks of one demo project (keyed by wbs_code) as source "cache".
+    An entry without provider, model id or a valid AI value is skipped. The flag is recomputed."""
+    from src import vision
+    if not entries or not hasattr(entries, "items"):
+        return
+    ids = {r[0]: r[1] for r in c.execute(
+        "SELECT wbs_code, id FROM work_packages WHERE project_id = ?", (pid,))}
+    for code, e in entries.items():
+        visible = vision.valid_progress(e.get("visible_progress")) if hasattr(e, "get") else None
+        reported = vision.valid_progress(e.get("reported_percent")) if hasattr(e, "get") else None
+        if code not in ids or visible is None or reported is None or output_provenance(e) is None:
+            continue
+        c.execute(
+            "INSERT INTO photo_checks (work_package_id, reported_percent, visible_progress, description, "
+            "discrepancy_flagged, model_id, pending, provider, source, photo_path) "
+            "VALUES (?,?,?,?,?,?,0,?, 'cache', ?)",
+            (ids[code], reported, visible, str(e.get("description", "")),
+             int(vision.is_discrepancy(reported, visible)), str(e["model_id"]), str(e["provider"]),
+             str(e["file"]) if e.get("file") else None))
 def _seed_cached_matches(c: sqlite3.Connection, pid: int, entries: Any) -> None:
     """Copy Embedding_Cache matches (top-1 and candidates) for one project.
 

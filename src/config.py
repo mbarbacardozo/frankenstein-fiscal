@@ -45,8 +45,9 @@ BEDROCK_VISION_MODEL_ID: str = "amazon.nova-lite-v1:0"
 BEDROCK_REGION_DEFAULT: str = "us-east-2"
 # Google Gemini (google-genai SDK), multimodal Flash model for text and image input
 # gemini-2.5-flash returned 404 NOT_FOUND for this API key on 2026-11-29; gemini-3.5-flash answers.
-GEMINI_TEXT_MODEL_ID: str = "gemini-3.5-flash"
-GEMINI_VISION_MODEL_ID: str = "gemini-3.5-flash"
+# 2026-11-30: gemini-3.5-flash free-tier quota exhausted (429); gemini-3.1-flash-lite answers and has its own quota.
+GEMINI_TEXT_MODEL_ID: str = "gemini-3.1-flash-lite"
+GEMINI_VISION_MODEL_ID: str = "gemini-3.1-flash-lite"
 GEMINI_TIMEOUT_SECONDS: float = 60.0   # per request; the first failed run waited over 2 minutes
 GEMINI_THINKING_BUDGET: int = 0       # thinking off: a thinking level made calls hit HTTP 504
 DIAGNOSIS_MAX_TOKENS: int = 1024

@@ -12,6 +12,11 @@
     }
   },
   "P02": {
+    "en": {
+      "model_id": "gemini-3.1-flash-lite",
+      "provider": "gemini",
+      "text": "The project is currently in a zombie state, characterized by an inefficient cost performance index of 0.90 despite a schedule performance index of 1.08. With an EAC of USD 9,098,751 exceeding the BAC of USD 8,188,876, the project is trending significantly over budget. This variance is primarily driven by package 1.1 Ingeniería de planta compresora, which accounts for a cost variance of -USD 243,458 despite reaching 100% completion. Approved change orders total USD 39,000, further impacting the baseline. Immediate management intervention is required to conduct a comprehensive forensic audit of package 1.1 to identify the root cause of the cost overruns and implement strict controls on remaining expenditures."
+    },
     "es": {
       "model_id": "gemini-3.5-flash",
       "provider": "gemini",
@@ -23,9 +28,19 @@
       "model_id": "gemini-3.5-flash",
       "provider": "gemini",
       "text": "The project has entered a flatline state, maintaining an on-schedule velocity with an SPI of 1.03 but suffering severe cost degradation reflected in a CPI of 0.78. Total forecast costs have escalated to an EAC of USD 10,820,688 against a revised BAC of USD 8,440,136, which grew from a BAC original of USD 8,349,536 following approved change orders total of USD 90,600. Despite reaching main package progress of 98%, this critical path has generated a main package cost variance of -USD 629,836, heavily driven by package 3.1 Excavación de zanja de línea. Management must immediately perform a detailed forensic audit on package 3.1 to halt further financial leakage."
+    },
+    "es": {
+      "model_id": "gemini-3.1-flash-lite",
+      "provider": "gemini",
+      "text": "El proyecto se encuentra en un estado de flatline, evidenciando una ineficiencia crítica en el control de costos con un CPI de 0,78, a pesar de mantener un SPI de 1,03. La desviación presupuestaria es significativa, con un EAC de USD 10.820.688 frente a un BAC de USD 8.440.136, tras la aprobación de USD 90.600 en órdenes de cambio. El principal factor de esta variación es el paquete 3.1 Excavación de zanja de línea, que presenta un sobrecosto de USD 629.836, mientras que el avance físico reportado es 98%. Se recomienda realizar una auditoría técnica inmediata en el paquete 3.1 para validar la ejecución real frente a lo reportado."
     }
   },
   "P04": {
+    "en": {
+      "model_id": "gemini-3.1-flash-lite",
+      "provider": "gemini",
+      "text": "The project is currently in a zombie state, exhibiting poor performance with a CPI of 0.93 and an SPI of 0.96. The EAC of USD 7,806,174 significantly exceeds the BAC of USD 7,259,741, signaling a clear budget overrun. This trend is primarily driven by package 2.1 Obra civil y cimentaciones, which accounts for a main package cost variance of -USD 155,084 despite reaching 89% progress. The project is failing to maintain cost and schedule alignment, necessitating immediate intervention to stabilize the financial outlook. Conduct a comprehensive forensic audit of package 2.1 to identify the root cause of the cost slippage and implement a recovery plan."
+    },
     "es": {
       "model_id": "gemini-3.5-flash",
       "provider": "gemini",
@@ -33,10 +48,75 @@
     }
   },
   "P05": {
+    "en": {
+      "model_id": "gemini-3.1-flash-lite",
+      "provider": "gemini",
+      "text": "This project is currently in a zombie state, characterized by a CPI of 0.88 and an SPI of 1.00. With an EAC of USD 8,941,231 against a BAC of USD 7,868,283, the project is trending significantly over budget despite the approved change orders total of USD 99,400. The primary performance issue stems from package 2.2 Instalación de tubería, which is driving a main package cost variance of -USD 187,341 while sitting at 35% progress. To stabilize the financial outlook, management must immediately conduct a detailed forensic audit of the labor productivity rates and material procurement costs associated with package 2.2 Instalación de tubería."
+    },
     "es": {
       "model_id": "gemini-3.5-flash",
       "provider": "gemini",
       "text": "El proyecto se encuentra en estado zombie, registrando un CPI de 0,88 y un SPI de 1,00, lo que refleja desviaciones financieras importantes pese al cumplimiento del cronograma. El EAC ha alcanzado USD 8.941.231 frente a un BAC de USD 7.868.283 (el cual incluye un BAC original de USD 7.768.883 y un total de órdenes de cambio aprobadas por USD 99.400). El principal impulsor de esta variación de costo es el paquete 2.2 Instalación de tubería, con un progreso del 35% y una variación acumulada de -USD 187.341. Se recomienda realizar una auditoría técnica y financiera inmediata sobre el paquete 2.2 para renegociar los rendimientos con el contratista."
+    }
+  },
+  "P06": {
+    "en": {
+      "model_id": "gemini-3.1-flash-lite",
+      "provider": "gemini",
+      "text": "The project is currently in a flatline state, exhibiting significant performance degradation with a CPI of 0.80 and an SPI of 0.82. The forecast at completion of USD 5,600,996 significantly exceeds the BAC of USD 4,480,797, signaling a substantial budget overrun. This variance is primarily driven by package 2.2 Montaje mecánico, which has incurred a cost variance of -USD 165,673 while only achieving 44% progress. Immediate management intervention is required to realign the project trajectory. Conduct a comprehensive root cause analysis on package 2.2 Montaje mecánico to identify and mitigate the specific inefficiencies impacting labor productivity and cost control."
+    },
+    "es": {
+      "model_id": "gemini-3.1-flash-lite",
+      "provider": "gemini",
+      "text": "El proyecto se encuentra en estado flatline, reflejando una ejecución ineficiente con un CPI de 0,80 y un SPI de 0,82. La desviación presupuestaria es crítica, dado que el EAC de USD 5.600.996 supera significativamente el BAC de USD 4.480.797. El principal factor de esta tendencia negativa es el paquete 2.2 Montaje mecánico, el cual presenta una variación de costo de -USD 165.673 con un avance del 44%. Ante este escenario de sobrecostos y retrasos, es imperativo implementar un plan de recuperación inmediato enfocado en la optimización de la productividad y la renegociación de los recursos asignados al paquete 2.2 Montaje mecánico."
+    }
+  },
+  "P07": {
+    "en": {
+      "model_id": "gemini-3.1-flash-lite",
+      "provider": "gemini",
+      "text": "The project remains alive, though current performance metrics indicate a slight cost overrun with a CPI of 0.97, despite a healthy SPI of 1.04. The project is trending toward an EAC of USD 7,742,702 against a BAC of USD 7,510,421. This unfavorable variance is primarily driven by package 3.1 Excavación de zanja de línea, which has incurred a cost variance of -USD 156,785 while currently at 55% progress. To mitigate further erosion of the budget, management must immediately conduct a detailed productivity audit of the excavation crew to identify and rectify the inefficiencies impacting the main package."
+    },
+    "es": {
+      "model_id": "gemini-3.1-flash-lite",
+      "provider": "gemini",
+      "text": "El proyecto se encuentra en estado alive, mostrando una eficiencia de costos con un CPI de 0,97 y un desempeño de cronograma con un SPI de 1,04. Actualmente, el EAC de USD 7.742.702 supera al BAC de USD 7.510.421, reflejando una tendencia desfavorable. La desviación principal proviene del paquete 3.1 Excavación de zanja de línea, el cual presenta una variación de costo de -USD 156.785 con un avance del 55%. Ante este escenario, es imperativo realizar una revisión técnica detallada del paquete 3.1 para mitigar los sobrecostos operativos y alinear el gasto final con el presupuesto aprobado."
+    }
+  },
+  "P08": {
+    "en": {
+      "model_id": "gemini-3.1-flash-lite",
+      "provider": "gemini",
+      "text": "The project is currently in a zombie state, exhibiting poor performance with a CPI of 0.92 and an SPI of 0.92. We are trending over budget, as the EAC of USD 6,172,676 exceeds the BAC of USD 5,678,862. The primary driver of this negative variance is package 2.1 Obra civil y cimentaciones, which has incurred a cost variance of -USD 132,929 despite being only 53% complete. Furthermore, we must account for pending change orders totaling USD 91,000 that will further strain the budget. I recommend conducting an immediate forensic audit of package 2.1 to identify the root causes of the productivity loss and implement corrective recovery measures."
+    },
+    "es": {
+      "model_id": "gemini-3.1-flash-lite",
+      "provider": "gemini",
+      "text": "El proyecto se encuentra en estado zombie, reflejando una ineficiencia operativa crítica con un CPI de 0,92 y un SPI de 0,92. La desviación presupuestaria actual muestra un EAC de USD 6.172.676 frente a un BAC de USD 5.678.862, agravada por órdenes de cambio pendientes de USD 91.000. El desempeño se ve lastrado principalmente por el paquete 2.1 Obra civil y cimentaciones, el cual presenta una variación de costo de -USD 132.929 con un avance del 53%. Es imperativo ejecutar una auditoría técnica inmediata sobre el paquete 2.1 para mitigar el sobrecosto y recuperar el cronograma antes de que la desviación se torne irreversible."
+    }
+  },
+  "P09": {
+    "en": {
+      "model_id": "gemini-3.1-flash-lite",
+      "provider": "gemini",
+      "text": "The project is currently in a flatline state, exhibiting poor cost efficiency with a CPI of 0.86, despite maintaining a schedule performance index of 1.01. The project is trending over budget, with an EAC of USD 5,781,175 against a BAC of USD 4,971,811, which includes approved change orders totaling USD 20,000. The primary driver of this negative performance is package 2.1 Movimiento de tierras y zanja, which has incurred a main package cost variance of -USD 133,649 while reaching 54% progress. Management must immediately conduct a detailed forensic audit of the earthworks and trenching package to identify and mitigate the root causes of the ongoing cost overruns."
+    },
+    "es": {
+      "model_id": "gemini-3.1-flash-lite",
+      "provider": "gemini",
+      "text": "El proyecto se encuentra en un estado flatline, reflejando una ineficiencia en el control de costos con un CPI de 0,86, a pesar de mantener un ritmo operativo adecuado con un SPI de 1,01. La proyección actual de cierre EAC de USD 5.781.175 supera significativamente el BAC de USD 4.971.811, el cual incluye una aprobación de cambios por USD 20.000. Esta desviación es impulsada principalmente por el paquete 2.1 Movimiento de tierras y zanja, que presenta una variación negativa de USD 133.649 con un avance del 54%. Se recomienda implementar un plan de recuperación inmediato para optimizar el rendimiento de la mano de obra en las actividades de movimiento de tierras."
+    }
+  },
+  "P10": {
+    "en": {
+      "model_id": "gemini-3.1-flash-lite",
+      "provider": "gemini",
+      "text": "The project remains alive, though current performance metrics indicate a slight cost overrun with a CPI of 0.99 and an SPI of 1.00. The EAC of USD 7,182,180 exceeds the BAC of USD 7,110,358, primarily driven by a cost variance of -USD 98,428 within package 1.2 Procura de materiales de línea, which is currently 55% complete. This indicates that procurement inefficiencies are eroding the budget contingency despite the schedule remaining on track. I recommend conducting an immediate audit of the procurement process for package 1.2 to identify and mitigate the root causes of these rising material costs."
+    },
+    "es": {
+      "model_id": "gemini-3.1-flash-lite",
+      "provider": "gemini",
+      "text": "El proyecto se encuentra en estado alive, manteniendo un desempeño de cronograma óptimo con un SPI de 1,00, aunque la eficiencia de costos muestra una ligera desviación con un CPI de 0,99. Actualmente, el EAC de USD 7.182.180 supera al BAC de USD 7.110.358, impulsado principalmente por una variación de costos de -USD 98.428 en el paquete 1.2 Procura de materiales de línea, el cual registra un avance del 55%. Ante este escenario, es imperativo realizar una revisión técnica exhaustiva de la cadena de suministro en el paquete 1.2 para mitigar el impacto financiero y estabilizar el presupuesto final."
     }
   }
 }

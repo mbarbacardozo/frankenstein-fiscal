@@ -389,3 +389,295 @@ _add({
     "footer.built_with": ("Built with Kiro", "Hecho con Kiro"),
     "footer.license": ("License: {name}", "Licencia: {name}"),
 })
+# --- Metric tooltips: plain-words explanations (thresholds are filled from the Threshold_Config) -----------
+_add({
+    "help.bac": (
+        "BAC = Budget at Completion: the total budget approved for the project, including approved change "
+        "orders up to the status date. It is the money you planned to spend in the end.",
+        "BAC = Presupuesto al término: el presupuesto total aprobado del proyecto, con las órdenes de cambio "
+        "aprobadas hasta la fecha de corte. Es el dinero que se planeó gastar al final."),
+    "help.pv": (
+        "PV = Planned Value: how much of the budget should be done by the status date, following the schedule. "
+        "If EV is below PV, the work is behind plan.",
+        "PV = Valor planificado: cuánto del presupuesto debería estar hecho a la fecha de corte según el "
+        "cronograma. Si el EV es menor que el PV, la obra va atrasada."),
+    "help.ev": (
+        "EV = Earned Value = budget of each package x its physical % complete. It is the value of the work "
+        "really done, priced at the budget.",
+        "EV = Valor ganado = presupuesto de cada paquete x su % de avance físico. Es el valor del trabajo "
+        "realmente hecho, a precio de presupuesto."),
+    "help.ac": (
+        "AC = Actual Cost: the money already spent, taken from the latest weekly snapshot of each package. "
+        "Compare it with EV to see whether the work cost more or less than planned.",
+        "AC = Costo real: el dinero ya gastado, tomado del último corte semanal de cada paquete. Compáralo con "
+        "el EV para ver si el trabajo costó más o menos de lo planeado."),
+    "help.cv": (
+        "CV = EV - AC. Negative means the work done cost more than it was worth (over budget); positive means "
+        "it cost less.",
+        "CV = EV - AC. Negativo significa que el trabajo hecho costó más de lo que valía (sobrecosto); "
+        "positivo, que costó menos."),
+    "help.sv": (
+        "SV = EV - PV. Negative means less work is done than planned (behind schedule); positive means ahead.",
+        "SV = EV - PV. Negativo significa que se hizo menos trabajo del planeado (atraso); positivo, que se "
+        "va adelantado."),
+    "help.cpi": (
+        "CPI = EV / AC. Below 1.00 means you are spending more than you are earning; 1.00 is on budget; above "
+        "1.00 means you are spending less.",
+        "CPI = EV / AC. Menor que 1.00 significa que gastas más de lo que ganas; 1.00 está en presupuesto; "
+        "mayor que 1.00, que gastas menos."),
+    "help.spi": (
+        "SPI = EV / PV. Below 1.00 means the work is behind schedule; 1.00 is on schedule; above 1.00 means "
+        "ahead.",
+        "SPI = EV / PV. Menor que 1.00 significa que la obra va atrasada; 1.00 va según cronograma; mayor que "
+        "1.00, adelantada."),
+    "help.eac": (
+        "EAC = BAC / CPI: the final cost if the current cost efficiency continues. Above BAC means the project "
+        "is heading for an overrun.",
+        "EAC = BAC / CPI: el costo final si la eficiencia de costo actual continúa. Si supera al BAC, el "
+        "proyecto va hacia un sobrecosto."),
+    "help.etc": (
+        "ETC = EAC - AC: the money still needed to finish the project at the current efficiency.",
+        "ETC = EAC - AC: el dinero que aún falta para terminar el proyecto con la eficiencia actual."),
+    "help.vac": (
+        "VAC = BAC - EAC. Negative means the project is expected to end over budget by that amount; positive "
+        "means under budget.",
+        "VAC = BAC - EAC. Negativo significa que se espera terminar sobre el presupuesto por ese monto; "
+        "positivo, por debajo."),
+    "help.tcpi": (
+        "TCPI = (BAC - EV) / (BAC - AC): the CPI you must achieve from now on to finish within BAC. Above 1.00 "
+        "means you must be more efficient than so far; well above 1.10 is rarely realistic.",
+        "TCPI = (BAC - EV) / (BAC - AC): el CPI que debes lograr de ahora en adelante para terminar dentro del "
+        "BAC. Mayor que 1.00 exige ser más eficiente que hasta ahora; muy por encima de 1.10 rara vez es "
+        "realista."),
+    "help.bac_original": (
+        "BAC original = the WBS budget total before any change order.",
+        "BAC original = el total del presupuesto WBS antes de cualquier orden de cambio."),
+    "help.matched": (
+        "Budget of the cost items assigned to a work package. Their cost counts in that package.",
+        "Presupuesto de las partidas asignadas a un paquete de trabajo. Su costo cuenta en ese paquete."),
+    "help.unmatched": (
+        "Budget of the cost items with no package (match score below the review limit). They still count in "
+        "the project total.",
+        "Presupuesto de las partidas sin paquete (puntaje bajo el límite de revisión). Igual cuentan en el "
+        "total del proyecto."),
+    "help.approved": (
+        "Sum of approved change orders (a deductive order is negative). It is added to BAC original from its "
+        "date.",
+        "Suma de las órdenes de cambio aprobadas (una deductiva es negativa). Se suma al BAC original desde "
+        "su fecha."),
+    "help.pending": (
+        "Sum of change orders not approved yet. They do not change BAC until they are approved.",
+        "Suma de órdenes de cambio aún no aprobadas. No cambian el BAC hasta que se aprueban."),
+    "help.state_alive": (
+        "Alive: CPI and SPI are both at least {alive}. Cost and schedule are on track.",
+        "Vivo: el CPI y el SPI son ambos de al menos {alive}. Costo y cronograma van según lo planeado."),
+    "help.state_zombie": (
+        "Zombie: the lower of CPI and SPI is between {zombie} and {alive}. It still moves, but it is slipping; "
+        "act before it gets worse.",
+        "Zombi: el menor entre CPI y SPI está entre {zombie} y {alive}. Aún se mueve, pero se deteriora; "
+        "actúa antes de que empeore."),
+    "help.state_flatline": (
+        "Flatline: the lower of CPI and SPI is below {zombie}, or EAC is more than {eac} x BAC. The project "
+        "needs intervention now.",
+        "Flatline: el menor entre CPI y SPI es menor que {zombie}, o el EAC supera {eac} x BAC. El proyecto "
+        "necesita intervención ya."),
+    "help.state_undetermined": (
+        "Undetermined: there is not enough data to compute CPI or SPI (no cost or no plan yet).",
+        "Indeterminado: no hay datos suficientes para calcular el CPI o el SPI (aún sin costo o sin plan)."),
+    "help.state_column": (
+        "State from the lower of CPI and SPI. Alive: both at least {alive}. Zombie: between {zombie} and "
+        "{alive}. Flatline: below {zombie}, or EAC above {eac} x BAC.",
+        "Estado según el menor entre CPI y SPI. Vivo: ambos de al menos {alive}. Zombi: entre {zombie} y "
+        "{alive}. Flatline: menor que {zombie}, o EAC mayor que {eac} x BAC."),
+    "help.band_high": (
+        "High confidence: score {high} or more. The match is accepted automatically.",
+        "Confianza alta: puntaje de {high} o más. La asignación se acepta automáticamente."),
+    "help.band_review": (
+        "Review: score from {review} to {high}. The match is probably right, but a person should check it.",
+        "Revisar: puntaje de {review} a {high}. Probablemente es correcta, pero una persona debe revisarla."),
+    "help.band_unmatched": (
+        "Unmatched: score below {review}. The ghost does not trust the match, so assign a package by hand. "
+        "The cost still counts in the project total.",
+        "Sin asignar: puntaje menor que {review}. El fantasma no confía en la asignación; asigna un paquete a "
+        "mano. El costo igual cuenta en el total del proyecto."),
+    "help.band_column": (
+        "Confidence band of the match score. High: {high} or more. Review: {review} to {high}. Unmatched: "
+        "below {review}.",
+        "Banda de confianza del puntaje. Alta: {high} o más. Revisar: {review} a {high}. Sin asignar: menor "
+        "que {review}."),
+    "help.top1": (
+        "Top-1 accuracy: share of cost items whose first suggested package is the correct one.",
+        "Precisión Top-1: porcentaje de partidas cuyo primer paquete sugerido es el correcto."),
+    "help.top3": (
+        "Top-3 accuracy: share of cost items whose correct package is among the 3 best suggestions. The "
+        "target is {target}.",
+        "Precisión Top-3: porcentaje de partidas cuyo paquete correcto está entre las 3 mejores sugerencias. "
+        "La meta es {target}."),
+    "help.top3_column": (
+        "Top-3: the 3 best package candidates for this item, with their scores. If the first one is wrong, "
+        "pick another from this list.",
+        "Top-3: los 3 mejores paquetes candidatos para esta partida, con sus puntajes. Si el primero es "
+        "incorrecto, elige otro de esta lista."),
+    "help.score_column": (
+        "Cosine similarity between the item text and the package text, from 0 to 1. Higher means a closer "
+        "meaning.",
+        "Similitud coseno entre el texto de la partida y el del paquete, de 0 a 1. Más alto significa un "
+        "significado más cercano."),
+    "help.full_value": ("Full value: {value}", "Valor completo: {value}"),
+})
+# --- Page 4: visual inspection --------------------------------------------------------------------------
+_add({
+    "vi.no_projects": ("No projects yet. Load the demo portfolio or upload your files first.",
+                       "Aún no hay proyectos. Carga el portafolio demo o sube tus archivos primero."),
+    "vi.no_packages": ("This project has no work packages. Upload its WBS file.",
+                       "Este proyecto no tiene paquetes de trabajo. Sube su archivo WBS."),
+    "vi.package": ("Work package", "Paquete de trabajo"),
+    "vi.source": ("Photo source", "Origen de la foto"),
+    "vi.source_demo": ("Demo photo", "Foto demo"),
+    "vi.source_upload": ("Upload a photo", "Subir una foto"),
+    "vi.no_demo_photo": ("This package has no demo photo. Upload one or pick another package.",
+                         "Este paquete no tiene foto demo. Sube una o elige otro paquete."),
+    "vi.upload": ("Field photo (JPG or PNG)", "Foto de campo (JPG o PNG)"),
+    "vi.analyze": ("Analyze photo", "Analizar foto"),
+    "vi.live": ("Run a live check instead of the saved result (uses one live call)",
+                "Hacer una revisión en vivo en vez del resultado guardado (usa una llamada en vivo)"),
+    "vi.spinner": ("The Fiscal Fantasma is squinting at the photo...",
+                   "El Fiscal Fantasma entrecierra los ojos frente a la foto..."),
+    "vi.reported": ("Reported progress", "Avance reportado"),
+    "vi.visible_ai": ("Visible progress (AI)", "Avance visible (IA)"),
+    "vi.visible_truth": ("Visible progress (human expert)", "Avance visible (experto humano)"),
+    "vi.difference": ("Reported minus visible", "Reportado menos visible"),
+    "vi.points": ("{n} pts", "{n} pts"),
+    "vi.discrepancy": ("Discrepancy: the photo shows more than {margin} points less progress than reported.",
+                       "Discrepancia: la foto muestra más de {margin} puntos menos de avance que el reportado."),
+    "vi.consistent": ("No discrepancy: the photo is within {margin} points of the reported progress.",
+                      "Sin discrepancia: la foto está dentro de {margin} puntos del avance reportado."),
+    "vi.evidence": ("A photo check is evidence, not a replacement for the reported progress. It never "
+                    "changes the percent complete or any cost.",
+                    "La revisión de una foto es evidencia, no reemplaza el avance reportado. Nunca cambia "
+                    "el porcentaje de avance ni ningún costo."),
+    "vi.model": ("Checked by {provider} / {model} ({source})", "Revisado por {provider} / {model} ({source})"),
+    "vi.src_cache": ("saved demo result", "resultado demo guardado"),
+    "vi.src_llm": ("live call", "llamada en vivo"),
+    "vi.description": ("What the model sees: {text}", "Lo que ve el modelo: {text}"),
+    "vi.truth_note": ("The human expert value is shown for comparison only; the discrepancy uses the AI value.",
+                      "El valor del experto humano se muestra solo para comparar; la discrepancia usa el "
+                      "valor de la IA."),
+    "vi.history": ("Checks of this package", "Revisiones de este paquete"),
+    "vi.history_none": ("No checks yet for this package. Press Analyze photo.",
+                        "Aún no hay revisiones de este paquete. Pulsa Analizar foto."),
+    "vi.col_reported": ("Reported %", "% reportado"),
+    "vi.col_visible": ("Visible % (AI)", "% visible (IA)"),
+    "vi.col_flag": ("Discrepancy", "Discrepancia"),
+    "vi.col_status": ("Status", "Estado"),
+    "vi.col_source": ("Source", "Origen"),
+    "vi.col_description": ("Description", "Descripción"),
+    "vi.pending": ("Pending retry", "Pendiente de reintento"),
+    "vi.done": ("Done", "Listo"),
+    "vi.yes": ("Yes", "Sí"),
+    "vi.no": ("No", "No"),
+    "vi.msg_unsupported": ("This photo format is not supported. Upload a JPG or PNG file and try again.",
+                           "Este formato de foto no es compatible. Sube un archivo JPG o PNG e inténtalo de nuevo."),
+    "vi.msg_retry": ("The photo check did not give a usable result. The photo is kept; try again in a moment.",
+                     "La revisión no dio un resultado utilizable. La foto se conserva; inténtalo de nuevo en un momento."),
+    "vi.msg_failed": ("The photo check service did not answer. The photo is kept; retry the check later.",
+                      "El servicio de revisión no respondió. La foto se conserva; reintenta la revisión más tarde."),
+    "vi.msg_rate_limit": ("The live call limit for this session was reached. The photo is kept; retry in a new session.",
+                          "Se alcanzó el límite de llamadas en vivo de esta sesión. La foto se conserva; reintenta en una sesión nueva."),
+    "vi.msg_no_credentials": ("Live photo checks need LLM credentials. The photo is kept; demo photos use the saved result.",
+                              "Las revisiones en vivo necesitan credenciales del LLM. La foto se conserva; las fotos demo usan el resultado guardado."),
+    "vi.msg_missing": ("The saved check for this demo photo is missing. Run "
+                       "`python scripts/generate_output_cache.py --section photo_checks` or tick the live check.",
+                       "Falta la revisión guardada de esta foto demo. Ejecuta "
+                       "`python scripts/generate_output_cache.py --section photo_checks` o marca la revisión en vivo."),
+    "vi.calls_left": ("Live calls left in this session: {n}", "Llamadas en vivo restantes en esta sesión: {n}"),
+})
+_add({
+    "ev.photo_evidence": (
+        "Photo evidence: reported {reported}, visible in the photo {visible}. The diagnosis cites this gap.",
+        "Evidencia fotográfica: reportado {reported}, visible en la foto {visible}. El diagnóstico cita esta brecha."),
+})
+# --- Page 5: progress report ------------------------------------------------------------------------------
+_add({
+    "pr.no_projects": ("No projects yet. Load the demo portfolio or upload your files first.",
+                       "Aún no hay proyectos. Carga el portafolio demo o sube tus archivos primero."),
+    "pr.no_packages": ("This project has no work packages. Upload its WBS file.",
+                       "Este proyecto no tiene paquetes de trabajo. Sube su archivo WBS."),
+    "pr.form_header": ("New progress report", "Nuevo parte de avance"),
+    "pr.package": ("Work package", "Paquete de trabajo"),
+    "pr.current": ("Current progress of this package: {percent}. Latest snapshot of the project: {latest}.",
+                   "Avance actual de este paquete: {percent}. Último corte del proyecto: {latest}."),
+    "pr.no_snapshot": ("none", "ninguno"),
+    "pr.date": ("Report date", "Fecha del parte"),
+    "pr.percent": ("Percent complete (0 to 100)", "Porcentaje de avance (0 a 100)"),
+    "pr.comment": ("Comment", "Comentario"),
+    "pr.comment_help": ("Required when the percent goes down: explain why.",
+                        "Obligatorio si el porcentaje baja: explica por qué."),
+    "pr.photo": ("Photo (optional, JPG or PNG)", "Foto (opcional, JPG o PNG)"),
+    "pr.save": ("Save report", "Guardar parte"),
+    "pr.f_date": ("report date", "fecha del parte"),
+    "pr.f_project": ("project", "proyecto"),
+    "pr.f_work_package": ("work package", "paquete de trabajo"),
+    "pr.f_percent": ("percent complete", "porcentaje de avance"),
+    "pr.f_comment": ("comment", "comentario"),
+    "pr.err_required": ("The field {field} is required. Fill it in and save again.",
+                        "El campo {field} es obligatorio. Complétalo y guarda de nuevo."),
+    "pr.err_range": ("The field {field} must be a number from 0 to 100. Correct it and save again.",
+                     "El campo {field} debe ser un número de 0 a 100. Corrígelo y guarda de nuevo."),
+    "pr.err_comment": ("The percent is lower than the current one. Add a comment that explains the decrease.",
+                       "El porcentaje es menor que el actual. Agrega un comentario que explique la baja."),
+    "pr.err_date": ("The report date {date} is on or before the latest snapshot date of this project "
+                    "({latest}). Choose a date after {latest}.",
+                    "La fecha del parte {date} es igual o anterior al último corte del proyecto "
+                    "({latest}). Elige una fecha posterior a {latest}."),
+    "pr.saved": ("Report saved. The package is now at {percent}.",
+                 "Parte guardado. El paquete ahora está en {percent}."),
+    "pr.new_state": ("New project state: {state}", "Nuevo estado del proyecto: {state}"),
+    "pr.photo_ok": ("Photo check: visible progress {visible} against {reported} reported.",
+                    "Revisión de la foto: avance visible {visible} frente a {reported} reportado."),
+    "pr.photo_flag": ("The photo shows more than {margin} points less progress than reported (discrepancy).",
+                      "La foto muestra más de {margin} puntos menos de avance que el reportado (discrepancia)."),
+    "pr.photo_pending": ("The report is saved, but the photo check is pending. The photo is kept; "
+                         "retry the check from Visual Inspection.",
+                         "El parte está guardado, pero la revisión de la foto quedó pendiente. La foto se "
+                         "conserva; reintenta la revisión desde Inspección visual."),
+    "pr.history": ("Report history", "Historial de partes"),
+    "pr.history_none": ("No reports for this selection yet. Save the first one above.",
+                        "Aún no hay partes para esta selección. Guarda el primero arriba."),
+    "pr.history_note": ("History is append-only: reports cannot be edited or deleted.",
+                        "El historial solo se agrega: los partes no se pueden editar ni borrar."),
+    "pr.col_date": ("Date", "Fecha"),
+    "pr.col_project": ("Project", "Proyecto"),
+    "pr.col_package": ("Work package", "Paquete"),
+    "pr.col_percent": ("% complete", "% avance"),
+    "pr.col_comment": ("Comment", "Comentario"),
+    "pr.col_by": ("Reported by", "Reportado por"),
+    "pr.col_photo": ("Photo check", "Revisión de foto"),
+    "pr.photo_none": ("no photo", "sin foto"),
+    "pr.photo_pending_short": ("pending", "pendiente"),
+    "pr.photo_flag_short": ("{visible} visible, discrepancy", "{visible} visible, discrepancia"),
+    "pr.photo_clear_short": ("{visible} visible", "{visible} visible"),
+})
+# --- Page 6: site report --------------------------------------------------------------------------------
+_add({
+    "sr.no_projects": ("No projects yet. Load the demo portfolio or upload your files first.",
+                       "Aún no hay proyectos. Carga el portafolio demo o sube tus archivos primero."),
+    "sr.period_end": ("Last day of the 7-day period", "Último día del periodo de 7 días"),
+    "sr.period_help": ("The period is the 7 days ending on this date. The metrics are always taken at the "
+                       "project's status date.",
+                       "El periodo son los 7 días que terminan en esta fecha. Las métricas siempre se toman en "
+                       "la fecha de corte del proyecto."),
+    "sr.generate": ("Generate report", "Generar reporte"),
+    "sr.regenerate": ("Regenerate with the model (uses one live call)",
+                      "Regenerar con el modelo (usa una llamada en vivo)"),
+    "sr.spinner": ("The Fiscal Fantasma is writing the report...", "El Fiscal Fantasma está escribiendo el reporte..."),
+    "sr.hint": ("Press Generate report to see the weekly report of this project.",
+                "Pulsa Generar reporte para ver el reporte semanal de este proyecto."),
+    "sr.src_cache": ("Precomputed demo report{who}", "Reporte demo precalculado{who}"),
+    "sr.src_llm": ("Written by {provider} / {model}", "Escrito por {provider} / {model}"),
+    "sr.src_template": ("Template report, built only from the computed values.",
+                        "Reporte de plantilla, construido solo con los valores calculados."),
+    "sr.download_md": ("Download Markdown", "Descargar Markdown"),
+    "sr.download_html": ("Download HTML", "Descargar HTML"),
+    "sr.calls_left": ("Live calls left in this session: {n}", "Llamadas en vivo restantes en esta sesión: {n}"),
+})

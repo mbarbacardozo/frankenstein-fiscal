@@ -643,6 +643,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 2. THE Ghost_Tip SHALL use light Halloween wording and SHALL contain no digits, so that it never states or changes a number.
 3. THE Platform SHALL show a footer on every page with the text "Built with Kiro" and the license name (AGPL-3.0, read from one constant that matches the `LICENSE` file). WHILE Spanish is selected, THE footer SHALL read "Hecho con Kiro" and the same license name.
 4. THE empty-state and error messages SHALL keep the light humor of Requirement 15.9 and SHALL always say what to do next.
+5. THE help text (tooltip) of every metric SHALL explain the metric in plain words in the selected language, not only repeat its value: its formula and what a low or high value means (for example "CPI = EV / AC; below 1.00 means you are spending more than you are earning"). This covers BAC, PV, EV, AC, CV, SV, CPI, SPI, EAC, ETC, VAC and TCPI, the Project_State labels Alive, Zombie and Flatline with their Threshold_Config thresholds, the Confidence_Bands and the Top-3 candidates and accuracy. A money tooltip SHALL also keep the full money value. Threshold values in the text SHALL be read from the Threshold_Config.
 
 ## Tier 2: After Tier 1 works end to end (modules 4, 5 and 6)
 

@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import streamlit as st  # noqa: E402
-from app import chrome  # noqa: E402
+from app import chrome, ui_helpers as ui  # noqa: E402
 from app.session import clear_session_expired, current_store, session_expired  # noqa: E402
 from src import demo, samples, upload  # noqa: E402
 from src.i18n import t  # noqa: E402
@@ -100,8 +100,8 @@ with chrome.page_guard(lang):
                 st.warning(t("up.pending", lang))
             else:
                 c1, c2, c3 = st.columns(3)
-                c1.metric(t("band.high", lang), run.band_counts["high"])
-                c2.metric(t("band.review", lang), run.band_counts["review"])
-                c3.metric(t("band.unmatched", lang), run.band_counts["unmatched"])
+                c1.metric(t("band.high", lang), run.band_counts["high"], help=ui.metric_help("band_high", lang))
+                c2.metric(t("band.review", lang), run.band_counts["review"], help=ui.metric_help("band_review", lang))
+                c3.metric(t("band.unmatched", lang), run.band_counts["unmatched"], help=ui.metric_help("band_unmatched", lang))
     for pid in upload.projects_without_packages(store):
         st.warning(t("up.no_packages", lang, pid=pid))

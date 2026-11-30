@@ -56,7 +56,7 @@ Sequencing notes:
     - Call it from the end of the Dataset_Generator through an optional flag (Req 3.14)
     - _Requirements: 3.14, 4.11, 19.1, 19.6, 19.11_
 
-  - [ ] 2.3 Create the Output_Cache script skeleton and photo checks
+  - [x] 2.3 Create the Output_Cache script skeleton and photo checks
     - ON HOLD: do not start until the LLM_Credentials of the selected provider are set in the environment or Streamlit secrets (the photo checks call the real vision model of that provider). No other task depends on it before the Tier 2 inspection page (12.4), which shows the cached checks
     - The `photo_checks` entries must include `provider` and `model_id` (see the PHOTO_CHECK data model); diagnoses and site reports record them too
     - Write `scripts/generate_output_cache.py` with sections `diagnoses`, `photo_checks`, `site_reports` and the JSON file layouts keyed by `project_id` (plus `wbs_code` for photo checks)
@@ -73,7 +73,7 @@ Sequencing notes:
     - Runs after the generator rework (2.6)
     - _Requirements: 17.7, 17.12, 3.4, 3.5, 3.7, 3.11, 3.12, 3.23, 3.25_
 
-  - [ ] 2.5 Write unit tests for the caches
+  - [x] 2.5 Write unit tests for the caches
     - Test exactly one match record per Demo_Portfolio Cost_Item in the Embedding_Cache, each with up to 3 candidates in descending order whose first entry is the top-1
     - Test that every cached band equals `band_for_score(score)`
     - Test that each photo check entry has an AI Visible_Progress that is present and within 0-100, carries the model id, and has a discrepancy flag equal to `is_discrepancy(reported, AI value, margin)`; do not assert equality with the metadata `visible_progress` (skipped while 2.3 is on hold)
@@ -100,12 +100,12 @@ Sequencing notes:
     - If Top3 is below 85 percent: print the shortfall and the measured values; first improve the generator Scope_Descriptions and the abbreviation list in `config.py` and rerun; never lower the target; if still below, keep the measured figures in the cache and README
     - _Requirements: 3.14, 4.2, 4.3, 4.10, 4.12, 4.13, 4.16, 4.17, 19.1, 19.13, 27.3_
 
-  - [ ] 2.8 Write unit tests for generated snapshots, Change_Orders and precedence
+  - [x] 2.8 Write unit tests for generated snapshots, Change_Orders and precedence
     - Per package: 12 to 20 snapshots, 7-day spacing, last date equals the Status_Date, non-decreasing percent and cost, last percent equals `percent_complete` (photo-linked included), sum of last costs equals the project AC
     - Planned-date precedence and percent precedence per Construction_Stage from the ground-truth stage file; at least one approved deductive Change_Order, one approved Change_Order dated after the Status_Date, one project with pending Change_Orders
     - _Requirements: 17.19, 3.18, 3.19, 3.21, 3.22_
 
-  - [ ] 2.9 Write the accuracy figures test
+  - [x] 2.9 Write the accuracy figures test
     - Recompute Top1 and Top3 with `compute_accuracy` from `matches.json` and the ground truth; assert equality with `accuracy.json` and with the README block; assert `TOP3_ACCURACY_TARGET` equals 0.85
     - When Top3 is below the target, mark the test `xfail` with the measured value in the reason; never lower the target; Top1 is asserted to be computed with no minimum
     - _Requirements: 17.14, 4.10, 4.12, 4.13, 4.17_
@@ -198,25 +198,25 @@ Sequencing notes:
     - Return an empty list for a project with no snapshots, with AC 0 at the Status_Date
     - _Requirements: 26.5, 26.6, 26.9, 26.10_
 
-  - [ ] 3.17 Write unit tests for PV spreading and the Change_Order step
+  - [x] 3.17 Write unit tests for PV spreading and the Change_Order step
     - Hand-computed: a 10-day line of 1000 USD gives 100 per day under `linear`; cumulative values at day 5 are 500, 750, 250 and 500 for `linear`, `front_loaded`, `back_loaded` and `s_curve`; a 500 USD Change_Order dated on day 5 of a 10-day package steps PV by the full 500 USD on that date (not 500 x F(5/10)) and stays in PV afterwards; a deductive order of -200 USD steps PV down by 200 on its date; an Unmatched item spreads over the project duration; a Chapter_Row adds nothing
     - Approved order dated after the Status_Date and a pending order leave the Status_Date metrics unchanged
     - _Requirements: 7.12, 7.13, 7.18, 17.17, 17.21_
 
-  - [ ] 3.18 Write property test for PV distribution conservation
+  - [x] 3.18 Write property test for PV distribution conservation
     - **Property 34: PV distribution conservation**
     - **Validates: Requirements 7.12, 7.16**
 
-  - [ ] 3.19 Write property test for PV Change_Order steps, monotonicity without deductive orders and convergence
+  - [x] 3.19 Write property test for PV Change_Order steps, monotonicity without deductive orders and convergence
     - **Property 35: Cumulative PV steps with Change_Orders and converges to BAC_current**
     - Assert `PV(d2) - PV(d1) >= sum of deductive approved amounts dated in (d1, d2]` (monotonic non-decreasing only when no deductive order), PV(d) equals calendarized PV plus approved amounts dated on or before d, and PV equals BAC_current on and after the latest planned finish
     - **Validates: Requirements 7.14, 7.15, 7.17**
 
-  - [ ] 3.20 Write property test for BAC_current by date
+  - [x] 3.20 Write property test for BAC_current by date
     - **Property 36: BAC_current by date**
     - **Validates: Requirements 25.6, 25.8, 25.11**
 
-  - [ ] 3.21 Write property test for ineffective Change_Orders
+  - [x] 3.21 Write property test for ineffective Change_Orders
     - **Property 37: Ineffective Change_Orders leave Status_Date metrics unchanged**
     - **Validates: Requirements 7.18, 25.7, 25.11**
 
@@ -628,6 +628,10 @@ Sequencing notes:
     - Unit tests: every `tip.*` key exists in both languages, is at most 140 characters and has no digit; the footer text is present on the Dashboard and on pages 1, 2 and 3 in both languages; `config.LICENSE_NAME` matches the first line of `LICENSE`
     - _Requirements: 31.1, 31.2, 31.3, 31.4, 15.2_
 
+  - [x] 9.9 Add plain-words metric tooltips (spec change)
+    - `ui.metric_help(name, lang, full_value)` and `ui.state_help` in `app/ui_helpers.py`, strings `help.*` in `src/i18n.py` (EN and ES), thresholds read from `src/config.py`; used on the metrics of pages 1, 2 and 3, the Dashboard table columns, board column heads and card stats
+    - Unit tests in `tests/tier1/test_metric_help.py`: every metric, state, band and Top-3 tooltip exists in both languages, holds its formula, uses the config thresholds and keeps the full money value
+    - _Requirements: 31.5_
 - [ ] 10. Deployment, secrets and memory limits
   - [x] 10.1 Prepare Streamlit Community Cloud deployment files and docs
     - `requirements.txt` with a CPU-only PyTorch build and all dependencies, `.env.example` with placeholders for `LLM_PROVIDER`, `GEMINI_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`
@@ -655,26 +659,26 @@ Sequencing notes:
   - Ensure all tests pass, ask the user if questions arise. Tier 1 must work end to end (load demo, Dashboard, detail view, diagnosis from cache) before Tier 2 starts.
 
 - [ ] 12. Visual inspection (Tier 2)
-  - [ ] 12.1 Extend `src/db.py` with progress report and photo check functions
+  - [x] 12.1 Extend `src/db.py` with progress report and photo check functions
     - `save_progress_report` (append-only), `list_progress_reports`, `save_photo_check`, `get_photo_checks`, `mark_photo_check_pending`, all taking a `SessionStore`
     - No update or delete function for Progress_Reports
     - _Requirements: 20.3, 21.4, 22.1, 22.2, 22.5_
 
-  - [ ] 12.2 Implement `src/vision.py`
+  - [x] 12.2 Implement `src/vision.py`
     - `is_discrepancy` using the Threshold_Config margin, `analyze_photo` through `llm.analyze_image` or the Output_Cache in Demo_Mode, discard missing or out-of-range Visible_Progress, store result without changing percent complete or costs
     - Keep the photo and return a retry message on unsupported format or LLM failure
     - _Requirements: 20.2, 20.3, 20.4, 20.5, 20.6, 20.8, 20.9, 20.10, 20.11_
 
-  - [ ] 12.3 Write property test for the discrepancy rule
+  - [x] 12.3 Write property test for the discrepancy rule
     - **Property 24: Discrepancy rule**
     - **Validates: Requirements 20.4, 20.5, 20.13**
 
-  - [ ] 12.4 Build `app/pages/4_Visual_Inspection.py`
+  - [x] 12.4 Build `app/pages/4_Visual_Inspection.py`
     - Photo and Work_Package selection, analysis action, result with reported percent, AI Visible_Progress shown next to the human ground-truth `visible_progress` from the Photo_Metadata_File, difference and Discrepancy flag computed from the AI value, evidence-only wording
     - Show the "Synthetic demo scenario" label on demo photo checks
     - _Requirements: 20.1, 20.2, 20.7, 20.8, 20.9, 20.10, 20.11, 20.12, 20.15_
 
-  - [ ] 12.5 Pass photo Discrepancy into the diagnosis on the detail page
+  - [x] 12.5 Pass photo Discrepancy into the diagnosis on the detail page
     - Update `app/pages/3_EVM_Control.py` and `build_context` call so the latest `DiscrepancyInfo` is included in the diagnosis context
     - _Requirements: 12.2, 20.7_
 
@@ -683,18 +687,18 @@ Sequencing notes:
     - _Requirements: 20.8, 20.9, 20.10, 20.11_
 
 - [ ] 13. Progress report form and report history (Tier 2)
-  - [ ] 13.1 Implement `src/progress.py`
+  - [x] 13.1 Implement `src/progress.py`
     - Pure predicates for field validation (names the bad field), percent range, decrease requires a non-blank comment, Work_Package filter by project
     - `submit_progress_report`: one transaction that appends the report and updates the package percent; EVM is recomputed on read; runs the photo check when a photo is attached and marks it pending on failure while keeping the report
     - Record `reported_by` and `reported_role` from the Session_Profile (Guest when none) in each Progress_Report; `src/profile.py` supplies the values
     - _Requirements: 21.3, 21.4, 21.5, 21.6, 21.7, 21.8, 21.9, 21.10, 21.14, 22.1, 22.2_
 
-  - [ ] 13.2 Build `app/pages/5_Progress_Report.py`
+  - [x] 13.2 Build `app/pages/5_Progress_Report.py`
     - Single-column form (date, project, Work_Package, percent, comment, optional photo) usable at 360 px, new Project_State and photo result after save, Report_History by project and Work_Package newest first with date, percent, comment and photo result, no edit or delete actions
     - Show who reported each history entry; the form has no "reported by" input
     - _Requirements: 21.1, 21.2, 21.3, 21.11, 22.3, 22.4, 22.5_
 
-  - [ ] 13.3 Write property test for report history append-only growth
+  - [x] 13.3 Write property test for report history append-only growth
     - **Property 28: Report history append-only growth**
     - **Validates: Requirements 22.2, 22.6**
 
@@ -714,7 +718,7 @@ Sequencing notes:
     - Save updates percent and state, photo failure keeps the report and marks the check pending
     - _Requirements: 21.5, 21.6, 21.7, 21.10_
 
-  - [ ] 13.8 Append a Weekly_Snapshot on each saved Progress_Report
+  - [x] 13.8 Append a Weekly_Snapshot on each saved Progress_Report
     - Extend `submit_progress_report` in `src/progress.py`: in the same transaction, append a Weekly_Snapshot dated on the report date with the reported percent and the `actual_cost_usd` of the latest earlier snapshot of the package carried forward (0 when none); never update or delete an earlier snapshot
     - The form has no cost field; the report date rule (project-level latest snapshot date) is implemented in 13.11
     - Keep the package percent equal to the latest snapshot percent
@@ -724,33 +728,34 @@ Sequencing notes:
     - **Property 39: Snapshot append preserves history and carries cost forward**
     - **Validates: Requirements 21.5, 26.4**
 
-  - [ ] 13.10 Write test that a saved Progress_Report appends a Weekly_Snapshot
+  - [x] 13.10 Write test that a saved Progress_Report appends a Weekly_Snapshot
     - Example test with a mocked store: one snapshot appended on the report date, previous `actual_cost_usd` carried forward (0 without an earlier snapshot), earlier snapshots unchanged, no cost field in the form payload
     - _Requirements: 17.20, 21.1, 21.5, 26.4_
 
-  - [ ] 13.11 Validate the progress report date against the latest project snapshot
+  - [x] 13.11 Validate the progress report date against the latest project snapshot
     - In `src/progress.py` add `validate_report_date(report_date, project_snapshots)`: reject a date on or before the latest Weekly_Snapshot date of the project (taken over all its packages) with an error message that shows the report date and the latest snapshot date and asks for a later date; accept any date after it, and any date when the project has no snapshot
     - Call it first in `submit_progress_report` (13.1, 13.8) so a rejected report stores nothing (no report, no snapshot, no percent change); show the message in `app/pages/5_Progress_Report.py`
     - _Requirements: 21.12, 21.13, 26.4, 26.10_
 
-  - [ ] 13.12 Write unit tests for the progress report date rule
+  - [x] 13.12 Write unit tests for the progress report date rule
     - Date equal to the latest project snapshot date is rejected; an earlier date is rejected; a day after is accepted; a date later than the latest snapshot of the same package but on or before the latest snapshot of another package of the project is rejected; a project without snapshots accepts any date; the error message contains both dates; a rejected save leaves reports, snapshots and package percent unchanged
     - _Requirements: 21.12, 21.13_
 
 - [ ] 14. Weekly site report and export (Tier 2)
-  - [ ] 14.1 Implement `src/report.py`
+  - [x] 14.1 Implement `src/report.py`
     - `SECTIONS` in the fixed order, `build_site_report` for the 7-day period ending on the Status_Date: section 1 state, CPI, SPI, EAC, BAC; section 2 top 5 packages by absolute CV; section 3 discrepancies of the period or "none"; section 4 Unmatched Cost_Items or "none"; section 5 at most 3 actions
     - Numbers passed as computed values and text validated with the Diagnosis_Validator; Output_Cache with footer "Generado con datos sintÃ©ticos" in Demo_Mode; template fallback on LLM failure or rate limit
     - `render_markdown`, `render_html`, and file naming with project id and period
     - Record `reported_by` and `reported_role` from the Session_Profile and add "Prepared by <name>, <Role>" after validation; the name is never sent to the LLM
     - _Requirements: 23.1, 23.2, 23.3, 23.4, 23.5, 23.6, 23.7, 23.8, 23.9, 23.10, 23.11, 23.14, 24.3, 24.4, 24.5_
 
-  - [ ] 14.2 Build `app/pages/6_Site_Report.py`
+  - [x] 14.2 Build `app/pages/6_Site_Report.py`
     - Project and period selection, generate action, display of the report, "Download Markdown" and "Download HTML" buttons
     - _Requirements: 23.1, 23.12, 24.1, 24.2_
 
-  - [ ] 14.3 Fill the `site_reports` section of the Output_Cache script and generate it
+  - [x] 14.3 Fill the `site_reports` section of the Output_Cache script and generate it
     - Write cached reports for the Demo_Portfolio projects using computed values and validated text
+    - Script section built and tested (resumable, rate limited). The live generation is run by the owner: `python scripts/generate_output_cache.py --section site_reports`
     - _Requirements: 23.10_
 
   - [ ]* 14.4 Write property test for Markdown-to-HTML section fidelity
@@ -761,7 +766,7 @@ Sequencing notes:
     - Section order, at most 3 actions, empty-state texts for sections 3 and 4, Demo_Mode footer, file names, template fallback
     - _Requirements: 23.3, 23.6, 23.7, 23.8, 23.10, 23.11, 24.5_
 
-  - [ ] 14.6 Pass BAC and Change_Order totals to the Site_Report context
+  - [x] 14.6 Pass BAC and Change_Order totals to the Site_Report context
     - In `src/report.py` section 1 shows the Project_State, CPI, SPI, EAC, BAC_current, BAC_original, Approved_Total and Pending_Total as computed values (USD); the same numbers go to the LLM_Client context and the template fallback, and the Diagnosis_Validator applies the number rules to them
     - Add a unit test that section 1 contains the four amounts and that a text with a different Change_Order amount is rejected
     - _Requirements: 23.4, 23.9, 23.13, 25.10_

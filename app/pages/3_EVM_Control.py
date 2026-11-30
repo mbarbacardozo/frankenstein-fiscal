@@ -41,29 +41,30 @@ def _page() -> None:
         f"{ui.state_icon(view.state)} **{ui.state_label(view.state, lang)}** · "
         f"{ui.project_type_label(view.project.type, lang)} · "
         f"{t('ev.status_line', lang, date=view.project.status_date.isoformat())} · "
-        f"{t('common.usd_note', lang)}")
+        f"{t('common.usd_note', lang)}", help=ui.state_help(view.state, lang))
 
     # --- Project metrics ---------------------------------------------------------
-    def _metric_row(items: list[tuple[str, object, str]]) -> None:
-        for col, (label, value, kind) in zip(st.columns(len(items)), items):
+    def _metric_row(items: list[tuple[str, object, str, str]]) -> None:
+        for col, (label, value, kind, help_key) in zip(st.columns(len(items)), items):
             compact = "money_compact" if kind == "money" else kind
             full = ui.format_metric(value, kind) if kind == "money" else None  # type: ignore[arg-type]
-            col.metric(label, ui.format_metric(value, compact), help=full)  # type: ignore[arg-type]
+            col.metric(label, ui.format_metric(value, compact),  # type: ignore[arg-type]
+                       help=ui.metric_help(help_key, lang, full))
 
-    _metric_row([(t("ev.bac_current", lang), m.bac, "money"), ("PV", m.pv, "money"),
-                 ("EV", m.ev, "money"), ("AC", m.ac, "money")])
-    _metric_row([("CV", m.cv, "money"), ("SV", m.sv, "money"),
-                 ("CPI", m.cpi, "index"), ("SPI", m.spi, "index")])
-    _metric_row([("EAC", m.eac, "money"), ("ETC", m.etc, "money"),
-                 ("VAC", m.vac, "money"), ("TCPI", m.tcpi, "index")])
+    _metric_row([(t("ev.bac_current", lang), m.bac, "money", "bac"), ("PV", m.pv, "money", "pv"),
+                 ("EV", m.ev, "money", "ev"), ("AC", m.ac, "money", "ac")])
+    _metric_row([("CV", m.cv, "money", "cv"), ("SV", m.sv, "money", "sv"),
+                 ("CPI", m.cpi, "index", "cpi"), ("SPI", m.spi, "index", "spi")])
+    _metric_row([("EAC", m.eac, "money", "eac"), ("ETC", m.etc, "money", "etc"),
+                 ("VAC", m.vac, "money", "vac"), ("TCPI", m.tcpi, "index", "tcpi")])
 
     # --- Budget split --------------------------------------------------------------
     st.subheader(t("ev.split_header", lang))
     sp = view.split
     c1, c2, c3 = st.columns(3)
-    c1.metric(t("ev.matched", lang), ui.format_metric(sp.matched, "money_compact"), help=ui.format_metric(sp.matched, "money"))
-    c2.metric(t("ev.unmatched", lang), ui.format_metric(sp.unmatched, "money_compact"), help=ui.format_metric(sp.unmatched, "money"))
-    c3.metric(t("ev.bac_original", lang), ui.format_metric(sp.bac_original, "money_compact"), help=ui.format_metric(sp.bac_original, "money"))
+    c1.metric(t("ev.matched", lang), ui.format_metric(sp.matched, "money_compact"), help=ui.metric_help("matched", lang, ui.format_metric(sp.matched, "money")))
+    c2.metric(t("ev.unmatched", lang), ui.format_metric(sp.unmatched, "money_compact"), help=ui.metric_help("unmatched", lang, ui.format_metric(sp.unmatched, "money")))
+    c3.metric(t("ev.bac_original", lang), ui.format_metric(sp.bac_original, "money_compact"), help=ui.metric_help("bac_original", lang, ui.format_metric(sp.bac_original, "money")))
     if sp.unmatched > 0:
         st.caption(t("ev.unmatched_note", lang))
     if abs(sp.cbs_total - sp.bac_original) > 0.01:
@@ -118,6 +119,11 @@ def _page() -> None:
         else:
             result = previous
         st.write(result.text)
+        photo = context["percent"]
+        if context.get("photo_discrepancy") and "photo_visible" in photo:
+            st.caption(t("ev.photo_evidence", lang,
+                         reported=ui.format_metric(photo["photo_reported"], "percent"),
+                         visible=ui.format_metric(photo["photo_visible"], "percent")))
         if result.source == "cache":
             who = f" ({result.provider} / {result.model_id})" if result.provider and result.model_id else ""
             st.caption(t("ev.diag_cached", lang, who=who))
@@ -148,10 +154,10 @@ def _page() -> None:
         st.subheader(t("ev.co_header", lang))
         table = charts.change_order_table(data.orders, data.bac_original, view.project.status_date)
         k1, k2, k3, k4 = st.columns(4)
-        k1.metric(t("ev.co_bac_original", lang), ui.format_metric(table.bac_original, "money_compact"), help=ui.format_metric(table.bac_original, "money"))
-        k2.metric(t("ev.co_bac_current", lang), ui.format_metric(table.bac_current, "money_compact"), help=ui.format_metric(table.bac_current, "money"))
-        k3.metric(t("ev.co_approved", lang), ui.format_metric(table.approved_total, "money_compact"), help=ui.format_metric(table.approved_total, "money"))
-        k4.metric(t("ev.co_pending", lang), ui.format_metric(table.pending_total, "money_compact"), help=ui.format_metric(table.pending_total, "money"))
+        k1.metric(t("ev.co_bac_original", lang), ui.format_metric(table.bac_original, "money_compact"), help=ui.metric_help("bac_original", lang, ui.format_metric(table.bac_original, "money")))
+        k2.metric(t("ev.co_bac_current", lang), ui.format_metric(table.bac_current, "money_compact"), help=ui.metric_help("bac", lang, ui.format_metric(table.bac_current, "money")))
+        k3.metric(t("ev.co_approved", lang), ui.format_metric(table.approved_total, "money_compact"), help=ui.metric_help("approved", lang, ui.format_metric(table.approved_total, "money")))
+        k4.metric(t("ev.co_pending", lang), ui.format_metric(table.pending_total, "money_compact"), help=ui.metric_help("pending", lang, ui.format_metric(table.pending_total, "money")))
         if table.rows:
             flag_keys = {charts.FLAG_IN_EFFECT: "flag.in_effect", charts.FLAG_NOT_YET: "flag.not_yet",
                          charts.FLAG_NOT_COUNTED: "flag.not_counted"}

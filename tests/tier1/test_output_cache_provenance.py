@@ -47,9 +47,13 @@ def test_entries_missing_provenance_covers_all_three_cache_layouts():
     assert db.entries_missing_provenance(photos_bad) == ["P03[0]"]
     assert db.entries_missing_provenance(reports) == ["P01/en"]
     assert db.entries_missing_provenance({}) == []
-def test_main_reports_sections_that_are_not_implemented(capsys):
-    assert gen.main(["--section", "site_reports"]) == 2
-    assert "not implemented" in capsys.readouterr().err
+def test_every_section_is_implemented_and_status_needs_no_network(capsys):
+    """site_reports was the last section left (task 14.3); each one now answers --status."""
+    assert set(gen.SECTIONS) == set(gen.SECTION_FILES) == set(gen.PENDING)
+    assert gen.main(["--section", "site_reports", "--status"]) == 0
+    assert "site reports" in capsys.readouterr().out
+    with pytest.raises(SystemExit):
+        gen.main(["--section", "no_such_section"])
 def test_loader_exposes_provenance_of_cached_entries(monkeypatch):
     entry = {"text": "t", "provider": "gemini", "model_id": "gemini-2.5-flash"}
     frozen = db._freeze({"P03": {"en": entry}})

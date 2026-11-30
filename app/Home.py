@@ -6,6 +6,7 @@ PURPOSE: The Dashboard: KPI counts per Project_State, a severity-ordered project
 AUTHOR: Frankenstein Fiscal team
 VERSION: 1.1
 """
+import html
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -45,7 +46,8 @@ def _page() -> None:
     for col, state in zip(st.columns(3, gap="medium"), ui.BOARD_STATES):
         with col:
             st.markdown(
-                f"<div class='ff-col-head' style='border-top:4px solid {ui.state_color(state)}'>"
+                f"<div class='ff-col-head' style='border-top:4px solid {ui.state_color(state)}' "
+                f"title='{html.escape(ui.state_help(state, lang), quote=True)}'>"
                 f"<span class='ff-col-title'>{ui.state_icon(state)} {ui.state_label(state, lang)}</span>"
                 f"<span class='ff-col-count'>{len(groups[state])}</span></div>",
                 unsafe_allow_html=True)
@@ -73,7 +75,12 @@ def _page() -> None:
         "EAC": ui.format_metric(r.eac, "money"),
         "BAC": ui.format_metric(r.bac, "money"),
     } for r in ordered])
+    column_help = {t("hm.col_state", lang): ui.metric_help("state_column", lang),
+                   "CPI": ui.metric_help("cpi", lang), "SPI": ui.metric_help("spi", lang),
+                   "EAC": ui.metric_help("eac", lang), "BAC": ui.metric_help("bac", lang)}
     event = st.dataframe(table, width="stretch", hide_index=True,
+                         column_config={k: st.column_config.TextColumn(help=v)
+                                        for k, v in column_help.items()},
                          on_select="rerun", selection_mode="single-row", key="project_table")
     selected = event.selection.rows if event is not None else []
     if selected:

@@ -133,10 +133,11 @@ def project_card(row, lang: str, detail_page: str) -> None:
     percent = 0.0 if fraction is None else round(fraction * 100, 1)
     label = "n/d" if fraction is None else f"{percent:.1f}%"
     stats = "".join(
-        f"<div><div class='ff-stat-label'>{name}</div><div class='ff-stat-value'>{_escape(value)}</div></div>"
-        for name, value in (("CPI", ui.format_metric(row.cpi, "index")),
-                            ("SPI", ui.format_metric(row.spi, "index")),
-                            ("EAC", ui.format_metric(row.eac, "money_compact"))))
+        f"<div title='{_escape(ui.metric_help(key, lang))}'><div class='ff-stat-label'>{name}</div>"
+        f"<div class='ff-stat-value'>{_escape(value)}</div></div>"
+        for name, key, value in (("CPI", "cpi", ui.format_metric(row.cpi, "index")),
+                                 ("SPI", "spi", ui.format_metric(row.spi, "index")),
+                                 ("EAC", "eac", ui.format_metric(row.eac, "money_compact"))))
     with st.container(key=f"ffcard-{row.state}-{row.project_id}"):
         st.markdown(
             f"<div class='ff-card-title'>{_escape(row.name)}</div>"

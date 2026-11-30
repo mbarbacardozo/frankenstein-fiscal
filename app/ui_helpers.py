@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typing import Any, Optional, Sequence, TypeVar
 from app.theme import PALETTE
+from src import config
 from src.i18n import t
 
 UNDEFINED = "n/d"
@@ -125,3 +126,24 @@ def board_columns(rows: Sequence[T]) -> dict[str, list[T]]:
         state = getattr(item, "state", "undetermined")
         groups[state if state in BOARD_STATES else "undetermined"].append(item)
     return groups
+
+
+def _threshold_values() -> dict[str, str]:
+    """Threshold_Config values for the tooltips, formatted once so the text never drifts from the config."""
+    return {"alive": f"{config.ALIVE_THRESHOLD:.2f}", "zombie": f"{config.ZOMBIE_THRESHOLD:.2f}",
+            "eac": f"{config.EAC_OVERRUN_RATIO:.2f}", "high": f"{config.BAND_HIGH_LIMIT:.2f}",
+            "review": f"{config.BAND_REVIEW_LIMIT:.2f}", "target": f"{config.TOP3_ACCURACY_TARGET:.0%}"}
+
+
+def metric_help(name: str, lang: str = "en", full_value: Optional[str] = None) -> str:
+    """Tooltip for a metric, state or band: a plain-words explanation, plus the full value when given.
+    `name` is the suffix of an i18n "help.<name>" key (bac, cpi, state_zombie, band_review, top3, ...)."""
+    text = t(f"help.{name}", lang, **_threshold_values())
+    if full_value:
+        text += "\n\n" + t("help.full_value", lang, value=full_value)
+    return text
+
+
+def state_help(state: str, lang: str = "en") -> str:
+    """Tooltip that explains one Project_State and its thresholds."""
+    return metric_help(f"state_{state if state in STATE_LABELS else 'undetermined'}", lang)

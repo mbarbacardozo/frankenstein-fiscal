@@ -148,3 +148,47 @@ def check_from_cache_entry(entry: Optional[Mapping[str, Any]], reported_percent:
     return PhotoCheck("ok", reported, visible, str(entry.get("description", "")),
                       is_discrepancy(reported, visible, margin), provider=str(entry["provider"]),
                       model_id=str(entry["model_id"]), source="cache")
+def demo_cache_entry(project_key: str, wbs_code: str) -> Optional[Mapping[str, Any]]:
+    """Output_Cache photo check of a Demo_Photo, or None when the cache has no entry."""
+    from src import db
+    try:
+        caches = db.load_demo_bundle().caches
+    except FileNotFoundError:
+        return None
+    section = caches.get("photo_checks") or {}
+    try:
+        entry = section[project_key][wbs_code]
+    except (KeyError, TypeError):
+        return None
+    return entry if hasattr(entry, "get") else None
+def analyze_photo(store: Any, work_package_id: int, image_bytes: bytes, *,
+                  reported_percent: float, wbs_code: str, wbs_name: str, scope: str = "",
+                  photo_name: Optional[str] = None, progress_report_id: Optional[int] = None,
+                  cache_entry: Optional[Mapping[str, Any]] = None, demo_mode: bool = False,
+                  margin: float = config.DISCREPANCY_MARGIN) -> PhotoCheck:
+    """Check one photo of a Work_Package and store the result as a photo check.
+    Demo_Mode with a cache entry reads the Output_Cache (no live call). Otherwise one live call
+    runs. A valid result is stored with its provider and model id; an unsupported format,
+    an out-of-range answer or a provider failure is stored as a pending check that keeps the
+    photo, and the returned `message` says how to retry. Percent complete and costs are never
+    touched here (Req 20.8).
+    """
+    from src import db
+    from src.models import PhotoCheckRecord
+    if demo_mode and cache_entry is not None:
+        check = check_from_cache_entry(cache_entry, reported_percent, margin)
+    elif demo_mode:
+        check = PhotoCheck("missing", float(reported_percent), message=MSG_CACHE_MISSING)
+    else:
+        check = check_photo_live(image_bytes, reported_percent, wbs_code, wbs_name, scope, margin)
+    common = dict(progress_report_id=progress_report_id,
+                  work_package_id=None if progress_report_id is not None else work_package_id,
+                  photo_path=photo_name, photo_data=image_bytes)
+    if check.ok:
+        db.save_photo_check(store, PhotoCheckRecord(
+            reported_percent=check.reported_percent, visible_progress=check.visible_progress,
+            description=check.description, discrepancy_flagged=check.discrepancy,
+            model_id=check.model_id, provider=check.provider, source=check.source, **common))
+    elif check.status in ("unsupported", "invalid", "failed", "rate_limit", "no_credentials"):
+        db.mark_photo_check_pending(store, reported_percent=check.reported_percent, **common)
+    return check

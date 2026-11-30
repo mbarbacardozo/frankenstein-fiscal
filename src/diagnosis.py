@@ -180,12 +180,30 @@ def build_context(
         "photo_discrepancy": bool(discrepancy is not None and discrepancy.flagged),
         "identifiers": [i for i in identifiers if i],
     }
+def latest_discrepancy(store: db.SessionStore, project: ProjectRecord) -> Optional[DiscrepancyInfo]:
+    """Photo evidence for the diagnosis: from the latest valid check of each package, the newest
+    flagged one; when none is flagged, the newest check (not flagged). None without any check."""
+    latest: dict[Any, Any] = {}
+    for check in db.get_photo_checks(store, project.id):          # newest first
+        if (not check.pending and check.visible_progress is not None
+                and check.reported_percent is not None):
+            latest.setdefault(check.work_package_id, check)
+    if not latest:
+        return None
+    ordered = sorted(latest.values(), key=lambda c: c.id or 0, reverse=True)
+    chosen = next((c for c in ordered if c.discrepancy_flagged), ordered[0])
+    return DiscrepancyInfo(float(chosen.reported_percent), float(chosen.visible_progress),
+                           float(chosen.reported_percent) - float(chosen.visible_progress),
+                           bool(chosen.discrepancy_flagged))
 def context_for_project(
     store: db.SessionStore,
     project: ProjectRecord,
     discrepancy: Optional[DiscrepancyInfo] = None,
 ) -> dict[str, Any]:
-    """Read metrics from the store (never writes) and build the context."""
+    """Read metrics from the store (never writes) and build the context.
+    The latest photo Discrepancy of the project is included unless one is passed in."""
+    if discrepancy is None:
+        discrepancy = latest_discrepancy(store, project)
     from src import detail  # local import: detail pulls in the portfolio read model
     view = detail.build_project_detail(store, project)
     wps = db.get_work_packages(store, project.id)
