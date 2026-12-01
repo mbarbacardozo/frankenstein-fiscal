@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 from src import db, demo, i18n
-from tests.helpers import PROFILE
+from tests.helpers import PROFILE, wide_tables
 
 PAGE = Path(__file__).resolve().parents[2] / "app" / "pages" / "5_Progress_Report.py"
 
@@ -49,8 +49,8 @@ def test_save_shows_state_and_history_with_reporter():
     assert not at.exception and not at.error
     assert any("Report saved" in e.value for e in at.success)
     assert any("New project state" in e.value for e in at.markdown)
-    assert at.dataframe, "history table is shown"
-    row = at.dataframe[-1].value.iloc[0]
+    assert wide_tables(at), "history table is shown"
+    row = wide_tables(at)[-1][0]
     assert row[i18n.t("pr.col_comment", "en")] == "Backfill started"
     assert PROFILE["name"] in row[i18n.t("pr.col_by", "en")]
     assert not at.button  or all("delete" not in b.label.lower() for b in at.button)

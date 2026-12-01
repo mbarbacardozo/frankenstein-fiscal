@@ -160,18 +160,19 @@ def template_text(data: ReportData, context: Mapping[str, Any], language: str) -
     summary = re.sub(r"\s*(Acción recomendada|Recommended action):.*$", "", summary).strip()
     return ReportText(summary, [a[:1].upper() + a[1:] for a in actions[:MAX_ACTIONS]])
 def build_prompt(data: ReportData, context: Mapping[str, Any], language: str) -> str:
+    lang = "es" if language == "es" else "en"
     lang_name = "Spanish" if language == "es" else "English"
     facts = [diagnosis._facts(context, language)]
     if data.top_packages:
-        facts.append("- Packages with the largest cost variance: " + "; ".join(
-            f"{p.code} {p.name} ({diagnosis.fmt_percent(p.percent)} complete, cost variance "
-            f"{diagnosis.fmt_money(p.cv, language)})" for p in data.top_packages))
+        facts.append(f"- {t('fact.top_packages', lang)}: " + "; ".join(
+            f"{p.code} {p.name} ({diagnosis.fmt_percent(p.percent)} {t('fact.complete', lang)}, "
+            f"{t('fact.cost_variance', lang)} {diagnosis.fmt_money(p.cv, language)})" for p in data.top_packages))
     if data.findings:
-        facts.append("- Photo discrepancies: " + "; ".join(
-            f"{f.code} {f.name} (reported {diagnosis.fmt_percent(f.reported)}, visible "
-            f"{diagnosis.fmt_percent(f.visible)})" for f in data.findings))
+        facts.append(f"- {t('fact.discrepancies', lang)}: " + "; ".join(
+            f"{f.code} {f.name} ({t('fact.reported', lang)} {diagnosis.fmt_percent(f.reported)}, "
+            f"{t('fact.visible', lang)} {diagnosis.fmt_percent(f.visible)})" for f in data.findings))
     if data.unmatched:
-        facts.append(f"- Unmatched cost items: {len(data.unmatched)}")
+        facts.append(f"- {t('fact.unmatched_count', lang)}: {len(data.unmatched)}")
     return (
         "You are a project controls analyst for oil and gas capital projects. Write the narrative of a weekly "
         f"site report in {lang_name}, in management language.\n"

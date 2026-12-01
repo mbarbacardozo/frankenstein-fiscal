@@ -9,7 +9,6 @@ VERSION: 1.1
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-import pandas as pd  # noqa: E402
 import streamlit as st  # noqa: E402
 from app import chrome, ui_helpers as ui  # noqa: E402
 from app.session import current_store, session_expired  # noqa: E402
@@ -64,33 +63,30 @@ with chrome.page_guard(lang):
     m3.metric(t("band.unmatched", lang), counts["unmatched"], help=ui.metric_help("band_unmatched", lang))
     st.subheader(t("mt.cost_items", lang))
     if rows:
-        st.dataframe(pd.DataFrame([{
+        chrome.wide_table([{
             t("mt.col_project", lang): r.project_id, t("mt.col_code", lang): r.code,
             t("mt.col_description", lang): r.description,
             t("mt.col_assigned", lang): r.assigned or t("common.none", lang),
-            t("mt.col_score", lang): round(r.score, 2),
+            t("mt.col_score", lang): f"{r.score:.2f}",
             t("mt.col_band", lang): BAND_LABELS[r.band],
             t("mt.col_manual", lang): t("mt.manual", lang) if r.manual else "",
             t("mt.col_top3", lang): r.candidates_text,
-        } for r in rows]), width="stretch", hide_index=True, column_config={
-            t("mt.col_score", lang): st.column_config.NumberColumn(
-                help=ui.metric_help("score_column", lang)),
-            t("mt.col_band", lang): st.column_config.TextColumn(
-                help=ui.metric_help("band_column", lang)),
-            t("mt.col_top3", lang): st.column_config.TextColumn(
-                help=ui.metric_help("top3_column", lang))})
+        } for r in rows], wrap=[t("mt.col_description", lang), t("mt.col_top3", lang)], help={
+            t("mt.col_score", lang): ui.metric_help("score_column", lang),
+            t("mt.col_band", lang): ui.metric_help("band_column", lang),
+            t("mt.col_top3", lang): ui.metric_help("top3_column", lang)})
     else:
         st.info(t("mt.no_rows", lang))
     st.subheader(t("mt.unmatched_header", lang))
     unmatched = match_view.unmatched_rows(match_view.filter_rows(all_rows, None, scope))
     if unmatched:
         st.caption(t("mt.unmatched_help", lang))
-        st.dataframe(pd.DataFrame([{
+        chrome.wide_table([{
             t("mt.col_project", lang): r.project_id, t("mt.col_code", lang): r.code,
             t("mt.col_description", lang): r.description,
-            t("mt.col_score", lang): round(r.score, 2),
-            t("mt.col_top3", lang): r.candidates_text} for r in unmatched]),
-            width="stretch", hide_index=True)
+            t("mt.col_score", lang): f"{r.score:.2f}",
+            t("mt.col_top3", lang): r.candidates_text} for r in unmatched],
+            wrap=[t("mt.col_description", lang), t("mt.col_top3", lang)])
     else:
         st.success(t("mt.unmatched_none", lang))
     st.subheader(t("mt.reassign_header", lang))

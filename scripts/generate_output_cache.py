@@ -81,8 +81,24 @@ def _default_generate(context: dict, language: str, project_key: str):
     # attempts=1: the script owns the retries so every call waits PAUSE_SECONDS first.
     return diagnosis.generate_diagnosis(context, language, project_key=project_key,
                                         demo_mode=False, attempts=1)
-def _is_valid_entry(data: Any, key: str, language: str, context: dict) -> bool:
-    """True when the cached entry exists, records its provenance and passes the Diagnosis_Validator."""
+def _audit_ignore(store, project) -> list[str]:
+    """Texts that stay in Spanish by design (project, package and cost item names), skipped by the audit."""
+    names = [project.name]
+    for w in db.get_work_packages(store, project.id):
+        names += [w.wbs_name, w.scope_description or ""]
+    names += [r.description for r in db.get_cbs_rows(store, project.id)]
+    return [n for n in names if n]
+
+
+def audit_problems(text: str, language: str, store, project) -> list[str]:
+    """English phrases in a Spanish text (or Spanish ones in an English text) and raw identifiers (Req 36)."""
+    from src import i18n_audit
+    return i18n_audit.find_untranslated(text, language, ignore=_audit_ignore(store, project))
+
+
+def _is_valid_entry(data: Any, key: str, language: str, context: dict, store=None, project=None) -> bool:
+    """True when the cached entry exists, records its provenance and passes the Diagnosis_Validator and, when
+    the project is given, the untranslated-text audit."""
     from src import diagnosis
     try:
         entry = data[key][language]
@@ -91,7 +107,9 @@ def _is_valid_entry(data: Any, key: str, language: str, context: dict) -> bool:
     if not isinstance(entry, dict) or db.entries_missing_provenance(entry):
         return False
     text = entry.get("text")
-    return bool(isinstance(text, str) and text.strip() and diagnosis.validate_numbers(text, context))
+    if not (isinstance(text, str) and text.strip() and diagnosis.validate_numbers(text, context)):
+        return False
+    return project is None or not audit_problems(text, language, store, project)
 def _demo_projects(store) -> list:
     return [p for p in db.list_projects(store) if p.is_demo]
 def pending_diagnoses(languages: Sequence[str] = LANGUAGES, cache_dir: Path = CACHE_DIR) -> list[str]:
@@ -106,7 +124,7 @@ def pending_diagnoses(languages: Sequence[str] = LANGUAGES, cache_dir: Path = CA
     for project in _demo_projects(store):
         context = diagnosis.context_for_project(store, project)
         for language in languages:
-            if not _is_valid_entry(data, project.project_id, language, context):
+            if not _is_valid_entry(data, project.project_id, language, context, store, project):
                 missing.append(f"{project.project_id}/{language}")
     return missing
 def generate_diagnoses(
@@ -115,6 +133,7 @@ def generate_diagnoses(
     force: bool = False,
     cache_dir: Path = CACHE_DIR,
     generate: Optional[Callable[[dict, str, str], Any]] = None,
+    only: Optional[set[str]] = None,
     pause: float = PAUSE_SECONDS,
     attempts: int = ATTEMPTS,
     out: Callable[[str], None] = print,
@@ -138,8 +157,9 @@ def generate_diagnoses(
     contexts = {p.project_id: diagnosis.context_for_project(store, p) for p in projects}
     # An old entry is only replaced by a new valid one (a failed call never removes it),
     # except entries that are no longer valid: they count as missing and are dropped.
+    by_key = {p.project_id: p for p in projects}
     valid_before = {(k, lang) for k in contexts for lang in languages
-                    if _is_valid_entry(data, k, lang, contexts[k])}
+                    if _is_valid_entry(data, k, lang, contexts[k], store, by_key[k])}
     for k in list(data):
         for lang in list(data[k]) if isinstance(data[k], dict) else []:
             if lang in languages and (k, lang) not in valid_before:
@@ -153,6 +173,8 @@ def generate_diagnoses(
         context = contexts[key]
         for language in languages:
             have = (key, language) in valid_before
+            if only is not None and f"{key}/{language}" not in only:
+                continue
             if quota_hit or (have and not force):
                 continue
             if consecutive_failures >= MAX_CONSECUTIVE_FAILURES:
@@ -165,6 +187,10 @@ def generate_diagnoses(
                     time.sleep(pause)
                 first_call = False
                 result = generate(context, language, key)
+                if result.source == "llm" and audit_problems(result.text, language, store, project):
+                    out(f"{key} {language}: attempt {attempt} rejected by the translation audit "
+                        f"({', '.join(audit_problems(result.text, language, store, project))})")
+                    continue
                 if result.source == "llm" and result.provider and result.model_id:
                     data.setdefault(key, {})[language] = make_entry(
                         result.text, result.provider, result.model_id)
@@ -193,7 +219,7 @@ def generate_diagnoses(
     written = write_section("diagnoses", data, cache_dir)   # progress is kept even on failure
     total = len(projects) * len(languages)
     remaining = [f"{p.project_id}/{lang}" for p in projects for lang in languages
-                 if not _is_valid_entry(data, p.project_id, lang, contexts[p.project_id])]
+                 if not _is_valid_entry(data, p.project_id, lang, contexts[p.project_id], store, p)]
     if quota_hit:
         raise QuotaReached(
             f"Provider quota reached. {total - len(remaining)} of {total} diagnoses are saved; "
@@ -351,7 +377,8 @@ def generate_photo_checks(
 
 # --- site_reports (task 14.3) -------------------------------------------------------------------
 def _is_valid_report_entry(data: Any, key: str, language: str, store, project) -> bool:
-    """True when the cached report text records its provenance and passes the Diagnosis_Validator."""
+    """True when the cached report text records its provenance, passes the Diagnosis_Validator and the
+    untranslated-text audit (summary, actions and the whole Markdown body)."""
     from src import report
     try:
         entry = data[key][language]
@@ -364,7 +391,10 @@ def _is_valid_report_entry(data: Any, key: str, language: str, store, project) -
             and 1 <= len(actions) <= report.MAX_ACTIONS and all(isinstance(a, str) and a.strip() for a in actions)):
         return False
     rd = report.collect_report_data(store, project)
-    return report.validate_text(report.ReportText(summary, actions), report.report_context(store, project, rd))
+    if not report.validate_text(report.ReportText(summary, actions), report.report_context(store, project, rd)):
+        return False
+    text = "\n".join([summary, *actions])
+    return not audit_problems(text, language, store, project)
 def _default_report(store, project, language: str):
     from src import llm, report
     llm.reset_rate_limit()    # the per-session limit protects visitors, not this offline script
@@ -381,6 +411,7 @@ def generate_site_reports(
     force: bool = False,
     cache_dir: Path = CACHE_DIR,
     generate: Optional[Callable[[Any, Any, str], Any]] = None,
+    only: Optional[set[str]] = None,
     pause: float = PAUSE_SECONDS,
     attempts: int = ATTEMPTS,
     out: Callable[[str], None] = print,
@@ -407,6 +438,8 @@ def generate_site_reports(
         key = project.project_id
         for language in languages:
             have = (key, language) in valid_before
+            if only is not None and f"{key}/{language}" not in only:
+                continue
             if quota_hit or (have and not force):
                 continue
             if consecutive >= MAX_CONSECUTIVE_FAILURES:
@@ -419,6 +452,10 @@ def generate_site_reports(
                     time.sleep(pause)
                 first_call = False
                 result = generate(store, project, language)
+                if result.source == "llm" and result.text and audit_problems(
+                        "\n".join([result.text.summary, *result.text.actions]), language, store, project):
+                    out(f"{key} {language}: attempt {attempt} rejected by the translation audit")
+                    continue
                 if result.source == "llm" and result.provider and result.model_id and result.text:
                     data.setdefault(key, {})[language] = {
                         "markdown": result.body, "summary": result.text.summary,
@@ -470,6 +507,28 @@ PENDING: dict[str, Callable[..., list[str]]] = {
 }
 
 
+def audit_failures(section: str, languages: Sequence[str] = LANGUAGES, cache_dir: Path = CACHE_DIR) -> list[str]:
+    """Entries ("P06/es") of a cached section whose text fails the untranslated-text audit. No network, no writes."""
+    from src import demo
+    store = db.get_store("output-cache-audit")[0]
+    if not demo.load_demo_portfolio(store).ok:
+        raise CacheError("The demo data is missing: run python scripts/generate_synthetic.py")
+    data = _existing(cache_dir / SECTION_FILES[section])
+    failing = []
+    for project in _demo_projects(store):
+        for language in languages:
+            entry = (data.get(project.project_id) or {}).get(language)
+            if not isinstance(entry, dict):
+                continue
+            text = entry.get("text") if section == "diagnoses" else "\n".join(
+                [str(entry.get("summary", "")), *map(str, entry.get("actions", []))])
+            if section == "site_reports":
+                text += "\n" + str(entry.get("markdown", ""))
+            if audit_problems(str(text or ""), language, store, project):
+                failing.append(f"{project.project_id}/{language}")
+    return failing
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Generate the Output_Cache of the Demo_Portfolio.")
     parser.add_argument("--section", choices=sorted(SECTION_FILES), required=True)
@@ -478,6 +537,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                         help="regenerate entries that already exist in the cache file")
     parser.add_argument("--pause", type=float, default=PAUSE_SECONDS,
                         help=f"seconds between provider calls (minimum {MIN_PAUSE_SECONDS:g})")
+    parser.add_argument("--only-failing-audit", action="store_true",
+                        help="regenerate only the entries whose text fails the untranslated-text audit "
+                             "(diagnoses and site_reports); other entries are left as they are")
     parser.add_argument("--status", action="store_true",
                         help="list the entries still missing and exit (no network calls)")
     args = parser.parse_args(argv)
@@ -504,7 +566,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         print(f"ERROR: the {args.section!r} section is not implemented yet.", file=sys.stderr)
         return 2
     try:
-        path = generator(languages=tuple(args.languages), force=args.force, pause=args.pause)
+        kwargs: dict[str, Any] = {}
+        if args.only_failing_audit:
+            if args.section not in ("diagnoses", "site_reports"):
+                print("ERROR: --only-failing-audit applies to diagnoses and site_reports.", file=sys.stderr)
+                return 2
+            failing = audit_failures(args.section, tuple(args.languages))
+            if not failing:
+                print("No entry fails the untranslated-text audit.")
+                return 0
+            print(f"Regenerating {len(failing)} entries that fail the audit: {', '.join(failing)}")
+            kwargs = {"only": set(failing), "force": True}
+        path = generator(languages=tuple(args.languages), pause=args.pause,
+                         **({"force": args.force} if not kwargs else {}), **kwargs)
     except QuotaReached as exc:
         print(f"STOPPED: {exc}", file=sys.stderr)
         return EXIT_QUOTA

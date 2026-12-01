@@ -12,3 +12,42 @@ def home_app(timeout: int = 60, *, lang: str = "en", profile: bool = True) -> Ap
     if profile:
         at.session_state["profile"] = dict(PROFILE)
     return at
+
+
+# --- wide tables (chrome.wide_table draws an HTML table in a markdown element) --------------------------------
+from html.parser import HTMLParser
+
+
+class _TableParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.rows: list[list[str]] = []
+        self._cell: list[str] | None = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "tr":
+            self.rows.append([])
+        elif tag in ("td", "th"):
+            self._cell = []
+
+    def handle_endtag(self, tag):
+        if tag in ("td", "th") and self._cell is not None:
+            self.rows[-1].append("".join(self._cell))
+            self._cell = None
+
+    def handle_data(self, data):
+        if self._cell is not None:
+            self._cell.append(data)
+
+
+def wide_tables(at) -> list[list[dict]]:
+    """Every wide table of the page as a list of row dicts (column name -> text), in page order."""
+    tables = []
+    for m in at.markdown:
+        if not m.value.startswith("<div class='ff-table-scroll'>"):
+            continue
+        parser = _TableParser()
+        parser.feed(m.value)
+        header, *body = parser.rows
+        tables.append([dict(zip(header, row)) for row in body])
+    return tables

@@ -7,7 +7,8 @@ VERSION: 1.0
 """
 from __future__ import annotations
 
-from typing import Any, Optional, Sequence, TypeVar
+import html
+from typing import Any, Mapping, Optional, Sequence, TypeVar
 from app.theme import PALETTE
 from src import glossary
 from src.i18n import t
@@ -154,3 +155,36 @@ def metric_help(name: str, lang: str = "en", full_value: Optional[str] = None) -
 def state_help(state: str, lang: str = "en") -> str:
     """Tooltip that explains one Project_State and its thresholds."""
     return metric_help(f"state_{state if state in STATE_LABELS else 'undetermined'}", lang)
+
+WRAP_AFTER_CHARS = 28            # a column whose longest cell is longer than this wraps its text
+
+
+def _cell(value: Any) -> str:
+    """One escaped cell. `$` is written as an entity so Markdown never reads two of them as a formula."""
+    return html.escape("" if value is None else str(value), quote=True).replace("$", "&#36;")
+
+
+def wide_table_html(rows: Sequence[Mapping[str, Any]], wrap: Optional[Sequence[str]] = None,
+                    help: Optional[Mapping[str, str]] = None) -> str:
+    """Read-only HTML table inside a horizontally scrollable container (Req 35). Pure and escaped.
+
+    `rows` are already formatted (no value or unit is changed here). `wrap` names the columns whose text wraps;
+    by default every column whose longest cell has more than WRAP_AFTER_CHARS characters wraps. `help` maps a
+    column name to the tooltip of its header. Returns "" for no rows."""
+    if not rows:
+        return ""
+    columns = list(rows[0].keys())
+    wrapped = set(wrap) if wrap is not None else {
+        c for c in columns if max(len(str(r.get(c, ""))) for r in rows) > WRAP_AFTER_CHARS}
+    head = "".join(
+        f"<th class='ff-wrap'{_title(help, c)}>{_cell(c)}</th>" if c in wrapped else f"<th{_title(help, c)}>{_cell(c)}</th>"
+        for c in columns)
+    body = "".join(
+        "<tr>" + "".join(
+            f"<td class='ff-wrap'>{_cell(r.get(c, ''))}</td>" if c in wrapped else f"<td>{_cell(r.get(c, ''))}</td>"
+            for c in columns) + "</tr>" for r in rows)
+    return f"<div class='ff-table-scroll'><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>"
+
+
+def _title(help: Optional[Mapping[str, str]], column: str) -> str:
+    return f" title='{_cell(help[column])}'" if help and column in help else ""

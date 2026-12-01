@@ -1189,3 +1189,25 @@ _add({
         "Los ejemplos resueltos necesitan los datos demo, que no se pudieron cargar aquí. Las definiciones "
         "de abajo siguen siendo válidas."),
 })
+_add({
+    "fact.state": ("State", "Estado"),
+    "fact.eac": ("EAC", "EAC"),
+    "fact.bac_current": ("BAC", "BAC"),
+    "fact.bac_original": ("BAC original", "BAC original"),
+    "fact.approved_total": ("Approved change orders total", "Total de órdenes de cambio aprobadas"),
+    "fact.pending_total": ("Pending change orders total", "Total de órdenes de cambio pendientes"),
+    "fact.driver_cv": ("Main package cost variance", "Variación de costo del paquete principal"),
+    "fact.unmatched_total": ("Total of the unmatched cost items", "Total de las partidas sin asignar"),
+    "fact.driver_percent": ("Main package progress", "Avance del paquete principal"),
+    "fact.photo_reported": ("Reported progress (photo check)", "Avance reportado (revisión de foto)"),
+    "fact.photo_visible": ("Visible progress in the photo", "Avance visible en la foto"),
+    "fact.photo_gap": ("Gap between reported and visible", "Brecha entre lo reportado y lo visible"),
+    "fact.driver": ("Main variance driver: package", "Paquete que más explica la variación:"),
+    "fact.top_packages": ("Packages with the largest cost variance", "Paquetes con mayor variación de costo"),
+    "fact.complete": ("complete", "de avance"),
+    "fact.cost_variance": ("cost variance", "variación de costo"),
+    "fact.discrepancies": ("Photo discrepancies", "Discrepancias de foto"),
+    "fact.reported": ("reported", "reportado"),
+    "fact.visible": ("visible", "visible"),
+    "fact.unmatched_count": ("Unmatched cost items", "Partidas sin asignar"),
+})

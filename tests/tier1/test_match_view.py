@@ -5,6 +5,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from src import db, demo, match_view, matching
+from tests.helpers import wide_tables
 
 PAGE = str(Path(__file__).resolve().parents[2] / "app" / "pages" / "2_Semantic_Match.py")
 
@@ -130,7 +131,7 @@ def test_page_shows_top3_column_and_accuracy_panel():
     assert "85%" in captions
     # The name-only figure sits below the target in the shipped cache and is still shown.
     assert (acc["name_only_top3"] < 0.85) == ("Top-3 is below the 85% target." in captions)
-    assert "Top-3 candidates" in list(at.dataframe[0].value.columns)
+    assert "Top-3 candidates" in wide_tables(at)[0][0]
 
 
 def test_page_shows_top3_column_for_reassign_order():
@@ -145,7 +146,7 @@ def test_page_shows_top3_column_for_reassign_order():
 def test_page_shows_table_filters_and_reassign_control():
     at = _page_with_demo()
     assert not at.exception
-    assert len(at.dataframe) >= 2
+    assert len(wide_tables(at)) >= 1
     assert [s.label for s in at.selectbox if s.key == "match_project"]
     assert at.multiselect(key="match_bands").value == ["high", "review", "unmatched"]
     at.selectbox(key="match_project").select("P01").run()

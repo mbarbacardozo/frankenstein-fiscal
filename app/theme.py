@@ -38,6 +38,8 @@ BASE_FONT_PX = 16
 CARD_RADIUS_PX = 16
 CARD_PADDING_PX = 20
 CARD_GAP_PX = 16
+METRIC_LABEL_REM = 0.78      # metric card label: smaller than the default so it fits, and it wraps instead of clipping
+METRIC_VALUE_REM = 1.4       # metric card value (the number): unchanged
 def _luminance(color: str) -> float:
     h = color.lstrip("#")
     rgb = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
@@ -92,7 +94,7 @@ html, body, .stApp, .stApp p, .stApp label, .stApp li, .stApp h1, .stApp h2, .st
 /* Restore the icon font so Material icon names render as glyphs, not words */
 [data-testid="stIconMaterial"], span[class*="material-symbols"], .material-icons {{
   font-family: "Material Symbols Rounded", "Material Icons" !important; }}
-[data-testid="stMetricValue"] {{ font-size: 1.4rem; }}
+[data-testid="stMetricValue"] {{ font-size: {METRIC_VALUE_REM}rem; }}
 [data-testid="stMetricValue"] > div {{ overflow: visible; text-overflow: clip; }}
 .stApp {{ background: {p["background"]}; color: {p["text"]}; font-size: {BASE_FONT_PX}px; }}
 [data-testid="stSidebar"] {{ background: {p["sidebar"]}; border-right: 1px solid {border}; }}
@@ -107,7 +109,21 @@ a {{ color: {p["accent"]}; }}
   box-shadow: 0 0 18px {glow}; padding: {CARD_PADDING_PX}px; }}
 div[class*="st-key-ffcard-"] {{ margin-bottom: {CARD_GAP_PX}px; gap: 0.6rem; }}
 [data-testid="stMetric"] {{ padding: 14px 18px; }}
-[data-testid="stMetricLabel"] {{ color: {p["muted"]}; }}
+[data-testid="stMetricLabel"] {{ color: {p["muted"]}; font-size: {METRIC_LABEL_REM}rem; line-height: 1.2;
+  min-height: 2.4em; align-items: flex-start; }}
+[data-testid="stMetricLabel"] *, [data-testid="stMetricLabel"] p {{ white-space: normal !important;
+  overflow: visible !important; text-overflow: clip !important; font-size: {METRIC_LABEL_REM}rem; line-height: 1.2; }}
+/* Wide tables (chrome.wide_table): wrapped text, horizontal scroll, never a clipped cell */
+.ff-table-scroll {{ overflow-x: auto; border: 1px solid {border}; border-radius: {CARD_RADIUS_PX}px;
+  background: {p["surface"]}; margin-bottom: 1rem; }}
+.ff-table-scroll table {{ border-collapse: collapse; width: 100%; font-size: 0.88rem; }}
+.ff-table-scroll th {{ background: {rgba(p["glow"], 0.18)}; color: {p["text"]}; text-align: left;
+  padding: 8px 12px; border-bottom: 1px solid {border}; white-space: nowrap; }}
+.ff-table-scroll td {{ padding: 8px 12px; border-bottom: 1px solid {rgba(p["glow"], 0.18)}; vertical-align: top;
+  white-space: nowrap; color: {p["text"]}; }}
+.ff-table-scroll td.ff-wrap, .ff-table-scroll th.ff-wrap {{ white-space: normal; word-break: break-word;
+  min-width: 16rem; }}
+.ff-table-scroll tr:last-child td {{ border-bottom: 0; }}
 [data-testid="stDataFrame"] {{ border-radius: {CARD_RADIUS_PX}px; overflow: hidden;
   border: 1px solid {border}; }}
 [data-testid="stExpander"] {{ background: {p["surface"]}; border: 1px solid {border};

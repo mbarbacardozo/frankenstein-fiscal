@@ -11,7 +11,6 @@ import json
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-import pandas as pd  # noqa: E402
 import streamlit as st  # noqa: E402
 from app import charts, chrome, ui_helpers as ui  # noqa: E402
 from app.session import current_store  # noqa: E402
@@ -78,7 +77,7 @@ def _page() -> None:
     if not view.packages:
         st.info(t("ev.no_packages", lang))
     else:
-        st.dataframe(pd.DataFrame([{
+        chrome.wide_table([{
             t("ev.col_code", lang): r.code,
             t("ev.col_package", lang): r.name,
             t("ev.col_budget", lang): ui.format_metric(r.budget, "money"),
@@ -88,7 +87,7 @@ def _page() -> None:
             "AC": ui.format_metric(r.ac, "money"),
             "CPI": ui.format_metric(r.cpi, "index"),
             "SPI": ui.format_metric(r.spi, "index"),
-        } for r in view.packages]), width="stretch", hide_index=True)
+        } for r in view.packages], wrap=[t("ev.col_package", lang)])
         d = view.driver
         st.markdown(t("ev.driver", lang, code=d.code, name=d.name,
                       cv=ui.format_metric(d.cv, "money")))
@@ -152,11 +151,11 @@ def _page() -> None:
         if table.rows:
             flag_keys = {charts.FLAG_IN_EFFECT: "flag.in_effect", charts.FLAG_NOT_YET: "flag.not_yet",
                          charts.FLAG_NOT_COUNTED: "flag.not_counted"}
-            st.dataframe(pd.DataFrame([{
+            chrome.wide_table([{
                 "co_id": r["co_id"], "wbs_code": r["wbs_code"], "description": r["description"],
-                "amount_usd": r["amount_usd"], "status": r["status"], "date": r["date"],
+                "amount_usd": ui.format_metric(r["amount_usd"], "money"), "status": r["status"], "date": r["date"],
                 "flag": t(flag_keys[r["flag"]], lang) if lang != "en" else r["flag"],
-            } for r in table.rows]), width="stretch", hide_index=True)
+            } for r in table.rows], wrap=["description"])
             st.caption(t("ev.co_note", lang))
         else:
             st.caption(t("ev.co_none", lang))

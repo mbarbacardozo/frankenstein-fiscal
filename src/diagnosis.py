@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, Literal, Mapping, Optional, Sequence
 from src import config, db, llm
+from src.i18n import t
 from src.models import DiscrepancyInfo, PackageMetrics, ProjectMetrics, ProjectRecord
 Kind = Literal["money", "percent", "index"]
 Source = Literal["cache", "llm", "template"]
@@ -313,26 +314,35 @@ def template_diagnosis(context: Mapping[str, Any], language: str) -> str:
                      f"against {fmt_percent(percent['photo_reported'])} reported.")
     parts.append(_action(context, lang))
     return " ".join(parts)
+_MONEY_FACTS = ("eac", "bac_current", "bac_original", "approved_total", "pending_total", "driver_cv",
+                "unmatched_total")
+_PERCENT_FACTS = ("driver_percent", "photo_reported", "photo_visible", "photo_gap")
+
+
 def _facts(context: Mapping[str, Any], language: str) -> str:
-    lines = [f"- State: {context.get('state')}"]
+    """Fact lines of a prompt. Every label is written in the report language through the i18n_Dictionary, and keys
+    that only exist for the validator (per-package `cv_3.2`, `pct_3.2`, `found_*`) are not shown as raw keys:
+    the report prompt lists those values in its own lines. This keeps English labels and identifiers such as
+    `unmatched_total` out of a Spanish prompt (Req 36.2)."""
+    lang = "es" if language == "es" else "en"
+    lines = [f"- {t('fact.state', lang)}: {context.get('state')}"]
     for key, value in context.get("index", {}).items():
         lines.append(f"- {key.upper()}: {fmt_index(value, language)}")
-    labels = {"eac": "EAC", "bac_current": "BAC", "bac_original": "BAC original",
-              "approved_total": "Approved change orders total",
-              "pending_total": "Pending change orders total",
-              "driver_cv": "Main package cost variance"}
     for key, value in context.get("money", {}).items():
+        if key not in _MONEY_FACTS:
+            continue
         if key in ("approved_total", "pending_total") and not value:
             continue                                  # no change orders: nothing to quote
-        lines.append(f"- {labels.get(key, key)}: {fmt_money(value, language)}")
-    plabels = {"driver_percent": "Main package progress", "photo_reported": "Reported progress (photo check)",
-               "photo_visible": "Visible progress in the photo", "photo_gap": "Gap between reported and visible"}
+        lines.append(f"- {t(f'fact.{key}', lang)}: {fmt_money(value, language)}")
     for key, value in context.get("percent", {}).items():
-        lines.append(f"- {plabels.get(key, key)}: {fmt_percent(value)}")
+        if key in _PERCENT_FACTS:
+            lines.append(f"- {t(f'fact.{key}', lang)}: {fmt_percent(value)}")
     driver = context.get("driver")
     if driver:
-        lines.append(f"- Main variance driver: package {driver['code']} {driver['name']}".rstrip())
+        lines.append(f"- {t('fact.driver', lang)} {driver['code']} {driver['name']}".rstrip())
     return "\n".join(lines)
+
+
 def build_prompt(context: Mapping[str, Any], language: str) -> str:
     """Prompt that allows only the numbers of the context."""
     lang_name = "Spanish" if language == "es" else "English"

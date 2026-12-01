@@ -797,34 +797,34 @@ Sequencing notes:
 - [ ] 16. Final checkpoint
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 17. Block 1: Readability (Tier 3, Requirements 34 to 36)
-  - [ ] 17.1 Make KPI and metric labels readable
+- [x] 17. Block 1: Readability (Tier 3, Requirements 34 to 36)
+  - [x] 17.1 Make KPI and metric labels readable
     - In `app/theme.py` add the constants `METRIC_LABEL_REM` (0.78) and `METRIC_VALUE_REM` (1.4) and one CSS rule for every metric label: `white-space: normal`, no ellipsis, line-height 1.2, `min-height` of two lines; leave the value rule unchanged
     - In `src/i18n.py` shorten the `kpi.*` labels so each has at most 28 characters in English and Spanish; keep the tooltips
     - _Requirements: 34.1, 34.2, 34.3, 34.4, 34.5_
-  - [ ] 17.2 Write tests for the KPI labels
+  - [x] 17.2 Write tests for the KPI labels
     - `tests/tier1/test_kpi_labels.py`: the label rule has `white-space: normal`, no `text-overflow: ellipsis` and a size at most 0.8 rem; the value rule still uses `METRIC_VALUE_REM`; every `kpi.*` label has at most 28 characters in both languages; AppTest of the Dashboard and page 3 in English and Spanish shows the six labels equal to the dictionary strings
     - _Requirements: 34.1, 34.2, 34.5_
-  - [ ] 17.3 Implement `chrome.wide_table` and use it in every table
+  - [x] 17.3 Implement `chrome.wide_table` and use it in every table
     - Read-only HTML table in a `ff-table-scroll` container (`overflow-x: auto`), wrapped text columns, escaped cells, Palette colors from `theme.py`; apply it to the variance alerts table, the package table, the Change_Order table, the match tables, the Report_History and the inspection results; keep `st.dataframe` with `column_config` widths for the Portfolio Table_View
     - _Requirements: 35.1, 35.2, 35.3, 35.4, 35.5_
-  - [ ] 17.4 Write property test for wide table cell fidelity
+  - [x] 17.4 Write property test for wide table cell fidelity
     - **Property 47: Wide table cell fidelity**
     - **Validates: Requirements 35.1, 35.3, 35.5**
-  - [ ] 17.5 Write tests for the table rules
+  - [x] 17.5 Write tests for the table rules
     - `tests/tier1/test_wide_tables.py`: AppTest shows the full Reason text of the variance alerts table in both languages; an `ast` scan of `app/` fails on any `st.dataframe`, `st.table` or `st.data_editor` call outside the helper and the Table_View; the helper leaves numbers and units unchanged
     - _Requirements: 35.2, 35.4, 35.5_
-  - [ ] 17.6 Implement `src/i18n_audit.py` and localize the report prompts
+  - [x] 17.6 Implement `src/i18n_audit.py` and localize the report prompts
     - `find_untranslated(text, lang)` with the English marker list, the snake_case detector and the allow-list; `audit_strings` for the dictionary
     - In `src/report.py` and `src/diagnosis.py` write every fact label and context key shown to the model through i18n keys in the report language (no "Unmatched cost items", no `unmatched_total` in a Spanish prompt); keep the template text in the same keys
     - _Requirements: 36.1, 36.2, 36.3_
-  - [ ] 17.7 Write property test for untranslated text detection
+  - [x] 17.7 Write property test for untranslated text detection
     - **Property 46: Untranslated text detection**
     - **Validates: Requirements 36.1, 36.3, 36.5**
-  - [ ] 17.8 Write tests that detect untranslated strings
+  - [x] 17.8 Write tests that detect untranslated strings
     - `tests/tier1/test_i18n_audit.py`: positive case ("unmatched cost items" is flagged) and negative case (allow-listed terms pass); every dictionary entry with equal English and Spanish text is in the allow-list; the rendered Spanish text of every page with the Demo_Portfolio loaded is clean; the Spanish template report and diagnosis are clean; `build_prompt` in Spanish has no English fact label; the Spanish Output_Cache is clean (a failing entry lists key and phrase)
     - _Requirements: 36.1, 36.2, 36.4, 36.5_
-  - [ ] 17.9 Regenerate the Spanish cache entries that fail the audit
+  - [x] 17.9 Regenerate the Spanish cache entries that fail the audit
     - Add `--only-failing-audit` to `scripts/generate_output_cache.py` (resumable, rate limited, never edits by hand); run it for diagnoses and site reports; the live generation is run by the owner
     - Add a test that the option selects exactly the entries flagged by `find_untranslated` and keeps provider and model in every entry
     - _Requirements: 36.6, 13.9_

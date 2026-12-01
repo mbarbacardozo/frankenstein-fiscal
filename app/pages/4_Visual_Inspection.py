@@ -9,7 +9,6 @@ VERSION: 1.0
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-import pandas as pd  # noqa: E402
 import streamlit as st  # noqa: E402
 from app import chrome, ui_helpers as ui  # noqa: E402
 from app.session import current_store  # noqa: E402
@@ -106,13 +105,13 @@ def _page() -> None:
         st.caption(t("vi.history_none", lang))
     else:
         yes, no = t("vi.yes", lang), t("vi.no", lang)
-        st.dataframe(pd.DataFrame([{
+        chrome.wide_table([{
             t("vi.col_reported", lang): ui.format_metric(c.reported_percent, "percent"),
             t("vi.col_visible", lang): ui.format_metric(c.visible_progress, "percent"),
             t("vi.col_flag", lang): "" if c.pending else (yes if c.discrepancy_flagged else no),
             t("vi.col_status", lang): t("vi.pending" if c.pending else "vi.done", lang),
             t("vi.col_source", lang): f"{c.provider or ''} {c.model_id or ''}".strip() or "-",
             t("vi.col_description", lang): c.description,
-        } for c in checks]), width="stretch", hide_index=True)
+        } for c in checks], wrap=[t("vi.col_description", lang)])
 with chrome.page_guard(lang):
     _page()

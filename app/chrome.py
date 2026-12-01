@@ -264,6 +264,13 @@ def progress_chart(data, status_date, lang: str, key: str) -> None:
     st.plotly_chart(curve.figure, width="stretch", key=f"{key}_fig_{view}")
     if view == VIEW_PHYSICAL:
         st.caption(t("chart.physical_caption", lang))
+def wide_table(rows, wrap=None, help=None) -> None:
+    """Draw a read-only table whose long text wraps and that scrolls sideways when it is wider than the page
+    (Req 35). Use it for every table except the sortable Portfolio Table_View."""
+    from app import ui_helpers as ui
+    markup = ui.wide_table_html(rows, wrap, help)
+    if markup:
+        st.markdown(markup, unsafe_allow_html=True)
 # --- Portfolio KPI bar and variance alerts ---------------------------------------------------------------
 VISUAL_INSPECTION_PAGE = "pages/4_Visual_Inspection.py"
 def kpi_bar(rows, lang: str) -> None:
@@ -312,7 +319,6 @@ def alert_panel(alert, m, lang: str) -> None:
         st.caption(t("alert.thresholds_note", lang, **alerts.threshold_values()))
 def alert_summary(rows, lang: str) -> None:
     """Dashboard summary: projects that are not On track, most urgent first, with the reason in one line."""
-    import pandas as pd
     from app import ui_helpers as ui
     from src import alerts
     st.subheader(t("alert.summary_title", lang))
@@ -322,10 +328,10 @@ def alert_summary(rows, lang: str) -> None:
     else:
         order = {level: i for i, level in enumerate(alerts.LEVELS)}
         pending.sort(key=lambda r: (order[r.alert.level], r.alert.gap_points if r.alert.gap_points is not None else 0.0))
-        st.dataframe(pd.DataFrame([{
+        wide_table([{
             t("hm.col_project", lang): r.project_id,
             t("alert.col_alert", lang): f"{ui.alert_icon(r.alert.level)} {alerts.level_label(r.alert.level, lang)}",
             t("alert.col_gap", lang): "n/d" if r.alert.gap_points is None else f"{r.alert.gap_points:+.1f}",
             t("alert.col_why", lang): " ".join(alerts.reason_texts(r.alert, r.cpi, r.spi, r.eac, r.bac, lang)),
-        } for r in pending]), width="stretch", hide_index=True)
+        } for r in pending], wrap=[t("alert.col_why", lang)])
     st.caption(t("alert.thresholds_note", lang, **alerts.threshold_values()))

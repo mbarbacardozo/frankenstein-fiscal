@@ -9,7 +9,6 @@ VERSION: 1.0
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-import pandas as pd  # noqa: E402
 import streamlit as st  # noqa: E402
 from app import chrome, ui_helpers as ui  # noqa: E402
 from app.session import current_store  # noqa: E402
@@ -98,7 +97,7 @@ def _page() -> None:
     if not entries:
         st.caption(t("pr.history_none", lang))
     else:
-        st.dataframe(pd.DataFrame([{
+        chrome.wide_table([{
             t("pr.col_date", lang): e.report.report_date.isoformat(),
             t("pr.col_project", lang): project.project_id,
             t("pr.col_package", lang): f"{e.package_code} {e.package_name}",
@@ -107,7 +106,7 @@ def _page() -> None:
             t("pr.col_by", lang): e.report.reported_by + (
                 f", {chrome.role_label(e.report.reported_role, lang)}" if e.report.reported_role else ""),
             t("pr.col_photo", lang): _photo_text(e.check),
-        } for e in entries]), width="stretch", hide_index=True)
+        } for e in entries], wrap=[t("pr.col_comment", lang), t("pr.col_package", lang)])
         st.caption(t("pr.history_note", lang))
 with chrome.page_guard(lang):
     _page()

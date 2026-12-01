@@ -82,8 +82,10 @@ def _page() -> None:
                    "CPI": ui.metric_help("cpi", lang), "SPI": ui.metric_help("spi", lang),
                    "EAC": ui.metric_help("eac", lang), "BAC": ui.metric_help("bac", lang)}
     event = st.dataframe(table, width="stretch", hide_index=True,
-                         column_config={k: st.column_config.TextColumn(help=v)
-                                        for k, v in column_help.items()},
+                         column_config={**{t("hm.col_name", lang): st.column_config.TextColumn(width="large"),
+                                           t("hm.col_type", lang): st.column_config.TextColumn(width="medium")},
+                                        **{k: st.column_config.TextColumn(help=v, width="medium")
+                                           for k, v in column_help.items()}},
                          on_select="rerun", selection_mode="single-row", key="project_table")
     selected = event.selection.rows if event is not None else []
     if selected:

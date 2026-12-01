@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 from src import db, demo, detail
+from tests.helpers import wide_tables
 PAGE = str(Path(__file__).resolve().parents[2] / "app" / "pages" / "3_EVM_Control.py")
 @pytest.fixture(autouse=True)
 def clean_registry():
@@ -56,7 +57,7 @@ def test_page_draws_s_curve_and_flags_future_change_order():
     at.run()
     assert not at.exception
     assert len(at.get("plotly_chart")) == 1
-    flags = [str(v) for v in at.dataframe[-1].value["flag"]]
+    flags = [row["flag"] for row in wide_tables(at)[-1]]
     assert "not yet in effect" in flags and "in effect" in flags
     labels = {m.label for m in at.metric}
     assert {"BAC original", "BAC current", "Approved total", "Pending total"} <= labels
@@ -95,7 +96,7 @@ def test_page_shows_metrics_packages_driver_and_type_label():
     text = " ".join(m.value for m in at.markdown)
     assert "Compressor plant" in text and "compressor_plant" not in text
     assert "Main variance driver" in text
-    assert len(at.dataframe) >= 1   # package table (plus the change order table)
+    assert len(wide_tables(at)) >= 1   # package table (plus the change order table)
     assert "USD" in text
 # --- Task 8.5: diagnosis on the detail page (the LLM is always faked) -------------
 def _sample_session(at):
