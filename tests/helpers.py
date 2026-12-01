@@ -2,7 +2,8 @@
 from pathlib import Path
 from streamlit.testing.v1 import AppTest
 APP = Path(__file__).resolve().parents[1] / "app"
-HOME = str(APP / "Home.py")
+HOME = str(APP / "pages" / "0_Dashboard.py")      # the Dashboard (Home.py is the Welcome page)
+WELCOME = str(APP / "Home.py")
 PROFILE = {"name": "Tester", "role": "project_manager"}
 def home_app(timeout: int = 60, *, lang: str = "en", profile: bool = True) -> AppTest:
     """The Dashboard with a session profile already chosen (the profile card is tested separately)."""

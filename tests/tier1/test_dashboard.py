@@ -57,7 +57,8 @@ def test_empty_state_with_link_to_upload():
     at = home_app(30).run()
     assert not at.exception
     assert any("crypt is empty" in i.value for i in at.info)
-    assert at.get("page_link")  # link to the upload page
+    # The page runs alone here, so Streamlit cannot resolve the link and the page falls back to the plain label.
+    assert at.get("page_link") or any("Go to Project Upload" in c.value for c in at.caption)
 
 
 def test_dashboard_kpis_and_severity_ordered_table():
@@ -68,7 +69,7 @@ def test_dashboard_kpis_and_severity_ordered_table():
         assert label in html
     assert any("Status date:" in m.value and "2026-11-30" in m.value for m in at.markdown)
     df = at.dataframe[0].value
-    assert list(df.columns) == ["Project", "Name", "Type", "State", "CPI", "SPI", "EAC", "BAC"]
+    assert list(df.columns) == ["Project", "Name", "Type", "State", "Alert", "CPI", "SPI", "EAC", "BAC"]
     assert len(df) == 10
     states = [s.split(" ", 1)[1] for s in df["State"]]
     order = {"Flatline": 0, "Zombie": 1, "Alive": 2, "Undetermined": 3}

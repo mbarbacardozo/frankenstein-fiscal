@@ -13,8 +13,8 @@ DEFAULT_LANG = "en"
 LANGS: tuple[str, ...] = ("en", "es")
 # Page keys, in menu order (Req 28.3). Pages 4 to 6 are built in Tier 2.
 PAGE_KEYS: tuple[str, ...] = (
-    "dashboard", "project_upload", "semantic_match", "evm_control",
-    "visual_inspection", "progress_report", "site_report",
+    "welcome", "dashboard", "project_upload", "semantic_match", "evm_control",
+    "visual_inspection", "progress_report", "site_report", "evm_guide",
 )
 # Each entry: key -> {"en": ..., "es": ...}. Page-specific groups are added by the
 # `_add` calls below, one block per area, so every key has both languages.
@@ -742,4 +742,450 @@ _add({
     "gl.band_column": ("Confidence bands", "Bandas de confianza"),
     "gl.top3_column": ("Top-3 candidates", "Candidatos Top-3"),
     "gl.top3": ("Top-3 accuracy", "Precisión Top-3"),
+})
+_add({
+    "alert.title": ("Variance alert", "Alerta de variación"),
+    "alert.summary_title": ("Variance alerts", "Alertas de variación"),
+    "alert.level_on_track": ("On track", "En curso"),
+    "alert.level_watch": ("Watch", "Vigilar"),
+    "alert.level_critical": ("Critical", "Crítico"),
+    "alert.level_verify": ("Verify progress", "Verificar avance"),
+    "alert.level_undetermined": ("Undetermined", "Indeterminado"),
+    "alert.gap_line": (
+        "Planned {planned}% · Actual {actual}% · gap {gap} pts",
+        "Planificado {planned}% · Real {actual}% · brecha {gap} pts"),
+    "alert.reason_gap_critical": (
+        "Actual is {gap} pts behind plan (Critical from {limit} pts).",
+        "El real va {gap} pts por debajo del plan (Crítico desde {limit} pts)."),
+    "alert.reason_gap_watch": (
+        "Actual is {gap} pts behind plan (Watch from {limit} pts).",
+        "El real va {gap} pts por debajo del plan (Vigilar desde {limit} pts)."),
+    "alert.reason_index_critical": (
+        "CPI {cpi} or SPI {spi} is below {limit} (Critical).",
+        "CPI {cpi} o SPI {spi} está por debajo de {limit} (Crítico)."),
+    "alert.reason_index_watch": (
+        "CPI {cpi} or SPI {spi} is below {limit} (Watch).",
+        "CPI {cpi} o SPI {spi} está por debajo de {limit} (Vigilar)."),
+    "alert.reason_eac_critical": (
+        "EAC is {ratio}x BAC, above the {limit}x limit.",
+        "El EAC es {ratio}x el BAC, por encima del límite de {limit}x."),
+    "alert.reason_ahead": (
+        "Actual is {gap} pts ahead of plan (verify from {limit} pts).",
+        "El real va {gap} pts por encima del plan (verificar desde {limit} pts)."),
+    "alert.action_watch": (
+        "Investigate the cause and prepare a recovery plan (corrective action).",
+        "Investiga la causa y prepara un plan de recuperación (acción correctiva)."),
+    "alert.action_critical": (
+        "Consider a change request (re-baseline or additional budget) through integrated change control.",
+        "Considera una solicitud de cambio (nueva línea base o presupuesto adicional) mediante el control "
+        "integrado de cambios."),
+    "alert.action_verify": (
+        "Verify that reported progress is not overstated.",
+        "Verifica que el avance reportado no esté sobrestimado."),
+    "alert.open_inspection": ("Open Visual Inspection", "Abrir Inspección visual"),
+    "alert.thresholds_note": (
+        "These are this app's control thresholds (configurable in src/config.py), not values mandated by PMI. "
+        "Watch: behind plan by {watch} pts or more, or CPI/SPI below {widx}. "
+        "Critical: behind plan by {crit} pts or more, CPI/SPI below {cidx}, or EAC above {eac_limit}x BAC. "
+        "Verify: ahead of plan by {ahead} pts or more. They match the Alive / Zombie / Flatline rules.",
+        "Son los umbrales de control de esta app (configurables en src/config.py), no valores impuestos por el "
+        "PMI. Vigilar: atraso de {watch} pts o más, o CPI/SPI por debajo de {widx}. "
+        "Crítico: atraso de {crit} pts o más, CPI/SPI por debajo de {cidx}, o EAC por encima de {eac_limit}x el BAC. "
+        "Verificar: adelanto de {ahead} pts o más. Son coherentes con las reglas Vivo / Zombi / Flatline."),
+    "alert.none_attention": (
+        "No project needs attention. Every project is on track.",
+        "Ningún proyecto requiere atención. Todos van en curso."),
+    "alert.col_alert": ("Alert", "Alerta"),
+    "alert.col_gap": ("Gap (pts)", "Brecha (pts)"),
+    "alert.col_why": ("Why", "Motivo"),
+    "alert.help_level": (
+        "Variance alert: compares planned % and actual % at the status date, plus CPI, SPI and EAC vs BAC.",
+        "Alerta de variación: compara el % planificado y el % real a la fecha de corte, más CPI, SPI y EAC vs BAC."),
+})
+_add({
+    "kpi.projects": ("Projects", "Proyectos"),
+    "kpi.projects_help": ("Number of projects in the portfolio.", "Número de proyectos en el portafolio."),
+    "kpi.critical": ("Critical alerts", "Alertas críticas"),
+    "kpi.critical_help": (
+        "Projects whose variance alert is Critical: far behind plan, CPI/SPI below the critical limit, or EAC "
+        "well above BAC.",
+        "Proyectos con alerta de variación Crítica: muy atrasados, CPI/SPI bajo el límite crítico o EAC muy por "
+        "encima del BAC."),
+    "kpi.bac": ("Portfolio BAC", "BAC del portafolio"),
+    "kpi.bac_help": (
+        "Sum of the current budget (BAC with approved change orders) of all projects, in USD. Full value: {value}.",
+        "Suma del presupuesto vigente (BAC con órdenes de cambio aprobadas) de todos los proyectos, en USD. "
+        "Valor completo: {value}."),
+})
+_add({
+    "nav.welcome": ("Welcome", "Bienvenida"),
+    "nav.evm_guide": ("EVM Guide", "Guía EVM"),
+    "tip.welcome": (
+        "Welcome to the crypt. Every door in the menu is open, no password needed.",
+        "Bienvenido a la cripta. Todas las puertas del menú están abiertas, sin contraseña."),
+    "tip.evm_guide": (
+        "Every term in plain words, with a worked example from one of our own projects.",
+        "Cada término en palabras simples, con un ejemplo resuelto de uno de nuestros proyectos."),
+    # --- Welcome page ---
+    "welcome.tagline": (
+        "AI project control for oil and gas capital projects",
+        "Control de proyectos con IA para proyectos de capital de petróleo y gas"),
+    "welcome.subtitle": (
+        "Upload a schedule and a budget. Frankenstein Fiscal matches them, measures earned value, checks field "
+        "photos and tells you which projects are dying and what to do about it.",
+        "Carga un cronograma y un presupuesto. Frankenstein Fiscal los cruza, mide el valor ganado, revisa las "
+        "fotos de campo y te dice qué proyectos se están muriendo y qué hacer."),
+    "welcome.enter_title": ("Enter the haunted portfolio", "Entra al portafolio embrujado"),
+    "welcome.enter_text": (
+        "Explore ten synthetic projects, from healthy to flatlined. The menu on the left is open at any time.",
+        "Explora diez proyectos sintéticos, de sanos a sin pulso. El menú de la izquierda está abierto siempre."),
+    "welcome.start_demo": ("Start demo", "Iniciar demo"),
+    "welcome.note": ("Synthetic data only. No account needed.", "Solo datos sintéticos. No se necesita cuenta."),
+    "welcome.modules_title": ("Six modules, one data store", "Seis módulos, un solo almacén de datos"),
+    "welcome.open": ("Open", "Abrir"),
+    "welcome.mod_project_upload": (
+        "Upload your WBS schedule and CBS budget, or load the synthetic portfolio.",
+        "Carga tu cronograma WBS y tu presupuesto CBS, o el portafolio sintético."),
+    "welcome.mod_semantic_match": (
+        "Matches each cost item to a work package and shows how sure it is.",
+        "Asigna cada partida a un paquete de trabajo y muestra qué tan segura está."),
+    "welcome.mod_evm_control": (
+        "Earned value metrics, variance alerts and S-curves for every project.",
+        "Métricas de valor ganado, alertas de variación y curvas S de cada proyecto."),
+    "welcome.mod_visual_inspection": (
+        "Compares field photos with reported progress and flags the gaps.",
+        "Compara las fotos de campo con el avance reportado y marca las brechas."),
+    "welcome.mod_progress_report": (
+        "Field form to report progress with a photo. The numbers update at once.",
+        "Formulario de campo para reportar avance con foto. Los números se actualizan al instante."),
+    "welcome.mod_site_report": (
+        "Writes the weekly site report from the computed numbers.",
+        "Escribe el reporte semanal de obra con los números calculados."),
+    # --- Floating Fiscal Fantasma ---
+    "mascot.open": ("Ask Fiscal Fantasma", "Pregunta a Fiscal Fantasma"),
+    "mascot.read_more": ("Read more in the EVM Guide", "Leer más en la Guía EVM"),
+    "mascot.tip.welcome": (
+        "Psst. Press Start demo, or pick any door in the menu. Nothing here is locked.",
+        "Psst. Pulsa Iniciar demo o elige cualquier puerta del menú. Aquí nada está bajo llave."),
+    "mascot.tip.dashboard": (
+        "A project marked Critical needs a decision. Open it and read the alert.",
+        "Un proyecto en Crítico necesita una decisión. Ábrelo y lee la alerta."),
+    "mascot.tip.project_upload": (
+        "No files yet? Load the demo portfolio and I will do the rest.",
+        "¿Sin archivos aún? Carga el portafolio demo y yo hago el resto."),
+    "mascot.tip.semantic_match": (
+        "Scores between 0.40 and 0.65 are normal. That is why a human can reassign any match.",
+        "Puntajes entre 0.40 y 0.65 son normales. Por eso una persona puede reasignar cualquier match."),
+    "mascot.tip.evm_control": (
+        "CPI below 1.00 means the project spends more than it earns.",
+        "Un CPI menor que 1.00 significa que el proyecto gasta más de lo que gana."),
+    "mascot.tip.visual_inspection": (
+        "P03 reports 80%... but the photo shows about 5%. Haunted?",
+        "P03 reporta 80%... pero la foto muestra cerca de 5%. ¿Embrujado?"),
+    "mascot.tip.progress_report": (
+        "Progress cannot go down without a comment. Ghosts like a paper trail.",
+        "El avance no puede bajar sin un comentario. A los fantasmas les gusta el rastro en papel."),
+    "mascot.tip.site_report": (
+        "I only write the words. Every number comes from the computed data.",
+        "Yo solo escribo las palabras. Cada número viene de los datos calculados."),
+    "mascot.tip.evm_guide": (
+        "Stuck on a term? Open it here, the example uses a real project of this demo.",
+        "¿Un término te traba? Ábrelo aquí, el ejemplo usa un proyecto real de esta demo."),
+})
+_add({
+    "guide.intro": (
+        "Every term the app uses, in plain words. Each example uses {project}, one of the synthetic demo "
+        "projects, with the figures the app itself calculates for {date}. Amounts are in USD, rounded to "
+        "whole dollars.",
+        "Cada término que usa la app, en palabras simples. Cada ejemplo usa {project}, uno de los proyectos "
+        "sintéticos de la demo, con las cifras que calcula la propia app para {date}. Los montos están en USD, "
+        "redondeados a dólares enteros."),
+    "guide.label_formula": ("Formula", "Fórmula"),
+    "guide.label_read": ("How to read it", "Cómo leerlo"),
+    "guide.label_example": ("Worked example", "Ejemplo resuelto"),
+    "guide.word_under_budget": ("under budget", "bajo el presupuesto"),
+    "guide.word_over_budget": ("over budget", "sobre el presupuesto"),
+    "guide.word_on_budget": ("exactly on budget", "justo en el presupuesto"),
+    "guide.word_ahead": ("ahead of schedule", "adelantado"),
+    "guide.word_behind": ("behind schedule", "atrasado"),
+    "guide.word_on_plan": ("exactly on schedule", "justo en el plan"),
+    "guide.refs_title": ("Official references", "Referencias oficiales"),
+    "guide.refs_note": (
+        "This guide is written in our own words. For the formal definitions, see:",
+        "Esta guía está escrita con nuestras propias palabras. Para las definiciones formales, consulta:"),
+    "guide.ref_pmi": (
+        "PMI, The Standard for Earned Value Management",
+        "PMI, The Standard for Earned Value Management"),
+    "guide.ref_gao_cost": (
+        "U.S. GAO, Cost Estimating and Assessment Guide (GAO-20-195G)",
+        "U.S. GAO, Cost Estimating and Assessment Guide (GAO-20-195G)"),
+    "guide.ref_gao_schedule": (
+        "U.S. GAO, Schedule Assessment Guide (GAO-16-89G)",
+        "U.S. GAO, Schedule Assessment Guide (GAO-16-89G)"),
+    "guide.read_more": ("Read more in the EVM Guide", "Leer más en la Guía EVM"),
+    # --- BAC ---
+    "guide.bac.title": ("BAC: budget at completion", "BAC: presupuesto al término"),
+    "guide.bac.def": (
+        "The total money planned for the project once all the work is finished. When change orders are "
+        "approved they are added, so BAC is always the budget that is in force today.",
+        "El dinero total planificado para el proyecto cuando todo el trabajo esté terminado. Las órdenes de "
+        "cambio aprobadas se suman, así que el BAC es siempre el presupuesto vigente hoy."),
+    "guide.bac.formula": (
+        "BAC = original budget + approved change orders",
+        "BAC = presupuesto original + órdenes de cambio aprobadas"),
+    "guide.bac.read": (
+        "It is the yardstick for everything else. When it changes, the planned and actual percentages change "
+        "with it.",
+        "Es la vara con la que se mide todo lo demás. Cuando cambia, también cambian los porcentajes "
+        "planificado y real."),
+    "guide.bac.example": (
+        "{project} has a BAC of USD {bac}. Its original budget was USD {bac_original}.",
+        "{project} tiene un BAC de USD {bac}. Su presupuesto original fue de USD {bac_original}."),
+    # --- PV ---
+    "guide.pv.title": ("PV: planned value", "PV: valor planificado"),
+    "guide.pv.def": (
+        "The part of the budget that, according to the schedule, should be finished by the status date.",
+        "La parte del presupuesto que, según el cronograma, debería estar terminada a la fecha de corte."),
+    "guide.pv.formula": (
+        "PV = sum over packages of (budget x planned % complete on the status date)",
+        "PV = suma de los paquetes de (presupuesto x % planificado a la fecha de corte)"),
+    "guide.pv.read": (
+        "Compare it with EV. If EV is lower than PV, less work is done than the schedule asked for.",
+        "Compáralo con el EV. Si el EV es menor que el PV, hay menos trabajo hecho del que pedía el "
+        "cronograma."),
+    "guide.pv.example": (
+        "On {date} the schedule of {project} calls for USD {pv} of work. That is {planned_pct}% of its BAC.",
+        "A la fecha {date} el cronograma de {project} pide USD {pv} de trabajo. Eso es {planned_pct}% de su "
+        "BAC."),
+    # --- EV ---
+    "guide.ev.title": ("EV: earned value", "EV: valor ganado"),
+    "guide.ev.def": (
+        "The budget value of the work that is really finished, whatever it cost to do it.",
+        "El valor presupuestado del trabajo realmente terminado, sin importar cuánto costó hacerlo."),
+    "guide.ev.formula": (
+        "EV = sum over packages of (budget x physical % complete)",
+        "EV = suma de los paquetes de (presupuesto x % de avance físico)"),
+    "guide.ev.read": (
+        "It is progress expressed in money, so it can be added up across packages of different size.",
+        "Es el avance expresado en dinero, así que se puede sumar entre paquetes de distinto tamaño."),
+    "guide.ev.example": (
+        "The packages of {project} are {actual_pct}% done on average, weighted by budget. So its EV is "
+        "USD {ev}.",
+        "Los paquetes de {project} están hechos en {actual_pct}% en promedio, ponderado por presupuesto. "
+        "Su EV es USD {ev}."),
+    # --- AC ---
+    "guide.ac.title": ("AC: actual cost", "AC: costo real"),
+    "guide.ac.def": (
+        "What has really been spent so far on the work.",
+        "Lo que realmente se ha gastado hasta ahora en el trabajo."),
+    "guide.ac.formula": (
+        "AC = sum of the actual costs reported up to the status date",
+        "AC = suma de los costos reales reportados hasta la fecha de corte"),
+    "guide.ac.read": (
+        "Spending alone says nothing about progress. Always read AC next to EV.",
+        "El gasto por sí solo no dice nada del avance. Lee siempre el AC junto al EV."),
+    "guide.ac.example": (
+        "{project} has spent USD {ac} so far.",
+        "{project} ha gastado USD {ac} hasta ahora."),
+    # --- CV ---
+    "guide.cv.title": ("CV: cost variance", "CV: variación de costo"),
+    "guide.cv.def": (
+        "The gap between what the finished work is worth and what it cost.",
+        "La brecha entre lo que vale el trabajo terminado y lo que costó."),
+    "guide.cv.formula": ("CV = EV - AC", "CV = EV - AC"),
+    "guide.cv.read": (
+        "Positive: the work cost less than it is worth. Negative: money was spent beyond the value earned.",
+        "Positivo: el trabajo costó menos de lo que vale. Negativo: se gastó más allá del valor ganado."),
+    "guide.cv.example": (
+        "CV = {ev} - {ac} = {cv}. {project} is {cv_state}.",
+        "CV = {ev} - {ac} = {cv}. {project} está {cv_state}."),
+    # --- SV ---
+    "guide.sv.title": ("SV: schedule variance", "SV: variación de cronograma"),
+    "guide.sv.def": (
+        "The gap, in money, between the work done and the work the schedule planned.",
+        "La brecha, en dinero, entre el trabajo hecho y el que planificaba el cronograma."),
+    "guide.sv.formula": ("SV = EV - PV", "SV = EV - PV"),
+    "guide.sv.read": (
+        "Positive: more work done than planned. Negative: behind the plan.",
+        "Positivo: más trabajo hecho que el planificado. Negativo: atraso respecto al plan."),
+    "guide.sv.example": (
+        "SV = {ev} - {pv} = {sv}. {project} is {sv_state}.",
+        "SV = {ev} - {pv} = {sv}. {project} está {sv_state}."),
+    # --- CPI ---
+    "guide.cpi.title": ("CPI: cost performance index", "CPI: índice de desempeño de costo"),
+    "guide.cpi.def": (
+        "How much work each dollar spent has produced so far.",
+        "Cuánto trabajo ha producido cada dólar gastado hasta ahora."),
+    "guide.cpi.formula": ("CPI = EV / AC", "CPI = EV / AC"),
+    "guide.cpi.read": (
+        "1.00 means on budget. Below 1.00, each dollar produces less than a dollar of work. Above 1.00, "
+        "the project is more efficient than planned.",
+        "1.00 significa dentro del presupuesto. Bajo 1.00, cada dólar produce menos de un dólar de trabajo. "
+        "Sobre 1.00, el proyecto es más eficiente de lo planificado."),
+    "guide.cpi.example": (
+        "CPI = {ev} / {ac} = {cpi}. Each USD 1 spent on {project} has produced USD {cpi} of work.",
+        "CPI = {ev} / {ac} = {cpi}. Cada USD 1 gastado en {project} ha producido USD {cpi} de trabajo."),
+    # --- SPI ---
+    "guide.spi.title": ("SPI: schedule performance index", "SPI: índice de desempeño de cronograma"),
+    "guide.spi.def": (
+        "How fast the work is advancing compared with what the schedule expected.",
+        "Qué tan rápido avanza el trabajo comparado con lo que esperaba el cronograma."),
+    "guide.spi.formula": ("SPI = EV / PV", "SPI = EV / PV"),
+    "guide.spi.read": (
+        "1.00 means on schedule. Below 1.00 the project is behind. Above 1.00 it is ahead.",
+        "1.00 significa en plazo. Bajo 1.00 el proyecto va atrasado. Sobre 1.00 va adelantado."),
+    "guide.spi.example": (
+        "SPI = {ev} / {pv} = {spi}. {project} has done {spi} units of work for each unit planned.",
+        "SPI = {ev} / {pv} = {spi}. {project} ha hecho {spi} unidades de trabajo por cada unidad "
+        "planificada."),
+    # --- EAC ---
+    "guide.eac.title": ("EAC: estimate at completion", "EAC: estimación al término"),
+    "guide.eac.def": (
+        "A forecast of the total cost of the project if it keeps the cost efficiency it has shown so far.",
+        "Un pronóstico del costo total del proyecto si mantiene la eficiencia de costo mostrada hasta ahora."),
+    "guide.eac.formula": ("EAC = BAC / CPI", "EAC = BAC / CPI"),
+    "guide.eac.read": (
+        "Compare it with BAC. An EAC above BAC forecasts an overrun. The app treats an EAC above {eac_limit}x "
+        "BAC as flatline.",
+        "Compáralo con el BAC. Un EAC mayor que el BAC pronostica un sobrecosto. La app considera flatline un "
+        "EAC mayor que {eac_limit}x el BAC."),
+    "guide.eac.example": (
+        "EAC = {bac} / {cpi} = {eac}. That is {eac_ratio}x the BAC of {project}.",
+        "EAC = {bac} / {cpi} = {eac}. Eso es {eac_ratio}x el BAC de {project}."),
+    # --- ETC ---
+    "guide.etc.title": ("ETC: estimate to complete", "ETC: estimación para terminar"),
+    "guide.etc.def": (
+        "A forecast of the money still to be spent to finish the project.",
+        "Un pronóstico del dinero que aún falta gastar para terminar el proyecto."),
+    "guide.etc.formula": ("ETC = EAC - AC", "ETC = EAC - AC"),
+    "guide.etc.read": (
+        "It is what is left to spend, not what is left in the budget. The two differ when EAC differs from BAC.",
+        "Es lo que falta por gastar, no lo que queda del presupuesto. Difieren cuando el EAC es distinto del BAC."),
+    "guide.etc.example": (
+        "ETC = {eac} - {ac} = {etc}. {project} still needs about USD {etc}.",
+        "ETC = {eac} - {ac} = {etc}. {project} todavía necesita cerca de USD {etc}."),
+    # --- VAC ---
+    "guide.vac.title": ("VAC: variance at completion", "VAC: variación al término"),
+    "guide.vac.def": (
+        "The forecast difference between the budget and the expected final cost.",
+        "La diferencia pronosticada entre el presupuesto y el costo final esperado."),
+    "guide.vac.formula": ("VAC = BAC - EAC", "VAC = BAC - EAC"),
+    "guide.vac.read": (
+        "Positive: the project is expected to finish under budget. Negative: an overrun is expected.",
+        "Positivo: se espera terminar bajo el presupuesto. Negativo: se espera un sobrecosto."),
+    "guide.vac.example": (
+        "VAC = {bac} - {eac} = {vac}.",
+        "VAC = {bac} - {eac} = {vac}."),
+    # --- TCPI ---
+    "guide.tcpi.title": ("TCPI: to-complete performance index", "TCPI: índice de desempeño para terminar"),
+    "guide.tcpi.def": (
+        "The cost efficiency the remaining work must reach for the project to finish within BAC.",
+        "La eficiencia de costo que debe alcanzar el trabajo restante para terminar dentro del BAC."),
+    "guide.tcpi.formula": ("TCPI = (BAC - EV) / (BAC - AC)", "TCPI = (BAC - EV) / (BAC - AC)"),
+    "guide.tcpi.read": (
+        "Above 1.00 the team must do better than it has so far. A value far above the current CPI is a sign "
+        "that the budget is unlikely to hold.",
+        "Sobre 1.00 el equipo debe rendir más que hasta ahora. Un valor muy superior al CPI actual indica "
+        "que el presupuesto difícilmente se sostendrá."),
+    "guide.tcpi.example": (
+        "TCPI = ({bac} - {ev}) / ({bac} - {ac}) = {tcpi}, compared with a current CPI of {cpi}.",
+        "TCPI = ({bac} - {ev}) / ({bac} - {ac}) = {tcpi}, frente a un CPI actual de {cpi}."),
+    # --- S-curve ---
+    "guide.s_curve.title": ("S-curve", "Curva S"),
+    "guide.s_curve.def": (
+        "A chart of cumulative work over time. Projects start slowly, speed up in the middle and slow down "
+        "near the end, which draws an S.",
+        "Un gráfico del trabajo acumulado en el tiempo. Los proyectos arrancan lento, aceleran en el medio y "
+        "frenan al final, lo que dibuja una S."),
+    "guide.s_curve.formula": (
+        "Planned curve = cumulative PV by date. Each package budget is spread over its dates with the "
+        "S-shaped distribution 3t^2 - 2t^3. Actual curve = EV at each weekly snapshot.",
+        "Curva planificada = PV acumulado por fecha. El presupuesto de cada paquete se reparte en sus fechas "
+        "con la distribución en S 3t^2 - 2t^3. Curva real = EV en cada corte semanal."),
+    "guide.s_curve.read": (
+        "An actual line below the planned line means behind schedule. If the two lines drift apart early, "
+        "treat it as an early warning.",
+        "Una línea real bajo la planificada significa atraso. Si las dos líneas se separan pronto, tómalo "
+        "como una alerta temprana."),
+    "guide.s_curve.example": (
+        "On {date} the planned line of {project} is at {planned_pct}% and the actual line is at "
+        "{actual_pct}%.",
+        "A la fecha {date} la línea planificada de {project} está en {planned_pct}% y la real en "
+        "{actual_pct}%."),
+    # --- Physical progress vs budget consumption ---
+    "guide.physical_progress.title": (
+        "Physical progress vs budget consumption", "Avance físico vs consumo de presupuesto"),
+    "guide.physical_progress.def": (
+        "Physical progress is how much of the work is done. Budget consumption is how much of the money is "
+        "spent. They are different things and they diverge whenever cost and progress do.",
+        "El avance físico es cuánto del trabajo está hecho. El consumo de presupuesto es cuánto del dinero se "
+        "gastó. Son cosas distintas y se separan cada vez que costo y avance se separan."),
+    "guide.physical_progress.formula": (
+        "Physical % = EV / BAC. Budget consumed % = AC / BAC.",
+        "Avance físico % = EV / BAC. Presupuesto consumido % = AC / BAC."),
+    "guide.physical_progress.read": (
+        "Spending 80% of the budget while only 60% of the work is done is a warning. The progress charts "
+        "show physical progress because money spent is not progress.",
+        "Gastar 80% del presupuesto con solo 60% del trabajo hecho es una advertencia. Los gráficos de avance "
+        "muestran el avance físico porque el dinero gastado no es avance."),
+    "guide.physical_progress.example": (
+        "{project}: physical progress {actual_pct}%, budget consumed {consumed_pct}%.",
+        "{project}: avance físico {actual_pct}%, presupuesto consumido {consumed_pct}%."),
+    # --- Change request vs corrective action ---
+    "guide.change_corrective.title": (
+        "Change request vs corrective action", "Solicitud de cambio vs acción correctiva"),
+    "guide.change_corrective.def": (
+        "A corrective action brings the work back to the plan you already have: more crews, overtime, a "
+        "different sequence. A change request modifies the plan itself, for example a new budget or new dates, "
+        "and needs approval.",
+        "Una acción correctiva devuelve el trabajo al plan que ya existe: más cuadrillas, horas extra, otra "
+        "secuencia. Una solicitud de cambio modifica el plan mismo, por ejemplo un nuevo presupuesto o nuevas "
+        "fechas, y requiere aprobación."),
+    "guide.change_corrective.formula": (
+        "Corrective action: the plan stays, the performance changes. Change request: the plan changes, "
+        "BAC (current) = original BAC + approved change orders.",
+        "Acción correctiva: el plan se mantiene, cambia el desempeño. Solicitud de cambio: cambia el plan, "
+        "BAC (vigente) = BAC original + órdenes de cambio aprobadas."),
+    "guide.change_corrective.read": (
+        "A Watch alert points to a corrective action first. A Critical alert suggests also considering a "
+        "change request through integrated change control.",
+        "Una alerta Vigilar apunta primero a una acción correctiva. Una alerta Crítico sugiere considerar "
+        "además una solicitud de cambio mediante el control integrado de cambios."),
+    "guide.change_corrective.example": (
+        "{project} has a BAC of USD {bac} and an original budget of USD {bac_original}. An approved change "
+        "request would be added to the BAC. A corrective action would leave it unchanged.",
+        "{project} tiene un BAC de USD {bac} y un presupuesto original de USD {bac_original}. Una solicitud "
+        "de cambio aprobada se sumaría al BAC. Una acción correctiva lo dejaría igual."),
+    # --- Thresholds and states ---
+    "guide.thresholds.title": ("The app's thresholds and states", "Los umbrales y estados de la app"),
+    "guide.thresholds.def": (
+        "The rules this app uses to label projects. They are this app's control thresholds, configurable in "
+        "src/config.py. They are not values mandated by PMI or any standard.",
+        "Las reglas que usa esta app para clasificar proyectos. Son los umbrales de control de esta app, "
+        "configurables en src/config.py. No son valores impuestos por el PMI ni por ninguna norma."),
+    "guide.thresholds.formula": (
+        "Alive: CPI and SPI both at least {alive}. Zombie: the lower of CPI and SPI between {zombie} and "
+        "{alive}. Flatline: the lower below {zombie}, or EAC above {eac_limit}x BAC. "
+        "Alerts: Watch at {watch} pts behind plan or an index below {widx}. Critical at {crit} pts behind, "
+        "an index below {cidx}, or EAC above {eac_limit}x BAC. Verify when {ahead} pts ahead of plan.",
+        "Vivo: CPI y SPI ambos de al menos {alive}. Zombi: el menor entre CPI y SPI entre {zombie} y "
+        "{alive}. Flatline: el menor bajo {zombie}, o EAC mayor que {eac_limit}x el BAC. "
+        "Alertas: Vigilar con {watch} pts de atraso o un índice bajo {widx}. Crítico con {crit} pts de atraso, "
+        "un índice bajo {cidx}, o EAC mayor que {eac_limit}x el BAC. Verificar con {ahead} pts de adelanto."),
+    "guide.thresholds.read": (
+        "The state describes the health of the project. The alert says what to do about it. A Flatline "
+        "project is always Critical and a Zombie is at least Watch.",
+        "El estado describe la salud del proyecto. La alerta dice qué hacer. Un proyecto Flatline siempre es "
+        "Crítico y un Zombi es al menos Vigilar."),
+    "guide.thresholds.example": (
+        "{project}: the lower of CPI and SPI is {min_idx}, so its state is {state}. The gap between planned "
+        "and actual is {gap} pts, so its alert is {alert}.",
+        "{project}: el menor entre CPI y SPI es {min_idx}, así que su estado es {state}. La brecha entre "
+        "planificado y real es {gap} pts, así que su alerta es {alert}."),
+})
+_add({
+    "guide.no_example": (
+        "The worked examples need the demo data, which could not be loaded here. The definitions below still apply.",
+        "Los ejemplos resueltos necesitan los datos demo, que no se pudieron cargar aquí. Las definiciones "
+        "de abajo siguen siendo válidas."),
 })

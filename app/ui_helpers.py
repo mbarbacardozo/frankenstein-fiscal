@@ -91,6 +91,15 @@ def state_icon(state: str) -> str:
     return STATE_ICONS.get(state, STATE_ICONS["undetermined"])
 
 
+ALERT_COLORS: dict[str, str] = {
+    "on_track": PALETTE["alive"], "watch": PALETTE["zombie"], "critical": PALETTE["flatline"],
+    "verify": PALETTE["series_pv"], "undetermined": PALETTE["undetermined"],
+}
+ALERT_ICONS: dict[str, str] = {"on_track": "🟢", "watch": "🟠", "critical": "🔴", "verify": "🔎", "undetermined": "⚪"}
+def alert_color(level: str) -> str:
+    return ALERT_COLORS.get(level, ALERT_COLORS["undetermined"])
+def alert_icon(level: str) -> str:
+    return ALERT_ICONS.get(level, ALERT_ICONS["undetermined"])
 def worst_index(cpi: Optional[float], spi: Optional[float]) -> Optional[float]:
     """min(CPI, SPI) over the defined indices, or None when both are undefined."""
     defined = [v for v in (cpi, spi) if v is not None]

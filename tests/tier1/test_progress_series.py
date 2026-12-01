@@ -58,7 +58,10 @@ def test_figure_has_labels_axis_legend_and_no_ac():
     by_name = {t.name: t for t in fig.data}
     assert set(by_name) == {"Planned %", "Actual %"}
     actual = by_name["Actual %"]
-    assert list(actual.text) == [f"{v:.1f}%" for v in actual.y] and len(actual.text) == 3
+    # Only the last point (the Status_Date) carries a text label; the tooltip shows every value.
+    assert list(actual.text) == ["", "", f"{actual.y[-1]:.1f}%"]
+    assert [x for x in by_name["Planned %"].text if x] != [] and len([x for x in by_name["Planned %"].text if x]) == 1
+    assert "%{y:.1f}%" in actual.hovertemplate
     assert max(by_name["Planned %"].x) == START + timedelta(days=30)
     assert max(actual.x) <= STATUS
     assert tuple(fig.layout.yaxis.range) == (0, 100)

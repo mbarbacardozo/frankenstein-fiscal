@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Optional
 
-from src import db, evm
+from src import alerts, db, evm
 from src.models import ProjectMetrics, ProjectRecord, ProjectState
 from src.pv import ChangeOrderInput
 
@@ -32,6 +32,8 @@ class PortfolioRow:
     bac: float                   # BAC_current at the Status_Date
     status_date: date
     ev: Optional[float] = None   # earned value at the Status_Date (progress bar numerator)
+    pv: Optional[float] = None   # planned value at the Status_Date
+    alert: Optional[alerts.Alert] = None   # variance alert (gap planned vs actual %, CPI, SPI, EAC, BAC)
 
 
 def metrics_for_project(store: db.SessionStore, project: ProjectRecord) -> ProjectMetrics:
@@ -65,7 +67,8 @@ def portfolio_rows(store: db.SessionStore) -> list[PortfolioRow]:
             id=p.id, project_id=p.project_id, name=p.name, type=p.type, is_demo=p.is_demo,
             state=evm.classify_state(m.cpi, m.spi, m.eac, m.bac),
             cpi=m.cpi, spi=m.spi, eac=m.eac, bac=m.bac, status_date=p.status_date,
-            ev=m.ev))
+            ev=m.ev, pv=m.pv,
+            alert=alerts.alert_for_metrics(m)))
     return rows
 
 
@@ -74,3 +77,19 @@ def state_counts(rows: list[PortfolioRow]) -> dict[str, int]:
     for r in rows:
         counts[r.state] += 1
     return counts
+
+
+@dataclass(frozen=True)
+class PortfolioKpis:
+    """Headline figures of the portfolio, from the same rows as the rest of the app."""
+    projects: int
+    states: dict[str, int]       # alive, zombie, flatline, undetermined
+    critical_alerts: int
+    bac_total: float             # sum of BAC_current in USD
+
+
+def portfolio_kpis(rows: list[PortfolioRow]) -> PortfolioKpis:
+    return PortfolioKpis(
+        projects=len(rows), states=state_counts(rows),
+        critical_alerts=sum(1 for r in rows if r.alert is not None and r.alert.level == alerts.CRITICAL),
+        bac_total=sum(r.bac for r in rows))

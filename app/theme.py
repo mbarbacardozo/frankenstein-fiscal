@@ -131,6 +131,10 @@ div[class*="st-key-ffcard-"] {{ margin-bottom: {CARD_GAP_PX}px; gap: 0.6rem; }}
 .ff-tip {{ display: flex; align-items: center; gap: 12px; }}
 .ff-ghostrow {{ display: flex; align-items: center; gap: 12px; margin: 0.25rem 0 0.75rem 0; }}
 .ff-mascot {{ flex: 0 0 auto; }}
+.ff-hero {{ display: flex; align-items: center; gap: 24px; margin-bottom: 0.75rem; }}
+.ff-hero-name {{ margin: 0; font-size: 2.6rem; line-height: 1.1; }}
+.ff-hero-tagline {{ color: {p["accent"]}; font-size: 1.25rem; font-weight: 600; margin-top: 6px; }}
+div[class*="st-key-ffcard-module-"] {{ min-height: 11rem; }}
 .ff-footer {{ text-align: center; color: {p["muted"]}; font-size: 0.9rem; margin-top: 3rem;
   padding-top: 1rem; border-top: 1px solid {border}; }}
 /* Board */

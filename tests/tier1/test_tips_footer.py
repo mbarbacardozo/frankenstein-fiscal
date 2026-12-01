@@ -9,7 +9,7 @@ from src import config, db, demo, i18n
 from tests.helpers import APP, PROFILE
 ROOT = APP.parent
 PAGES = {
-    "dashboard": APP / "Home.py",
+    "dashboard": APP / "pages" / "0_Dashboard.py",
     "project_upload": APP / "pages" / "1_Project_Upload.py",
     "semantic_match": APP / "pages" / "2_Semantic_Match.py",
     "evm_control": APP / "pages" / "3_EVM_Control.py",

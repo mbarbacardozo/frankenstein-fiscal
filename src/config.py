@@ -15,6 +15,18 @@ ALIVE_THRESHOLD: float = 0.95      # min(CPI, SPI) >= this -> healthy side
 ZOMBIE_THRESHOLD: float = 0.85     # below ALIVE but >= this -> zombie
 EAC_OVERRUN_RATIO: float = 1.15    # EAC / BAC above this -> flatline
 
+# --- Variance alerts (src/alerts.py). Control thresholds of this app, configurable; not PMI-mandated values. ---
+# Gap = actual % - planned % at the Status_Date, in percentage points (negative = behind plan).
+ALERT_WATCH_GAP_POINTS: float = 5.0        # behind plan by this many points or more -> Watch
+ALERT_CRITICAL_GAP_POINTS: float = 10.0    # behind plan by this many points or more -> Critical
+ALERT_AHEAD_GAP_POINTS: float = 10.0       # ahead of plan by this many points or more -> verify reported progress
+# The index limits and the EAC limit reuse the Project_State rules, so alerts never contradict the states:
+# a Zombie is at least Watch (min(CPI, SPI) < ALIVE_THRESHOLD), a Flatline is always Critical
+# (min(CPI, SPI) < ZOMBIE_THRESHOLD, or EAC above EAC_OVERRUN_RATIO x BAC).
+ALERT_WATCH_INDEX: float = ALIVE_THRESHOLD
+ALERT_CRITICAL_INDEX: float = ZOMBIE_THRESHOLD
+ALERT_EAC_CRITICAL_RATIO: float = EAC_OVERRUN_RATIO
+
 # --- Matcher confidence band limits ---
 BAND_HIGH_LIMIT: float = 0.80      # score >= this -> "high"
 BAND_REVIEW_LIMIT: float = 0.60    # score >= this (and < high) -> "review"; below -> "unmatched"
@@ -61,7 +73,7 @@ CACHE_DIR: str = "data/synthetic/cache"
 PHOTOS_DIR: str = "data/photos"
 
 # --- Calendarized PV (see src/pv.py): linear | front_loaded | back_loaded | s_curve ---
-PV_DISTRIBUTION: str = "linear"
+PV_DISTRIBUTION: str = "s_curve"
 
 # --- Matcher accuracy target (Top3_Accuracy). Reported, never lowered. ---
 TOP3_ACCURACY_TARGET: float = 0.85

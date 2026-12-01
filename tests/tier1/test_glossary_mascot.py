@@ -52,7 +52,7 @@ def test_mascot_title_is_escaped():
 def test_hardhat_is_yellow():
     r, g, b = (int(theme.PALETTE["hardhat"][i:i + 2], 16) for i in (1, 3, 5))
     assert r > 200 and g > 180 and b < 80
-@pytest.mark.parametrize("page", ("Home.py", "pages/3_EVM_Control.py", "pages/6_Site_Report.py"))
+@pytest.mark.parametrize("page", ("pages/0_Dashboard.py", "pages/3_EVM_Control.py", "pages/6_Site_Report.py"))
 def test_pages_show_the_mascot_with_the_tip_and_the_help_panel(page):
     at = AppTest.from_file(str(ROOT / "app" / page), default_timeout=60).run()
     assert not at.exception

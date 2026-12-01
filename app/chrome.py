@@ -16,25 +16,28 @@ from typing import Iterator, NamedTuple, Optional
 import streamlit as st
 from streamlit.errors import StreamlitAPIException
 from app import theme
-from app.mascot import mascot_svg
+from app.mascot import mascot_svg, render_floating
 from src import config, glossary, profile as profile_rules
 from src.i18n import DEFAULT_LANG, LANGS, PAGE_KEYS, normalize_lang, t
 log = logging.getLogger(__name__)
 APP_DIR = Path(__file__).resolve().parent
 LANG_KEY = "lang"
+PAGE_KEY_STATE = "_page_key"
 PROFILE_KEY = "profile"
 class NavItem(NamedTuple):
     page_key: str
-    path: str          # relative to the entry point `app/Home.py`
+    path: str          # relative to the entry point `app/Home.py` (the Welcome page)
     icon: str          # Streamlit Material icon
 NAV_ITEMS: tuple[NavItem, ...] = (
-    NavItem("dashboard", "Home.py", ":material/dashboard:"),
+    NavItem("welcome", "Home.py", ":material/home:"),
+    NavItem("dashboard", "pages/0_Dashboard.py", ":material/dashboard:"),
     NavItem("project_upload", "pages/1_Project_Upload.py", ":material/upload_file:"),
     NavItem("semantic_match", "pages/2_Semantic_Match.py", ":material/hub:"),
     NavItem("evm_control", "pages/3_EVM_Control.py", ":material/monitoring:"),
     NavItem("visual_inspection", "pages/4_Visual_Inspection.py", ":material/photo_camera:"),
     NavItem("progress_report", "pages/5_Progress_Report.py", ":material/edit_note:"),
     NavItem("site_report", "pages/6_Site_Report.py", ":material/description:"),
+    NavItem("evm_guide", "pages/7_EVM_Guide.py", ":material/menu_book:"),
 )
 assert tuple(i.page_key for i in NAV_ITEMS) == PAGE_KEYS
 PAGE_PATHS: dict[str, str] = {i.page_key: i.path for i in NAV_ITEMS}
@@ -72,6 +75,11 @@ def help_panel(lang: str) -> None:
         entries = dict(glossary.glossary_entries(lang))     # expanders cannot nest: pick a term instead
         term = st.selectbox(t("help.panel_term", lang), list(entries), key="help_term")
         st.write(entries[term])
+        from src import guide
+        target = guide.guide_term_for(glossary.GLOSSARY_TERMS[list(entries).index(term)])
+        if target and st.button(t("guide.read_more", lang), key="help_read_more", width="stretch"):
+            st.session_state[guide.FOCUS_KEY] = target
+            st.switch_page(PAGE_PATHS["evm_guide"])
 # --- Session profile (Req 29): only in the Session state, never stored ------------------------------
 def current_profile() -> profile_rules.Profile:
     """The session profile, or Guest when none was chosen. Never blocks a page (Req 29.8)."""
@@ -106,12 +114,11 @@ def header(lang: str, page_key: str) -> None:
                 pass
         st.rerun()
 def profile_gate(lang: str) -> None:
-    """Dashboard only: ask for a display name and role, or let the visitor skip as Guest (Req 29.1-29.3).
-    Stops the page until a profile exists."""
+    """Dashboard only: an optional card to set a display name and role, or skip as Guest (Req 29.1-29.3).
+    It never blocks the page: the portfolio below is always drawn, so nothing sits between a visitor and the data."""
     if has_profile():
         return
-    with st.container(key="ffcard-profile"):
-        st.subheader(f"👻 {t('profile.title', lang)}")
+    with st.expander(f"👻 {t('profile.title', lang)}", expanded=False):
         st.caption(t("profile.help", lang))
         with st.form("profile_form", border=False):
             name = st.text_input(t("profile.name", lang), key="profile_name")
@@ -122,19 +129,18 @@ def profile_gate(lang: str) -> None:
             go = c1.form_submit_button(t("profile.continue", lang), type="primary",
                                        width="stretch")
             skip = c2.form_submit_button(t("profile.skip", lang), width="stretch")
-    if skip:
-        _set_profile(profile_rules.GUEST)
-        st.rerun()
-    if go:
-        chosen, fields = profile_rules.validate_profile(name, role)
-        if chosen is not None:
-            _set_profile(chosen)
+        if skip:
+            _set_profile(profile_rules.GUEST)
             st.rerun()
-        if profile_rules.FIELD_NAME in fields:
-            st.error(t("profile.err_name", lang))
-        if profile_rules.FIELD_ROLE in fields:
-            st.error(t("profile.err_role", lang))
-    stop_page(lang)
+        if go:
+            chosen, fields = profile_rules.validate_profile(name, role)
+            if chosen is not None:
+                _set_profile(chosen)
+                st.rerun()
+            if profile_rules.FIELD_NAME in fields:
+                st.error(t("profile.err_name", lang))
+            if profile_rules.FIELD_ROLE in fields:
+                st.error(t("profile.err_role", lang))
 # --- Portfolio board (Req 10) ---------------------------------------------------------------------------
 def project_card(row, lang: str, detail_page: str) -> None:
     """One Project_Card: name, type, EV / BAC bar, CPI, SPI, EAC and a "View details" button."""
@@ -169,7 +175,7 @@ def fiscal_fantasma(page_key: str, lang: str) -> None:
 def _escape(text: str) -> str:
     import html
     return html.escape(text, quote=True)
-def page_setup(page_key: str) -> str:
+def page_setup(page_key: str, show_title: bool = True) -> str:
     """First call of every page: config, theme, sidebar, title and ghost tip. Returns the language."""
     lang = get_lang()
     st.set_page_config(page_title=f"{t(f'nav.{page_key}', lang)} · {t('app.name', lang)}",
@@ -177,11 +183,17 @@ def page_setup(page_key: str) -> str:
     theme.apply()
     sidebar(lang)
     header(lang, page_key)
-    st.title(t(f"nav.{page_key}", lang))
-    fiscal_fantasma(page_key, lang)
+    if show_title:
+        st.title(t(f"nav.{page_key}", lang))
+        fiscal_fantasma(page_key, lang)
+    st.session_state[PAGE_KEY_STATE] = page_key      # the floating mascot is drawn last, in `footer`
     return lang
 def footer(lang: str) -> None:
-    """"Built with Kiro" and the license name at the bottom of every page (Req 31.3)."""
+    """"Built with Kiro" and the license name at the bottom of every page (Req 31.3).
+    The floating mascot is drawn here, after the page content, so its widgets never come before the page's own."""
+    page_key = st.session_state.get(PAGE_KEY_STATE)
+    if page_key:
+        render_floating(page_key, lang)
     st.markdown(
         f"<div class='ff-footer'>{_escape(t('footer.built_with', lang))} · "
         f"{_escape(t('footer.license', lang, name=config.LICENSE_NAME))}</div>",
@@ -252,3 +264,68 @@ def progress_chart(data, status_date, lang: str, key: str) -> None:
     st.plotly_chart(curve.figure, width="stretch", key=f"{key}_fig_{view}")
     if view == VIEW_PHYSICAL:
         st.caption(t("chart.physical_caption", lang))
+# --- Portfolio KPI bar and variance alerts ---------------------------------------------------------------
+VISUAL_INSPECTION_PAGE = "pages/4_Visual_Inspection.py"
+def kpi_bar(rows, lang: str) -> None:
+    """Compact portfolio figures from the same rows as the rest of the page: projects, count per state,
+    Critical alerts and the portfolio BAC (BAC_current, USD)."""
+    from app import ui_helpers as ui
+    from src import portfolio
+    k = portfolio.portfolio_kpis(rows)
+    cols = st.columns(6)
+    cols[0].metric(t("kpi.projects", lang), f"{k.projects}", help=t("kpi.projects_help", lang))
+    for col, state in zip(cols[1:4], ui.BOARD_STATES):
+        col.metric(f"{ui.state_icon(state)} {ui.state_label(state, lang)}", f"{k.states.get(state, 0)}",
+                   help=ui.state_help(state, lang))
+    cols[4].metric(f"🚨 {t('kpi.critical', lang)}", f"{k.critical_alerts}", help=t("kpi.critical_help", lang))
+    cols[5].metric(t("kpi.bac", lang), ui.format_metric(k.bac_total, "money_compact"),
+                   help=t("kpi.bac_help", lang, value=ui.format_metric(k.bac_total, "money")))
+def alert_panel(alert, m, lang: str) -> None:
+    """Variance alert of one project: level, planned vs actual %, why, and the recommended action."""
+    from app import ui_helpers as ui
+    from src import alerts
+    planned = ui.progress_fraction(m.pv, m.bac)
+    actual = ui.progress_fraction(m.ev, m.bac)
+    gap_line = ("" if planned is None or actual is None or alert.gap_points is None else t(
+        "alert.gap_line", lang, planned=f"{planned * 100:.1f}", actual=f"{actual * 100:.1f}",
+        gap=f"{alert.gap_points:+.1f}"))
+    color = ui.alert_color(alert.level)
+    with st.container(key=f"ffcard-alert-{alert.level}"):
+        st.markdown(
+            f"<div style='border-left:4px solid {color};padding-left:12px' "
+            f"title='{_escape(t('alert.help_level', lang))}'>"
+            f"<b>{ui.alert_icon(alert.level)} {_escape(t('alert.title', lang))}: "
+            f"{_escape(alerts.level_label(alert.level, lang))}</b><br>"
+            f"<span style='color:{theme.PALETTE['muted']}'>{_escape(gap_line)}</span></div>",
+            unsafe_allow_html=True)
+        for reason in alerts.reason_texts(alert, m.cpi, m.spi, m.eac, m.bac, lang):
+            st.markdown(f"- {reason}")
+        action = alerts.action_text(alert, lang)
+        if action:
+            st.markdown(f"**{action}**")
+        if alert.verify_progress:
+            try:
+                st.page_link(VISUAL_INSPECTION_PAGE, label=t("alert.open_inspection", lang),
+                             icon=":material/photo_camera:")
+            except Exception:  # page not resolvable from this entry point
+                st.caption(t("alert.open_inspection", lang))
+        st.caption(t("alert.thresholds_note", lang, **alerts.threshold_values()))
+def alert_summary(rows, lang: str) -> None:
+    """Dashboard summary: projects that are not On track, most urgent first, with the reason in one line."""
+    import pandas as pd
+    from app import ui_helpers as ui
+    from src import alerts
+    st.subheader(t("alert.summary_title", lang))
+    pending = [r for r in rows if r.alert is not None and r.alert.level != alerts.ON_TRACK]
+    if not pending:
+        st.success(t("alert.none_attention", lang))
+    else:
+        order = {level: i for i, level in enumerate(alerts.LEVELS)}
+        pending.sort(key=lambda r: (order[r.alert.level], r.alert.gap_points if r.alert.gap_points is not None else 0.0))
+        st.dataframe(pd.DataFrame([{
+            t("hm.col_project", lang): r.project_id,
+            t("alert.col_alert", lang): f"{ui.alert_icon(r.alert.level)} {alerts.level_label(r.alert.level, lang)}",
+            t("alert.col_gap", lang): "n/d" if r.alert.gap_points is None else f"{r.alert.gap_points:+.1f}",
+            t("alert.col_why", lang): " ".join(alerts.reason_texts(r.alert, r.cpi, r.spi, r.eac, r.bac, lang)),
+        } for r in pending]), width="stretch", hide_index=True)
+    st.caption(t("alert.thresholds_note", lang, **alerts.threshold_values()))

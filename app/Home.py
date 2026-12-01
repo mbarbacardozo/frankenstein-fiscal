@@ -1,92 +1,65 @@
-"""Home: portfolio dashboard.
+"""Home: the Welcome page.
 MODULE: Home
-PURPOSE: The Dashboard: KPI counts per Project_State, a severity-ordered project
-         table and the entry to the project detail view. Metrics are recomputed
-         from the session store on every render.
+PURPOSE: First screen of the app. It never gates anything: no login, no form, no required click. The sidebar
+         menu with every module is visible from the first second and every module is one click away. "Start demo"
+         is an optional shortcut that loads the synthetic portfolio and opens the Dashboard.
 AUTHOR: Frankenstein Fiscal team
-VERSION: 1.1
+VERSION: 2.0
 """
-import html
 import sys
 from pathlib import Path
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import pandas as pd  # noqa: E402
+
 import streamlit as st  # noqa: E402
-from app import chrome, ui_helpers as ui  # noqa: E402
-from app.session import clear_session_expired, current_store, session_expired  # noqa: E402
-from src import demo, portfolio  # noqa: E402
+
+from app import chrome  # noqa: E402
+from app.mascot import mascot_svg  # noqa: E402
+from app.session import current_store  # noqa: E402
+from src import demo  # noqa: E402
 from src.i18n import t  # noqa: E402
-UPLOAD_PAGE = "pages/1_Project_Upload.py"
-DETAIL_PAGE = "pages/3_EVM_Control.py"
-lang = chrome.page_setup("dashboard")
+
+lang = chrome.page_setup("welcome", show_title=False)
 store = current_store()
+
+# (page key, material icon) of the six module cards, in the order of the menu.
+MODULES = (
+    ("project_upload", ":material/upload_file:"),
+    ("semantic_match", ":material/hub:"),
+    ("evm_control", ":material/monitoring:"),
+    ("visual_inspection", ":material/photo_camera:"),
+    ("progress_report", ":material/edit_note:"),
+    ("site_report", ":material/description:"),
+)
+
+
 def _page() -> None:
-    chrome.profile_gate(lang)          # first visit: pick a name and role, or skip as Guest
-    if session_expired():
-        st.warning(t("session.expired", lang))
-    rows = portfolio.portfolio_rows(store)  # recomputed on every render
-    if ui.show_load_demo_button(len(rows)):
-        if st.button(t("common.load_demo", lang), type="primary", key="home_load_demo",
-                     width="stretch"):
-            result = demo.load_demo_portfolio(store)
-            if result.ok:
-                clear_session_expired()
-                st.rerun()
-            else:
-                st.error(result.error)
-    if not rows:
-        chrome.empty_state(t("hm.empty", lang), lang, link_path=UPLOAD_PAGE)
-        chrome.stop_page(lang)
-    chrome.demo_label_if(rows, lang)
-    status_dates = sorted({r.status_date for r in rows})
-    st.markdown(t("hm.status_date", lang, date=status_dates[-1].isoformat())
-                + (t("hm.status_mixed", lang) if len(status_dates) > 1 else ""))
-    groups = ui.board_columns(rows)
-    # Portfolio_Board: one column per state, one card per project (Req 10.1-10.4).
-    for col, state in zip(st.columns(3, gap="medium"), ui.BOARD_STATES):
-        with col:
-            st.markdown(
-                f"<div class='ff-col-head' style='border-top:4px solid {ui.state_color(state)}' "
-                f"title='{html.escape(ui.state_help(state, lang), quote=True)}'>"
-                f"<span class='ff-col-title'>{ui.state_icon(state)} {ui.state_label(state, lang)}</span>"
-                f"<span class='ff-col-count'>{len(groups[state])}</span></div>",
-                unsafe_allow_html=True)
-            for row in groups[state]:
-                chrome.project_card(row, lang, DETAIL_PAGE)
-            if not groups[state]:
-                st.caption(t("board.empty_col", lang))
-    if groups["undetermined"]:
-        st.subheader(f"{ui.state_icon('undetermined')} {t('board.undetermined', lang)}")
-        st.caption(t("board.undetermined_help", lang))
-        undetermined = groups["undetermined"]
-        for start in range(0, len(undetermined), 3):
-            for col, row in zip(st.columns(3, gap="medium"), undetermined[start:start + 3]):
-                with col:
-                    chrome.project_card(row, lang, DETAIL_PAGE)
-    st.subheader(t("hm.table_header", lang))
-    ordered = ui.sort_by_severity(rows)
-    table = pd.DataFrame([{
-        t("hm.col_project", lang): r.project_id,
-        t("hm.col_name", lang): r.name,
-        t("hm.col_type", lang): ui.project_type_label(r.type, lang),
-        t("hm.col_state", lang): f"{ui.state_icon(r.state)} {ui.state_label(r.state, lang)}",
-        "CPI": ui.format_metric(r.cpi, "index"),
-        "SPI": ui.format_metric(r.spi, "index"),
-        "EAC": ui.format_metric(r.eac, "money"),
-        "BAC": ui.format_metric(r.bac, "money"),
-    } for r in ordered])
-    column_help = {t("hm.col_state", lang): ui.metric_help("state_column", lang),
-                   "CPI": ui.metric_help("cpi", lang), "SPI": ui.metric_help("spi", lang),
-                   "EAC": ui.metric_help("eac", lang), "BAC": ui.metric_help("bac", lang)}
-    event = st.dataframe(table, width="stretch", hide_index=True,
-                         column_config={k: st.column_config.TextColumn(help=v)
-                                        for k, v in column_help.items()},
-                         on_select="rerun", selection_mode="single-row", key="project_table")
-    selected = event.selection.rows if event is not None else []
-    if selected:
-        st.session_state["selected_project"] = ordered[selected[0]].project_id
-        st.switch_page(DETAIL_PAGE)
-    else:
-        st.caption(t("hm.select_hint", lang))
+    left, right = st.columns([1.2, 1], gap="large", vertical_alignment="center")
+    with left:
+        st.markdown(f"<div class='ff-hero'>{mascot_svg(150, t('app.name', lang))}"
+                    f"<div><h1 class='ff-hero-name'>{t('app.name', lang)}</h1>"
+                    f"<div class='ff-hero-tagline'>{t('welcome.tagline', lang)}</div></div></div>",
+                    unsafe_allow_html=True)
+        st.markdown(t("welcome.subtitle", lang))
+    with right:
+        with st.container(key="ffcard-enter"):
+            st.subheader(t("welcome.enter_title", lang))
+            st.write(t("welcome.enter_text", lang))
+            if st.button(t("welcome.start_demo", lang), type="primary", key="start_demo", width="stretch"):
+                result = demo.load_demo_portfolio(store)
+                if result.ok:
+                    st.switch_page(chrome.PAGE_PATHS["dashboard"])
+                else:
+                    st.error(result.error)
+            st.caption(t("welcome.note", lang))
+    st.subheader(t("welcome.modules_title", lang))
+    for start in range(0, len(MODULES), 3):
+        for col, (key, icon) in zip(st.columns(3, gap="medium"), MODULES[start:start + 3]):
+            with col, st.container(key=f"ffcard-module-{key}"):
+                st.markdown(f"### {icon} {t(f'nav.{key}', lang)}")
+                st.write(t(f"welcome.mod_{key}", lang))
+                st.page_link(chrome.PAGE_PATHS[key], label=t("welcome.open", lang), icon=":material/arrow_forward:")
+
+
 with chrome.page_guard(lang):
     _page()

@@ -35,8 +35,10 @@ streamlit run app/Home.py
 Run the tests with `python -m pytest -q`. They need no network and no credentials.
 
 The interface is in English. Use the EN/ES toggle in the sidebar to switch to Spanish.
-On the first visit the Dashboard asks for a display name and a role (Project Manager, Field Inspector or
-Cost Controller); "Skip as Guest" enters with one click. There is no password and no account: the profile
+The app opens on a Welcome page that never gates anything: every module is in the sidebar from the first
+second and every page opens directly by its URL (for example `/EVM_Control`). "Start demo" is an optional
+shortcut that loads the synthetic portfolio. The Dashboard offers an optional card to set a display name and a
+role (Project Manager, Field Inspector or Cost Controller) or skip as Guest. There is no password and no account: the profile
 lives only in your browser session and is never stored or sent to the language model.
 
 ## Deploy on Streamlit Community Cloud

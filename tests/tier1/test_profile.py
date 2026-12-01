@@ -73,15 +73,15 @@ def _first_visit():
     at = home_app(profile=False).run()
     assert not at.exception
     return at
-def test_first_visit_shows_the_profile_card_and_stops_before_the_board():
+def test_first_visit_shows_an_optional_profile_card_and_never_blocks_the_dashboard():
     at = _first_visit()
-    assert any("Who is haunting today?" in s.value for s in at.subheader)
+    assert any("Who is haunting today?" in e.label for e in at.expander)
     assert at.text_input(key="profile_name").label == "Display name"
     role = at.selectbox(key="profile_role")
     assert role.value is None and role.options == ["Project Manager", "Field Inspector", "Cost Controller"]
     labels = [b.label for b in at.button]
     assert "Continue" in labels and "Skip as Guest" in labels
-    assert not at.info and not at.dataframe                      # the dashboard body did not render
+    assert at.info                                               # the dashboard body rendered: nothing is gated
     assert "profile" not in at.session_state
 def test_skip_as_guest_is_one_click_and_shows_the_dashboard():
     at = _first_visit()
@@ -122,7 +122,8 @@ def test_change_profile_returns_to_the_card():
     assert any("Welcome back, Tester" in m.value for m in at.markdown)
     next(b for b in at.button if b.key == "change_profile").click().run()
     assert "profile" not in at.session_state
-    assert any("Who is haunting today?" in s.value for s in at.subheader)
+    assert any("Who is haunting today?" in e.label for e in at.expander)
+    assert at.info                                               # still not blocked
 def test_header_in_spanish():
     at = home_app(lang="es").run()
     text = " ".join(m.value for m in at.markdown)

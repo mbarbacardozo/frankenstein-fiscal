@@ -15,7 +15,7 @@ import pandas as pd  # noqa: E402
 import streamlit as st  # noqa: E402
 from app import charts, chrome, ui_helpers as ui  # noqa: E402
 from app.session import current_store  # noqa: E402
-from src import db, detail, diagnosis, llm  # noqa: E402
+from src import alerts, db, detail, diagnosis, llm, portfolio  # noqa: E402
 from src.i18n import t  # noqa: E402
 UPLOAD_PAGE = "pages/1_Project_Upload.py"
 lang = chrome.page_setup("evm_control")
@@ -27,6 +27,7 @@ def _page() -> None:
         chrome.empty_state(t("ev.no_projects", lang), lang, link_path=UPLOAD_PAGE)
         chrome.stop_page(lang)
     chrome.demo_label_if(projects, lang)
+    chrome.kpi_bar(portfolio.portfolio_rows(store), lang)
     keys = [p.project_id for p in projects]
     wanted = st.session_state.get("selected_project")
     index = keys.index(wanted) if wanted in keys else 0
@@ -43,6 +44,7 @@ def _page() -> None:
         f"{t('ev.status_line', lang, date=view.project.status_date.isoformat())} · "
         f"{t('common.usd_note', lang)}", help=ui.state_help(view.state, lang))
 
+    chrome.alert_panel(alerts.alert_for_metrics(m), m, lang)
     # --- Project metrics ---------------------------------------------------------
     def _metric_row(items: list[tuple[str, object, str, str]]) -> None:
         for col, (label, value, kind, help_key) in zip(st.columns(len(items)), items):

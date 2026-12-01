@@ -115,19 +115,24 @@ def gap_text(gap_points: Optional[float], lang: str = "en") -> str:
     return t(f"chart.gap_{key}", lang, pts=f"{abs(round(gap_points, 1)):.1f}")
 def build_percent_figure(series: PercentSeries, status_date: date, lang: str = "en") -> SCurve:
     """"Physical progress (%)" view: Planned % (PV / BAC) to the planned finish and Actual % (EV / BAC)
-    up to the Status_Date, y-axis 0..100, one-decimal labels on each weekly point and a gap callout.
+    up to the Status_Date, y-axis 0..100, a one-decimal label only on the last point and a gap callout.
     AC is never drawn here (Req 32.5). Fewer than 2 actual points returns the message key (Req 32.7)."""
     if len(series.actual) < 2 or not series.planned:
         return SCurve(message_key=MSG_NEED_SNAPSHOTS)
     fig = go.Figure()
+    # A text label only on the last point (the Status_Date); every value stays in the hover tooltip.
+    planned_text = [f"{v:.1f}%" if d == series.actual[-1][0] else "" for d, v in series.planned]
+    actual_text = [""] * (len(series.actual) - 1) + [f"{series.actual[-1][1]:.1f}%"]
+    hover = "%{x|%Y-%m-%d}: %{y:.1f}%<extra>%{fullData.name}</extra>"
     fig.add_trace(go.Scatter(
-        x=[d for d, _ in series.planned], y=[v for _, v in series.planned], mode="lines",
-        name=t("chart.planned_pct", lang),
+        x=[d for d, _ in series.planned], y=[v for _, v in series.planned], mode="lines+text",
+        name=t("chart.planned_pct", lang), text=planned_text, textposition="bottom right",
+        textfont=dict(color=PALETTE["series_pv"]), hovertemplate=hover,
         line=dict(color=PALETTE["series_pv"], width=3, dash="solid")))
     fig.add_trace(go.Scatter(
         x=[d for d, _ in series.actual], y=[v for _, v in series.actual], mode="lines+markers+text",
-        name=t("chart.actual_pct", lang), text=[f"{v:.1f}%" for _, v in series.actual],
-        textposition="top center", textfont=dict(color=PALETTE["alive"]),
+        name=t("chart.actual_pct", lang), text=actual_text, hovertemplate=hover,
+        textposition="top left", textfont=dict(color=PALETTE["alive"]),
         line=dict(color=PALETTE["alive"], width=3, dash="solid"),
         marker=dict(symbol="circle", size=7)))
     iso = status_date.isoformat()

@@ -52,3 +52,76 @@ def mascot_svg(size: int = 56, title: str = MASCOT_TITLE) -> str:
         f"<path d='M46 43 H54 M46 46.5 H54 M46 50 H51' stroke='{p['background']}' stroke-width='1.2' "
         f"stroke-linecap='round'/>"
         "</svg>")
+
+
+# --- Floating Fiscal Fantasma (bottom-right corner) ---------------------------------------------------------
+FLOAT_KEY = "ff-float"
+FLOAT_SIZE_PX = 64
+BUBBLE_CYCLE_SECONDS = 30
+
+
+def floating_css() -> str:
+    """CSS of the floating mascot: fixed bottom-right, gentle float, a tip bubble that appears now and then.
+    Colors come from the PALETTE. Movement stops under prefers-reduced-motion; the bubble then shows on hover."""
+    from urllib.parse import quote
+    from app.theme import rgba
+    p = PALETTE
+    icon = quote(mascot_svg(FLOAT_SIZE_PX, MASCOT_TITLE), safe="")
+    root = f".st-key-{FLOAT_KEY}"
+    return f"""
+<style>
+{root} {{ position: fixed; right: 18px; bottom: 16px; z-index: 1000; width: {FLOAT_SIZE_PX + 8}px;
+  height: {FLOAT_SIZE_PX + 8}px; padding: 0; gap: 0; }}
+{root} [data-testid="stPopover"] button {{ width: {FLOAT_SIZE_PX + 8}px; height: {FLOAT_SIZE_PX + 8}px;
+  min-height: 0; padding: 0; border-radius: 50%; border: 1px solid {rgba(p["glow"], 0.55)};
+  background: {p["surface"]} url("data:image/svg+xml;utf8,{icon}") center / {FLOAT_SIZE_PX}px no-repeat;
+  box-shadow: 0 0 16px {rgba(p["glow"], 0.45)}; color: transparent; font-size: 0;
+  animation: ff-float 5s ease-in-out infinite; }}
+{root} [data-testid="stPopover"] button * {{ display: none; }}
+{root} [data-testid="stPopover"] button:hover {{ border-color: {p["accent"]}; }}
+{root} .ff-bubble {{ position: absolute; right: {FLOAT_SIZE_PX + 16}px; bottom: 14px; width: 230px;
+  background: {p["surface"]}; color: {p["text"]}; border: 1px solid {rgba(p["glow"], 0.55)};
+  border-radius: 14px 14px 4px 14px; padding: 9px 13px; font-size: 0.85rem; line-height: 1.35;
+  box-shadow: 0 0 14px {rgba(p["glow"], 0.3)}; opacity: 0; visibility: hidden; pointer-events: none;
+  animation: ff-bubble {BUBBLE_CYCLE_SECONDS}s ease-in-out 6s infinite; }}
+@keyframes ff-float {{ 0%, 100% {{ transform: translateY(0); }} 50% {{ transform: translateY(-6px); }} }}
+@keyframes ff-bubble {{ 0%, 2% {{ opacity: 0; visibility: hidden; }} 5%, 28% {{ opacity: 1; visibility: visible; }}
+  32%, 100% {{ opacity: 0; visibility: hidden; }} }}
+[data-testid="stPopoverBody"] {{ max-width: min(380px, 92vw); }}
+@media (min-width: 768px) {{ .block-container {{ padding-right: {FLOAT_SIZE_PX + 40}px; }} }}
+@media (max-width: 767px) {{ {root} .ff-bubble {{ display: none; }} {root} {{ right: 8px; bottom: 8px; }} }}
+@media (prefers-reduced-motion: reduce) {{
+  {root} [data-testid="stPopover"] button {{ animation: none; }}
+  {root} .ff-bubble {{ animation: none; opacity: 0; visibility: hidden; }}
+  {root}:hover .ff-bubble, {root}:focus-within .ff-bubble {{ opacity: 1; visibility: visible; }}
+}}
+</style>
+"""
+
+
+def bubble_html(tip: str) -> str:
+    """The speech bubble markup for one tip (escaped)."""
+    return f"<div class='ff-bubble' role='status'>{html.escape(tip)}</div>"
+
+
+def render_floating(page_key: str, lang: str) -> None:
+    """Draw the floating mascot: tip bubble for this page and, on click, the Ask Fiscal Fantasma glossary in place.
+    The glossary entries link to the EVM Guide through a button, so the session is kept."""
+    import streamlit as st
+    from src import glossary, guide
+    from src.i18n import t
+    st.markdown(floating_css(), unsafe_allow_html=True)
+    with st.container(key=FLOAT_KEY):
+        st.markdown(bubble_html(t(f"mascot.tip.{page_key}", lang)), unsafe_allow_html=True)
+        with st.popover("\U0001F47B", help=t("mascot.open", lang)):
+            st.markdown(f"**{t('help.panel_title', lang)}**")
+            st.caption(t("help.panel_intro", lang))
+            names = list(glossary.GLOSSARY_TERMS)
+            entries = glossary.glossary_entries(lang)
+            index = st.selectbox(t("help.panel_term", lang), range(len(names)),
+                                 format_func=lambda i: entries[i][0], key="float_help_term")
+            st.write(entries[index][1])
+            target = guide.guide_term_for(names[index])
+            if target and page_key != "evm_guide" and st.button(t("mascot.read_more", lang), key="float_read_more"):
+                st.session_state[guide.FOCUS_KEY] = target
+                st.switch_page("pages/7_EVM_Guide.py")

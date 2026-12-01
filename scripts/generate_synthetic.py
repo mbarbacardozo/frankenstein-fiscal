@@ -44,7 +44,7 @@ from src.io import (  # noqa: E402
     parse_cbs_file, parse_wbs_file, print_cbs, print_wbs,
 )
 from src.models import CbsRow, WorkPackageRecord  # noqa: E402
-from src.pv import ChangeOrderInput, project_pv  # noqa: E402
+from src.pv import ChangeOrderInput, fraction_at, project_pv  # noqa: E402
 
 SEED = 42
 CURRENCY = "USD"
@@ -491,7 +491,7 @@ def build_boq(pid: str, ptype: str, packages: list[dict], size: int,
 # --- EVM at the Status_Date -----------------------------------------------------
 
 def status_metrics(packages: list[dict], change_orders: list[dict]) -> dict:
-    """BAC_current, PV (calendarized, linear), EV at STATUS_DATE; CPI/SPI need AC."""
+    """BAC_current, PV (calendarized with config.PV_DISTRIBUTION), EV at STATUS_DATE; CPI/SPI need AC."""
     cos = [ChangeOrderInput(c["amount_usd"], c["date"], c["status"], c["wbs_code"])
            for c in change_orders]
     approved = [c for c in change_orders if c["status"] == "approved" and c["date"] <= STATUS_DATE]
@@ -622,23 +622,44 @@ def build_project(index: int, spec: tuple, photo_links: dict[tuple[str, str], fl
 
 
 def build_snapshots(pid: str, packages: list[dict], rng: random.Random) -> list[dict]:
-    """Weekly snapshots per package ending on the Status_Date, non-decreasing."""
+    """Weekly snapshots per package, from the week the package starts to the Status_Date.
+
+    The history follows the baseline: the shape of each package is its planned S-curve (the same
+    `fraction_at` that calendarizes PV), stretched so that it ends exactly on the reported percent and cost at
+    the Status_Date, with a small seeded week-to-week wobble. Percent and cost never decrease.
+    The old draws of the shared `rng` are still consumed so every other generated file keeps its values.
+    """
     out = []
     for p in packages:
-        n = rng.randint(12, 20)
-        a, b = rng.uniform(0.8, 1.6), rng.uniform(0.8, 1.6)
-        for i in range(n):
-            x = (i + 1) / n
-            last = i == n - 1
-            pct = p["percent_complete"] if last else round(p["percent_complete"] * x ** a, 1)
-            cents = p["ac_cents"] if last else round(p["ac_cents"] * x ** b)
-            out.append({
-                "project_id": pid, "wbs_code": p["wbs_code"],
-                "snapshot_date": STATUS_DATE - timedelta(days=7 * (n - 1 - i)),
-                "actual_percent": pct, "actual_cost_usd": cents / 100})
+        n_old = rng.randint(12, 20)                    # kept only so the shared stream stays aligned
+        rng.uniform(0.8, 1.6)
+        rng.uniform(0.8, 1.6)
+        local = random.Random(f"{SEED}-{pid}-{p['wbs_code']}-history")
+        final, cents_final = float(p["percent_complete"]), int(p["ac_cents"])
+        start, finish = p["planned_start"], p["planned_finish"]
+        plan_status = fraction_at(STATUS_DATE, start, finish)
+        weeks_back = (STATUS_DATE - start).days // 7
+        if plan_status > 0.02:
+            first = STATUS_DATE - timedelta(days=7 * weeks_back)
+            shape = lambda d: fraction_at(d, start, finish) / plan_status
+        else:                                           # work reported although the plan has barely started
+            weeks_back = max(n_old // 3, 2)
+            first = STATUS_DATE - timedelta(days=7 * weeks_back)
+            shape = lambda d: ((d - first).days + 7) / ((STATUS_DATE - first).days + 7)
+        cost_exp = local.uniform(0.92, 1.08)            # cost lags or leads progress a little
+        wobble, prev_pct, prev_cents = 0.0, 0.0, 0
+        for k in range(weeks_back + 1):
+            d = first + timedelta(days=7 * k)
+            last = d == STATUS_DATE
+            wobble = max(-0.06, min(0.06, wobble * 0.6 + local.uniform(-0.03, 0.03)))
+            frac = min(1.0, shape(d) * (1.0 + (0.0 if last else wobble)))
+            pct = final if last else round(min(final, max(prev_pct, final * frac)), 1)
+            ratio = 1.0 if final <= 0 else pct / final
+            cents = cents_final if last else max(prev_cents, round(cents_final * ratio ** cost_exp))
+            prev_pct, prev_cents = pct, cents
+            out.append({"project_id": pid, "wbs_code": p["wbs_code"], "snapshot_date": d,
+                        "actual_percent": pct, "actual_cost_usd": cents / 100})
     return out
-
-
 # --- Writers --------------------------------------------------------------------
 
 def write_csv(path: Path, header: list[str], rows: list[list]) -> None:

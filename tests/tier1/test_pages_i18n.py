@@ -9,7 +9,7 @@ from src import db, demo, i18n
 from tests.helpers import PROFILE
 APP = Path(__file__).resolve().parents[2] / "app"
 PAGES = {
-    "dashboard": APP / "Home.py",
+    "dashboard": APP / "pages" / "0_Dashboard.py",
     "project_upload": APP / "pages" / "1_Project_Upload.py",
     "semantic_match": APP / "pages" / "2_Semantic_Match.py",
     "evm_control": APP / "pages" / "3_EVM_Control.py",
@@ -117,4 +117,5 @@ def test_empty_states_in_spanish_have_a_next_step():
 def test_every_page_key_is_a_real_page_and_has_a_title_string():
     for key in PAGES:
         assert key in i18n.PAGE_KEYS and i18n.t(f"nav.{key}", "es")
-    assert chrome.PAGE_PATHS["dashboard"] == "Home.py"
+    assert chrome.PAGE_PATHS["dashboard"] == "pages/0_Dashboard.py"
+    assert chrome.PAGE_PATHS["welcome"] == "Home.py"
