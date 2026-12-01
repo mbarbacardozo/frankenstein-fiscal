@@ -31,6 +31,7 @@ PALETTE: Mapping[str, str] = MappingProxyType({
     "undetermined": "#9A90AE",
     "series_pv": "#B79CFF",     # lilac: planned value
     "series_bac": "#C9C2D8",    # light grey: BAC
+    "hardhat": "#FFD21F",       # mascot: yellow construction hard hat
 })
 FONT_STACK = '"Inter", "Segoe UI", system-ui, -apple-system, sans-serif'
 BASE_FONT_PX = 16
@@ -126,6 +127,9 @@ div[class*="st-key-ffcard-"] {{ margin-bottom: {CARD_GAP_PX}px; gap: 0.6rem; }}
 .ff-role {{ color: {p["muted"]}; font-size: 0.9rem; }}
 .ff-tip {{ background: {rgba(p["glow"], 0.12)}; border-left: 4px solid {p["accent"]};
   border-radius: 12px; padding: 10px 16px; color: {p["text"]}; margin: 0.25rem 0 1.25rem 0; }}
+.ff-tip {{ display: flex; align-items: center; gap: 12px; }}
+.ff-ghostrow {{ display: flex; align-items: center; gap: 12px; margin: 0.25rem 0 0.75rem 0; }}
+.ff-mascot {{ flex: 0 0 auto; }}
 .ff-footer {{ text-align: center; color: {p["muted"]}; font-size: 0.9rem; margin-top: 3rem;
   padding-top: 1rem; border-top: 1px solid {border}; }}
 /* Board */

@@ -16,7 +16,8 @@ from typing import Iterator, NamedTuple, Optional
 import streamlit as st
 from streamlit.errors import StreamlitAPIException
 from app import theme
-from src import config, profile as profile_rules
+from app.mascot import mascot_svg
+from src import config, glossary, profile as profile_rules
 from src.i18n import DEFAULT_LANG, LANGS, PAGE_KEYS, normalize_lang, t
 log = logging.getLogger(__name__)
 APP_DIR = Path(__file__).resolve().parent
@@ -61,6 +62,16 @@ def sidebar(lang: str) -> None:
                 st.markdown(f"{item.icon} {label}")
         st.radio(t("lang.label", lang), LANGS, index=LANGS.index(lang), key="lang_choice",
                  horizontal=True, format_func=str.upper, on_change=_sync_lang)
+        help_panel(lang)
+def help_panel(lang: str) -> None:
+    """"Ask Fiscal Fantasma": sidebar expander with the EVM glossary (Req 33.3, 33.4)."""
+    with st.expander(f"❓ {t('help.panel_title', lang)}"):
+        st.markdown(f"<div class='ff-ghostrow'>{mascot_svg(48, t('app.name', lang))}"
+                    f"<span>{_escape(t('help.panel_intro', lang))}</span></div>",
+                    unsafe_allow_html=True)
+        entries = dict(glossary.glossary_entries(lang))     # expanders cannot nest: pick a term instead
+        term = st.selectbox(t("help.panel_term", lang), list(entries), key="help_term")
+        st.write(entries[term])
 # --- Session profile (Req 29): only in the Session state, never stored ------------------------------
 def current_profile() -> profile_rules.Profile:
     """The session profile, or Guest when none was chosen. Never blocks a page (Req 29.8)."""
@@ -152,7 +163,8 @@ def project_card(row, lang: str, detail_page: str) -> None:
             st.switch_page(detail_page)
 def fiscal_fantasma(page_key: str, lang: str) -> None:
     """The one-line ghost tip at the top of the page (Req 15.2, 31.1)."""
-    st.markdown(f"<div class='ff-tip'>👻 {_escape(t(f'tip.{page_key}', lang))}</div>",
+    st.markdown(f"<div class='ff-tip'>{mascot_svg(44, t('app.name', lang))}"
+                f"<span>{_escape(t(f'tip.{page_key}', lang))}</span></div>",
                 unsafe_allow_html=True)
 def _escape(text: str) -> str:
     import html
@@ -195,7 +207,9 @@ def stop_page(lang: str) -> None:
     st.stop()
 def empty_state(message: str, lang: str, *, link_path: Optional[str] = None,
                 link_label: Optional[str] = None, icon: str = ":material/upload_file:") -> None:
-    """Empty-state message with the next action (Req 15.11)."""
+    """Empty-state message with the mascot and the next action (Req 15.11, 33.2)."""
+    st.markdown(f"<div class='ff-ghostrow'>{mascot_svg(64, t('app.name', lang))}</div>",
+                unsafe_allow_html=True)
     st.info(message)
     if link_path:
         try:
@@ -209,3 +223,32 @@ def demo_label_if(projects, lang: str) -> None:
     """Show the label when any listed project belongs to the Demo_Portfolio."""
     if any(getattr(p, "is_demo", False) for p in projects):
         demo_label(lang)
+
+VIEW_PHYSICAL = "physical"
+VIEW_COST = "cost"
+def progress_chart(data, status_date, lang: str, key: str) -> None:
+    """Progress chart with a view selector (Req 32): physical progress (%) first, then cost (USD).
+    `data` is a `detail.SeriesData`; `key` keeps the widgets of two pages apart."""
+    from app import charts                       # local import: charts pulls in Plotly
+    from app import ui_helpers as ui
+    from src.progress_series import percent_series
+    both_help = (f"**{t('chart.view_physical', lang)}**: {t('chart.view_physical_help', lang)}\n\n"
+                 f"**{t('chart.view_cost', lang)}**: {t('chart.view_cost_help', lang)}")
+    view = st.radio(t("chart.view_label", lang), (VIEW_PHYSICAL, VIEW_COST), horizontal=True,
+                    key=f"{key}_view", help=both_help,
+                    format_func=lambda v: t("chart.view_physical" if v == VIEW_PHYSICAL else "chart.view_cost", lang))
+    if view == VIEW_PHYSICAL:
+        curve = charts.build_percent_figure(percent_series(data.weekly, data.planned_daily, status_date),
+                                            status_date, lang)
+    else:
+        steps = (charts.bac_step_points(data.bac_original, data.change_order_inputs, data.weekly[0].date,
+                                        max(data.weekly[-1].date, status_date)) if data.weekly else [])
+        curve = charts.build_s_curve_figure(data.weekly, status_date, steps, data.pv_daily, lang=lang)
+    if curve.figure is None:
+        empty_state(t("ev.need_snapshots", lang), lang)
+        return
+    st.markdown(f"**{t('chart.view_physical' if view == VIEW_PHYSICAL else 'chart.view_cost', lang)}**",
+                help=t("chart.view_physical_help" if view == VIEW_PHYSICAL else "chart.view_cost_help", lang))
+    st.plotly_chart(curve.figure, width="stretch", key=f"{key}_fig_{view}")
+    if view == VIEW_PHYSICAL:
+        st.caption(t("chart.physical_caption", lang))

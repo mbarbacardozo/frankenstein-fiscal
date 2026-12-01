@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Optional
 from src import db, evm, portfolio, pv
+from src.progress_series import PlannedPoint
 from src.models import (ChangeOrderRecord, PackageMetrics, ProjectMetrics, ProjectRecord,
                         ProjectState)
 from src.pv import ChangeOrderInput
@@ -66,6 +67,8 @@ class SeriesData:
     orders: list[ChangeOrderRecord]
     change_order_inputs: list[ChangeOrderInput]
     bac_original: float
+    # Daily PV and BAC_current from the project start to the planned finish (Req 32.2).
+    planned_daily: list[PlannedPoint] = field(default_factory=list)
 def build_series_data(store: db.SessionStore, project: ProjectRecord) -> SeriesData:
     """Weekly series (EV, AC, PV at snapshot dates) and daily PV for the S_Curve."""
     wps = db.get_work_packages(store, project.id)
@@ -82,6 +85,7 @@ def build_series_data(store: db.SessionStore, project: ProjectRecord) -> SeriesD
     weekly = evm.compute_weekly_series(packages, cost_inputs, matches, order_inputs, snaps,
                                        project.status_date)
     pv_daily: list[tuple[date, float]] = []
+    planned_daily: list[PlannedPoint] = []
     if len(weekly) >= 2:
         known = {p.code for p in packages}
         totals = {code: 0.0 for code in known}
@@ -96,9 +100,15 @@ def build_series_data(store: db.SessionStore, project: ProjectRecord) -> SeriesD
         project_dates = (min(p.planned_start for p in packages), max(p.planned_finish for p in packages))
         pv_daily = pv.pv_series(weekly[0].date, max(weekly[-1].date, project.status_date),
                                 totals, ranges, unmatched, project_dates, order_inputs)
+        bac_original = sum(p.budget for p in packages)
+        planned_end = max(project_dates[1], weekly[-1].date, project.status_date)
+        planned_daily = [
+            PlannedPoint(d, v, evm.bac_current(bac_original, order_inputs, d))
+            for d, v in pv.pv_series(project_dates[0], planned_end, totals, ranges, unmatched,
+                                     project_dates, order_inputs)]
     return SeriesData(weekly=weekly, pv_daily=pv_daily, orders=orders,
                       change_order_inputs=order_inputs,
-                      bac_original=sum(p.budget for p in packages))
+                      bac_original=sum(p.budget for p in packages), planned_daily=planned_daily)
 def build_project_detail(store: db.SessionStore, project: ProjectRecord) -> ProjectDetail:
     """Metrics, package rows, variance driver and budget split of one project."""
     metrics = portfolio.metrics_for_project(store, project)

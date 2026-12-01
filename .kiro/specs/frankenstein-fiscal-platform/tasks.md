@@ -632,6 +632,14 @@ Sequencing notes:
     - `ui.metric_help(name, lang, full_value)` and `ui.state_help` in `app/ui_helpers.py`, strings `help.*` in `src/i18n.py` (EN and ES), thresholds read from `src/config.py`; used on the metrics of pages 1, 2 and 3, the Dashboard table columns, board column heads and card stats
     - Unit tests in `tests/tier1/test_metric_help.py`: every metric, state, band and Top-3 tooltip exists in both languages, holds its formula, uses the config thresholds and keeps the full money value
     - _Requirements: 31.5_
+  - [ ] 9.10 Add the physical-progress chart and view selector (spec change, Requirement 32)
+    - `src/progress_series.py` (pure percent series and gap), `detail.build_series_data` extended to the planned finish with BAC_current by date, `charts.build_percent_figure`, `chrome.progress_chart` used by pages 3 and 6; i18n keys EN/ES for views, tooltips, caption, legend and gap callout
+    - Unit tests: planned reaches 100 at the planned finish, actual stops at the Status_Date, actual = EV / BAC (never AC), gap sign and label, labels with one decimal, y-axis 0..100, legend names, no AC in the figure; Demo_Portfolio check that the actual curve separates from the planned one according to SPI (report mismatches, never change project parameters)
+    - _Requirements: 32.1, 32.2, 32.3, 32.4, 32.5, 32.6, 32.7, 32.8_
+  - [ ] 9.11 Add the Fiscal_Fantasma mascot and the "Ask Fiscal Fantasma" help panel (spec change, Requirement 33)
+    - `app/mascot.py` original inline SVG in Palette colors, shown beside the ghost tip and in empty states; `src/glossary.py` and `chrome.help_panel` (sidebar expander) with the EN/ES glossary reusing the `help.*` tooltip keys, plus `help.s_curve` and `help.physical_progress`
+    - Unit tests: glossary completeness in EN and ES (every listed term, non-empty, reuses `help.*`), SVG has a title, no hex outside the Palette, no Kiro reference; the panel and the mascot render on every page (AppTest)
+    - _Requirements: 33.1, 33.2, 33.3, 33.4, 33.5_
 - [ ] 10. Deployment, secrets and memory limits
   - [x] 10.1 Prepare Streamlit Community Cloud deployment files and docs
     - `requirements.txt` with a CPU-only PyTorch build and all dependencies, `.env.example` with placeholders for `LLM_PROVIDER`, `GEMINI_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`

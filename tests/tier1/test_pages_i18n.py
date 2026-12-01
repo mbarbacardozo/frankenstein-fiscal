@@ -103,7 +103,10 @@ def test_evm_page_in_spanish_keeps_acronyms_and_translates_labels():
     labels = {m.label for m in at.metric}
     assert {"BAC (vigente)", "PV", "EV", "AC", "CPI", "SPI", "EAC", "Asignado a un paquete"} <= labels
     assert "Diagnóstico" in [s.value for s in at.subheader]
-    assert "Curva S" in [s.value for s in at.subheader]
+    assert "Avance del proyecto" in [s.value for s in at.subheader]
+    fig = str(at.get("plotly_chart")[0].proto)
+    assert "Planificado %" in fig and "Real %" in fig and "Fecha de corte" in fig
+    next(r for r in at.radio if r.key == "evm_progress_view").set_value("cost").run()
     fig = str(at.get("plotly_chart")[0].proto)
     assert "valor planificado" in fig and "Fecha de corte" in fig
 def test_empty_states_in_spanish_have_a_next_step():

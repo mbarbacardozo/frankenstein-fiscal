@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import streamlit as st  # noqa: E402
 from app import chrome  # noqa: E402
 from app.session import current_store  # noqa: E402
-from src import db, llm, report  # noqa: E402
+from src import db, detail, llm, report  # noqa: E402
 from src.i18n import t  # noqa: E402
 UPLOAD_PAGE = "pages/1_Project_Upload.py"
 lang = chrome.page_setup("site_report")
@@ -32,6 +32,9 @@ def _page() -> None:
     project = by_key[choice]
     period_end = col_d.date_input(t("sr.period_end", lang), value=project.status_date,
                                   key=f"sr_period::{project.project_id}", help=t("sr.period_help", lang))
+    st.subheader(t("chart.header", lang))
+    chrome.progress_chart(detail.build_series_data(store, project), project.status_date, lang,
+                          key="sr_progress")
     key = f"sr_report::{project.project_id}::{lang}::{period_end.isoformat()}"
     go = st.button(t("sr.generate", lang), type="primary", key="sr_generate")
     regen = project.is_demo and st.button(t("sr.regenerate", lang), key="sr_regenerate")

@@ -681,3 +681,67 @@ _add({
     "sr.download_html": ("Download HTML", "Descargar HTML"),
     "sr.calls_left": ("Live calls left in this session: {n}", "Llamadas en vivo restantes en esta sesión: {n}"),
 })
+# --- Progress chart views and the "Ask Fiscal Fantasma" glossary (Req 32, 33) -----------------------------
+_add({
+    "chart.header": ("Project progress", "Avance del proyecto"),
+    "chart.view_label": ("Chart view", "Vista del gráfico"),
+    "chart.view_physical": ("Physical progress (%)", "Avance físico (%)"),
+    "chart.view_cost": ("Cost performance (USD)", "Desempeño de costo (USD)"),
+    "chart.view_physical_help": (
+        "Compares planned progress with actual progress, both as a percent of the current budget (BAC). "
+        "Planned % = PV / BAC. Actual % = EV / BAC. Money spent (AC) is not progress and is not shown here.",
+        "Compara el avance planificado con el avance real, ambos como porcentaje del presupuesto vigente "
+        "(BAC). Planificado % = PV / BAC. Real % = EV / BAC. El dinero gastado (AC) no es avance y no se "
+        "muestra aquí."),
+    "chart.view_cost_help": (
+        "Compares, in USD, what was planned to be done (PV), what was earned by the work done (EV) and what "
+        "it actually cost (AC). EV below AC means a cost overrun; EV below PV means a delay.",
+        "Compara, en USD, lo planificado (PV), lo ganado por el trabajo hecho (EV) y lo que realmente "
+        "costó (AC). EV menor que AC indica sobrecosto; EV menor que PV indica atraso."),
+    "chart.planned_pct": ("Planned %", "Planificado %"),
+    "chart.actual_pct": ("Actual %", "Real %"),
+    "chart.pct_axis": ("Progress (% of BAC)", "Avance (% del BAC)"),
+    "chart.physical_caption": (
+        "Physical progress weighted by budget (EV/BAC), per PMI EVM practice",
+        "Avance físico ponderado por presupuesto (EV/BAC), según la práctica EVM del PMI"),
+    "chart.gap_ahead": ("ahead by {pts} pts", "adelantado por {pts} pts"),
+    "chart.gap_behind": ("behind by {pts} pts", "atrasado por {pts} pts"),
+    "chart.gap_on_plan": ("on plan", "según plan"),
+    "chart.gap_prefix": ("Status date", "Fecha de corte"),
+    "help.s_curve": (
+        "S-curve: the cumulative plan, earned value and cost over time. It is S-shaped because work starts "
+        "slow, speeds up in the middle and slows at the end. Where EV or AC drifts from PV, the project is "
+        "off plan.",
+        "Curva S: el plan, el valor ganado y el costo acumulados en el tiempo. Tiene forma de S porque el "
+        "trabajo arranca lento, acelera en el medio y baja al final. Donde EV o AC se separan de PV, el "
+        "proyecto se aleja del plan."),
+    "help.physical_progress": (
+        "Physical progress: how much of the work is done, weighted by budget. Planned % = PV / BAC and "
+        "Actual % = EV / BAC. Actual below Planned means the project is behind schedule.",
+        "Avance físico: cuánto del trabajo está hecho, ponderado por presupuesto. Planificado % = PV / BAC "
+        "y Real % = EV / BAC. Real menor que Planificado significa atraso."),
+    "help.panel_title": ("Ask Fiscal Fantasma", "Pregunta a Fiscal Fantasma"),
+    "help.panel_intro": ("Pick a term and I will explain it in plain words.",
+                         "Elige un término y te lo explico en palabras simples."),
+    "help.panel_term": ("Term", "Término"),
+    "gl.bac": ("BAC", "BAC"),
+    "gl.pv": ("PV", "PV"),
+    "gl.ev": ("EV", "EV"),
+    "gl.ac": ("AC", "AC"),
+    "gl.cv": ("CV", "CV"),
+    "gl.sv": ("SV", "SV"),
+    "gl.cpi": ("CPI", "CPI"),
+    "gl.spi": ("SPI", "SPI"),
+    "gl.eac": ("EAC", "EAC"),
+    "gl.etc": ("ETC", "ETC"),
+    "gl.vac": ("VAC", "VAC"),
+    "gl.tcpi": ("TCPI", "TCPI"),
+    "gl.s_curve": ("S-curve", "Curva S"),
+    "gl.physical_progress": ("Physical progress", "Avance físico"),
+    "gl.state_alive": ("Alive", "Vivo"),
+    "gl.state_zombie": ("Zombie", "Zombi"),
+    "gl.state_flatline": ("Flatline", "Flatline"),
+    "gl.band_column": ("Confidence bands", "Bandas de confianza"),
+    "gl.top3_column": ("Top-3 candidates", "Candidatos Top-3"),
+    "gl.top3": ("Top-3 accuracy", "Precisión Top-3"),
+})

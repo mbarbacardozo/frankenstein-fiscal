@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any, Optional, Sequence, TypeVar
 from app.theme import PALETTE
-from src import config
+from src import glossary
 from src.i18n import t
 
 UNDEFINED = "n/d"
@@ -129,10 +129,8 @@ def board_columns(rows: Sequence[T]) -> dict[str, list[T]]:
 
 
 def _threshold_values() -> dict[str, str]:
-    """Threshold_Config values for the tooltips, formatted once so the text never drifts from the config."""
-    return {"alive": f"{config.ALIVE_THRESHOLD:.2f}", "zombie": f"{config.ZOMBIE_THRESHOLD:.2f}",
-            "eac": f"{config.EAC_OVERRUN_RATIO:.2f}", "high": f"{config.BAND_HIGH_LIMIT:.2f}",
-            "review": f"{config.BAND_REVIEW_LIMIT:.2f}", "target": f"{config.TOP3_ACCURACY_TARGET:.0%}"}
+    """Threshold_Config values for the tooltips (shared with the glossary)."""
+    return glossary.threshold_values()
 
 
 def metric_help(name: str, lang: str = "en", full_value: Optional[str] = None) -> str:

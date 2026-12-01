@@ -645,6 +645,25 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 4. THE empty-state and error messages SHALL keep the light humor of Requirement 15.9 and SHALL always say what to do next.
 5. THE help text (tooltip) of every metric SHALL explain the metric in plain words in the selected language, not only repeat its value: its formula and what a low or high value means (for example "CPI = EV / AC; below 1.00 means you are spending more than you are earning"). This covers BAC, PV, EV, AC, CV, SV, CPI, SPI, EAC, ETC, VAC and TCPI, the Project_State labels Alive, Zombie and Flatline with their Threshold_Config thresholds, the Confidence_Bands and the Top-3 candidates and accuracy. A money tooltip SHALL also keep the full money value. Threshold values in the text SHALL be read from the Threshold_Config.
 
+### Requirement 32: Progress charts with a view selector [Tier 1]
+**User Story:** As a project control engineer, I want to switch between physical progress in percent and cost performance in USD, so that I can see schedule progress and money without mixing the two.
+#### Acceptance Criteria
+1. THE Project_Detail_View (page 3) and the Site_Report page (page 6) SHALL show one progress chart with a view selector offering "Physical progress (%)" and "Cost performance (USD)", in the selected language, with "Physical progress (%)" selected first. Each view SHALL have a tooltip that explains what it compares.
+2. THE "Physical progress (%)" view SHALL draw "Planned %" as cumulative PV / BAC_current by date, daily from the project start to the planned finish, reaching 100 percent at the planned finish, and "Actual %" as EV / BAC_current at each Weekly_Snapshot date, drawn only up to the Status_Date.
+3. THE "Physical progress (%)" view SHALL label each weekly Actual % point with its value to one decimal followed by "%", SHALL use a y-axis from 0 to 100 percent, SHALL name the legend entries "Planned %" and "Actual %", and SHALL show the caption "Physical progress weighted by budget (EV/BAC), per PMI EVM practice".
+4. THE "Physical progress (%)" view SHALL show a callout at the Status_Date with the gap between Actual % and Planned %, in points: "ahead by X pts" when Actual % is above Planned %, "behind by X pts" when it is below, and "on plan" when both are equal at one decimal. THE gap SHALL be computed by Python from the same series, never by the LLM.
+5. THE "Physical progress (%)" view SHALL never use AC or AC / BAC (budget spent) as a progress value.
+6. THE "Cost performance (USD)" view SHALL be the S_Curve of Requirement 26.7 and Requirement 30.6 without change.
+7. IF a project has fewer than 2 Weekly_Snapshot dates, or BAC_current is not above 0 at every plotted date, THEN THE chart SHALL show the message of Requirement 26.8 instead of a figure.
+8. THE Platform SHALL keep the percent series (planned, actual, gap) in a pure function with unit tests, and a test over the Demo_Portfolio SHALL report whether the Actual % curve separates from the Planned % curve in the direction given by each project's SPI (below 1 means behind, above 1 means ahead). THE test SHALL report a mismatch and SHALL NOT change any project parameter or state to force agreement.
+### Requirement 33: Fiscal_Fantasma mascot and help panel [Tier 1]
+**User Story:** As a first-time user, I want a friendly guide and a glossary at hand, so that I can look up any EVM term without leaving the page.
+#### Acceptance Criteria
+1. THE Platform SHALL draw the Fiscal_Fantasma mascot as an original inline SVG: a friendly ghost with a yellow construction hard hat, a reflective vest and an inspection clipboard. THE SVG SHALL take its colors from the Palette (no hex value outside `app/theme.py`), SHALL have an accessible title, and SHALL NOT use or imitate the Kiro logo or any third-party character.
+2. THE Platform SHALL show the mascot next to the Ghost_Tip on every page and in every empty state.
+3. THE Platform SHALL provide an "Ask Fiscal Fantasma" help panel in the sidebar of every page, with a glossary in English and Spanish of: BAC, PV, EV, AC, CV, SV, CPI, SPI, EAC, ETC, VAC, TCPI, S-curve, physical progress, Alive, Zombie, Flatline, Confidence_Bands and Top-3.
+4. THE glossary SHALL reuse the tooltip texts of Requirement 31.5 (the same i18n keys) and SHALL add texts only for the terms that have no tooltip (S-curve, physical progress). EVERY glossary entry SHALL exist in both languages and be non-empty, and Threshold_Config values in the text SHALL be read from the config.
+5. THE mascot and the glossary SHALL never alter a number, unit or state label (Requirement 30.7).
 ## Tier 2: After Tier 1 works end to end (modules 4, 5 and 6)
 
 ### Requirement 20: Visual inspection of field photos [Tier 2]

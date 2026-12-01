@@ -16,6 +16,7 @@ from src.i18n import t
 from src import evm
 from src.evm import WeeklyPoint
 from src.models import ChangeOrderRecord
+from src.progress_series import GAP_AHEAD, GAP_BEHIND, PercentSeries, gap_label_key
 from src.pv import ChangeOrderInput
 Y_AXIS_TITLE = "USD"
 # Legend names: the acronym and its meaning (Req 30.6).
@@ -103,6 +104,47 @@ def build_s_curve_figure(
     fig.add_annotation(x=iso, y=1, xref="x", yref="paper", text=t("chart.status_date", lang), showarrow=False,
                        yanchor="bottom", font=dict(color=PALETTE["muted"]))
     fig.update_layout(yaxis_title=Y_AXIS_TITLE, xaxis_title=t("chart.date", lang), template=plotly_template(),
+                      legend=dict(orientation="h", yanchor="bottom", y=1.08),
+                      margin=dict(l=10, r=40, t=50, b=10))
+    return SCurve(figure=fig)
+def gap_text(gap_points: Optional[float], lang: str = "en") -> str:
+    """"ahead by X pts", "behind by X pts" or "on plan" for the Status_Date callout ("" without a gap)."""
+    key = gap_label_key(gap_points)
+    if key is None or gap_points is None:
+        return ""
+    return t(f"chart.gap_{key}", lang, pts=f"{abs(round(gap_points, 1)):.1f}")
+def build_percent_figure(series: PercentSeries, status_date: date, lang: str = "en") -> SCurve:
+    """"Physical progress (%)" view: Planned % (PV / BAC) to the planned finish and Actual % (EV / BAC)
+    up to the Status_Date, y-axis 0..100, one-decimal labels on each weekly point and a gap callout.
+    AC is never drawn here (Req 32.5). Fewer than 2 actual points returns the message key (Req 32.7)."""
+    if len(series.actual) < 2 or not series.planned:
+        return SCurve(message_key=MSG_NEED_SNAPSHOTS)
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(
+        x=[d for d, _ in series.planned], y=[v for _, v in series.planned], mode="lines",
+        name=t("chart.planned_pct", lang),
+        line=dict(color=PALETTE["series_pv"], width=3, dash="solid")))
+    fig.add_trace(go.Scatter(
+        x=[d for d, _ in series.actual], y=[v for _, v in series.actual], mode="lines+markers+text",
+        name=t("chart.actual_pct", lang), text=[f"{v:.1f}%" for _, v in series.actual],
+        textposition="top center", textfont=dict(color=PALETTE["alive"]),
+        line=dict(color=PALETTE["alive"], width=3, dash="solid"),
+        marker=dict(symbol="circle", size=7)))
+    iso = status_date.isoformat()
+    fig.add_shape(type="line", x0=iso, x1=iso, y0=0, y1=1, xref="x", yref="paper",
+                  line=dict(color=PALETTE["text"], width=1, dash="dot"), name="status_date")
+    callout = gap_text(series.gap_points, lang)
+    if callout and series.gap_date is not None:
+        key = gap_label_key(series.gap_points)
+        color = PALETTE["alive"] if key == GAP_AHEAD else (
+            PALETTE["flatline"] if key == GAP_BEHIND else PALETTE["muted"])
+        fig.add_annotation(
+            x=series.gap_date.isoformat(), y=series.actual[-1][1], xref="x", yref="y",
+            text=f"{t('chart.gap_prefix', lang)}: {callout}", showarrow=True, arrowhead=2,
+            arrowcolor=color, ax=-70, ay=-50, font=dict(color=color, size=14),
+            bgcolor=PALETTE["surface"], bordercolor=color, borderwidth=1)
+    fig.update_layout(yaxis=dict(title=t("chart.pct_axis", lang), range=[0, 100], ticksuffix="%"),
+                      xaxis_title=t("chart.date", lang), template=plotly_template(),
                       legend=dict(orientation="h", yanchor="bottom", y=1.08),
                       margin=dict(l=10, r=40, t=50, b=10))
     return SCurve(figure=fig)

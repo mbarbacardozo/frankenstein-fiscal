@@ -138,19 +138,8 @@ def _page() -> None:
     # --- S_Curve and Change_Orders ------------------------------------------------------
     data = detail.build_series_data(store, view.project)
     with s_curve_slot:
-        st.subheader(t("ev.scurve_header", lang))
-        if data.weekly:
-            steps = charts.bac_step_points(data.bac_original, data.change_order_inputs,
-                                           data.weekly[0].date, max(data.weekly[-1].date,
-                                                                    view.project.status_date))
-        else:
-            steps = []
-        curve = charts.build_s_curve_figure(data.weekly, view.project.status_date, steps,
-                                            data.pv_daily, lang=lang)
-        if curve.figure is not None:
-            st.plotly_chart(curve.figure, width="stretch")
-        else:
-            st.info(t("ev.need_snapshots", lang))
+        st.subheader(t("chart.header", lang))
+        chrome.progress_chart(data, view.project.status_date, lang, key="evm_progress")
         st.subheader(t("ev.co_header", lang))
         table = charts.change_order_table(data.orders, data.bac_original, view.project.status_date)
         k1, k2, k3, k4 = st.columns(4)
