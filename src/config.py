@@ -64,6 +64,9 @@ GEMINI_TIMEOUT_SECONDS: float = 60.0   # per request; the first failed run waite
 GEMINI_THINKING_BUDGET: int = 0       # thinking off: a thinking level made calls hit HTTP 504
 DIAGNOSIS_MAX_TOKENS: int = 1024
 
+# --- Exports (Req 43): version shown in the Traceability_Block and the time zone of the generation time ---
+APP_VERSION: str = "1.0.0"
+REPORT_TIMEZONE: str = "America/La_Paz"
 # --- Dates ---
 DEFAULT_STATUS_DATE: date = date(2026, 11, 30)
 

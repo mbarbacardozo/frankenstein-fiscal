@@ -2,7 +2,7 @@
 MODULE: 6_Site_Report
 PURPOSE: Pick a project and a 7-day period, show the structured report (from the Output_Cache in demo
          mode, from the model otherwise, or from the template when the model is not available) and
-         download it as Markdown or HTML. The model writes only the text; numbers are computed.
+         download it as Markdown, HTML, Excel or Word, each with its Traceability_Block. The model writes only the text; numbers are computed.
 AUTHOR: Frankenstein Fiscal team
 VERSION: 1.0
 """
@@ -12,7 +12,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import streamlit as st  # noqa: E402
 from app import chrome  # noqa: E402
 from app.session import current_store  # noqa: E402
-from src import db, detail, llm, report  # noqa: E402
+from app.theme import PALETTE  # noqa: E402
+from src import db, detail, export, llm, report  # noqa: E402
 from src.i18n import t  # noqa: E402
 UPLOAD_PAGE = "pages/1_Project_Upload.py"
 lang = chrome.page_setup("site_report")
@@ -59,12 +60,23 @@ def _page() -> None:
         st.caption(t("sr.src_llm", lang, provider=shown.provider, model=shown.model_id))
     else:
         st.caption(t("sr.src_template", lang))
-    d1, d2 = st.columns(2)
+    d1, d2, d3, d4 = st.columns(4)
     d1.download_button(t("sr.download_md", lang), report.render_markdown(shown),
                        file_name=f"{shown.file_stem}.md", mime="text/markdown", key="sr_dl_md",
                        width="stretch")
     d2.download_button(t("sr.download_html", lang), report.render_html(shown),
                        file_name=f"{shown.file_stem}.html", mime="text/html", key="sr_dl_html",
                        width="stretch")
+    try:                                      # Excel and Word are built from the computed data, never from the text
+        xlsx = export.render_xlsx(shown, PALETTE)
+        docx = export.render_docx(shown, PALETTE)
+    except Exception as exc:  # noqa: BLE001 - Markdown and HTML keep working
+        chrome.friendly_error(exc, lang)
+        st.warning(t("sr.export_failed", lang))
+        return
+    d3.download_button(t("sr.download_xlsx", lang), xlsx, file_name=f"{shown.file_stem}.xlsx",
+                       mime=export.XLSX_MIME, key="sr_dl_xlsx", width="stretch")
+    d4.download_button(t("sr.download_docx", lang), docx, file_name=f"{shown.file_stem}.docx",
+                       mime=export.DOCX_MIME, key="sr_dl_docx", width="stretch")
 with chrome.page_guard(lang):
     _page()

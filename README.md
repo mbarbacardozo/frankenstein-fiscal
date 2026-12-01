@@ -50,7 +50,7 @@ hand. The full account, including what was hard, is in [docs/kiro-journey.md](do
 [`.kiro/`](.kiro/) folder is part of the repository on purpose.
 
 <!-- KIRO:START -->
-- **Spec** (`.kiro/specs/frankenstein-fiscal-platform/`): 54 requirements in `requirements.md`, 52 correctness properties in `design.md`, and 150 of 222 tasks done in `tasks.md`.
+- **Spec** (`.kiro/specs/frankenstein-fiscal-platform/`): 54 requirements in `requirements.md`, 52 correctness properties in `design.md`, and 163 of 222 tasks done in `tasks.md`.
 - **Hooks** (2, in `.kiro/hooks/`):
   - **i18n guard**: When a file in app/ or src/i18n.py is saved, check that every i18n key used in app/ exists in src/i18n.py with both EN and ES text, and report missing keys.
   - **secrets guard**: When any file is saved, scan the changed files for API-key patterns (Google AIza..., AWS AKIA... / aws_secret..., private keys) and warn if one is found outside .streamlit/secrets.toml.
@@ -59,7 +59,7 @@ hand. The full account, including what was hard, is in [docs/kiro-journey.md](do
   - `product.md`: scope, the cut rule and the non-negotiables: synthetic data only, every screen works end to end
   - `structure.md`: logic in `src/`, UI only in `app/`, English by default, colors only in `app/theme.py`
   - `tech.md`: stack, the 1 GB memory limit, one in-memory database per session, the LLM provider and conventions
-- **Tests**: 956 collected by pytest. Run them with `python -m pytest -q` (no network and no credentials needed).
+- **Tests**: 1001 collected by pytest. Run them with `python -m pytest -q` (no network and no credentials needed).
 <!-- KIRO:END -->
 
 ## Run locally

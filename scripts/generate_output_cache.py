@@ -8,7 +8,7 @@ Writes JSON files to data/synthetic/cache/, keyed by project_id:
                              "discrepancy_flagged", "file", "label", "provider", "model_id"}
   site_reports.json {project_id: {"es": entry, "en": entry}}
                     entry = {"markdown", "summary", "actions", "period_start", "period_end",
-                             "provider", "model_id"}   (no "Prepared by" line, no demo footer)
+                             "provider", "model_id"}   (no Traceability_Block, no demo footer)
 Commands (each is resumable, rate limited and stops cleanly on a quota error):
   python scripts/generate_output_cache.py --section diagnoses
   python scripts/generate_output_cache.py --section photo_checks
@@ -418,7 +418,7 @@ def generate_site_reports(
 ) -> Path:
     """Site reports (es, en) of the 10 Demo_Portfolio projects through the real provider.
     Resumable and `pause` seconds apart, saved after every entry. The cache holds the model-written
-    summary and actions plus the Markdown body; the "Prepared by" line and the demo footer are never
+    summary and actions plus the Markdown body; the Traceability_Block and the demo footer are never
     stored (Req 23.10, 23.14). A template fallback is never cached.
     """
     generate = generate or _default_report

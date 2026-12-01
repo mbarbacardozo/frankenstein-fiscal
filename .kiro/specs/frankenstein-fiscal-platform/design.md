@@ -781,8 +781,8 @@ class Traceability:
     app_name: str; app_version: str; commit: Optional[str]; scope_label: str   # "Project P06 - <name>" or "Portfolio"
     cutoff_date: date; generated_at: datetime        # tz-aware, America/La_Paz
     generated_by: str; provider: Optional[str]; model: Optional[str]; synthetic: bool; language: str
-def build_traceability(report: SiteReport, project: ProjectRecord, profile: Optional[Profile],
-                       now: datetime, commit: Optional[str], language: str) -> Traceability
+def build_traceability(*, project_key, project_name, cutoff_date, is_demo, profile, now, commit,
+                       provider, model_id, language, scope="project") -> Traceability   # explicit inputs: no import cycle, easy to test
 def trace_rows(tr: Traceability) -> list[tuple[str, str]]       # (label, value) in the report language, fixed order
 def render_xlsx(report: SiteReport, tr: Traceability) -> bytes   # openpyxl
 def render_docx(report: SiteReport, tr: Traceability) -> bytes   # python-docx
