@@ -123,5 +123,9 @@ def test_tier1_suite_passes_with_credentials_unset_and_sockets_blocked():
            "--deselect", "tests/tier1/test_output_cache_diagnoses.py::"
                          "test_shipped_diagnoses_are_complete_validated_and_record_the_provider"]
     done = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True, timeout=900)
-    tail = "\n".join(done.stdout.splitlines()[-15:])
+    lines = done.stdout.splitlines()
+    tail = "\n".join(lines[-15:])
+    if done.returncode != 0:                         # keep the real cause visible, not only the summary
+        tail += "\n--- details ---\n" + "\n".join(
+            l for l in lines if "HealthCheck" in l or "Unsatisfiable" in l or l.startswith(("E  ", "FAILED")))[:6000]
     assert done.returncode == 0, f"offline Tier 1 run failed:\n{tail}"

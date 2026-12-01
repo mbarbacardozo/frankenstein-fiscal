@@ -21,7 +21,8 @@ In a capital project portfolio, cost (CBS) and progress (WBS) live in different 
 ## How Kiro was used
 - **Steering:** `.kiro/steering/` holds product, O&G/EVM domain rules, tech and structure.
 - **Specs:** `.kiro/specs/` requirements → design → tasks, executed task by task.
-- **Hooks:** `.kiro/hooks/` run tests on save and validate data files.
+- **Hooks:** `.kiro/hooks/` holds an i18n guard (missing EN/ES keys) and a secrets guard (API-key patterns), both run on save.
+- **Journey:** [docs/kiro-journey.md](docs/kiro-journey.md) is an honest account of how Kiro was used and what was hard.
 
 ## Run locally
 ```bash
@@ -127,6 +128,23 @@ as it is.
 2. Regenerate the data and the caches: `python scripts/generate_synthetic.py --caches`.
 3. Never lower the 85 percent target and never rename or edit a work package to raise a score. The script prints
    the shortfall, and the README and the Match page keep showing the real measured values until the target is met.
+
+## Vision accuracy
+
+Figures computed by `python scripts/vision_accuracy.py` from `data/synthetic/cache/photo_checks.json` (what the
+model said) against `visible_progress` in `data/photos/metadata.json` (what the author judged by eye).
+
+- **Sample:** 4 photos (P01, P03, P05, P07). This is a sanity check, not a benchmark.
+- **Mean absolute error:** 10.0 percentage points.
+- **Bias:** the model reads low. It underestimated visible progress on 4 of 4 photos, by 10.0 points on average.
+- **P03 overreport (reported 80%, visible about 5%):** flagged. The model estimated 0%, a 5-point error.
+- **False alarm:** P01 was flagged although reported and labelled progress agree (60%). The model estimated 40%,
+  so the bias toward "less progress" can raise a flag that a human would not.
+- **No missed flag on the other two:** P05 and P07 were not flagged, matching their labels.
+
+Photo checks are a triage signal for a human inspector, not a verdict. A flag means "look at this package", and
+the reported progress is never changed by the model. The reference values are the author's own estimates, and the
+cached checks come from the model recorded in the cache file (`gemini-3.1-flash-lite`).
 
 ## File schemas
 All files are CSV or `.xlsx`. Dates are ISO text (`YYYY-MM-DD`); anything else is rejected with the row and column.

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
-from hypothesis import HealthCheck, settings, strategies as st
+from hypothesis import strategies as st
 
 from src.config import ABBREVIATIONS
 from src.models import (
@@ -14,14 +14,9 @@ from src.models import (
     WorkPackageRecord,
 )
 
-# 100 examples, no deadline; no network access is used anywhere in these strategies.
-settings.register_profile(
-    "frankenstein",
-    max_examples=100,
-    deadline=None,
-    suppress_health_check=[HealthCheck.too_slow],
-)
-settings.load_profile("frankenstein")
+# The Hypothesis profile is registered in tests/conftest.py so that it is active before any test module
+# is imported (@given snapshots the active profile at decoration time).
+
 
 _PROJECT_IDS = ["P01", "P02", "P03", "P04", "P05"]
 _WORDS = ["pipe", "valve", "weld", "trench", "cable", "pump", "tank", "coating",

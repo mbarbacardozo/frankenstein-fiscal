@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "i18n guard",
+  "description": "When a file in app/ or src/i18n.py is saved, check that every i18n key used in app/ exists in src/i18n.py with both EN and ES text, and report missing keys.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["app/**/*.py", "src/i18n.py"]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "python scripts/check_i18n_keys.py"
+  }
+}

@@ -76,6 +76,7 @@ def config_toml() -> str:
         'font = "sans serif"\n'
         "\n[client]\n"
         "showSidebarNavigation = false\n"
+        'toolbarMode = "minimal"\n'
         "\n[browser]\n"
         "gatherUsageStats = false\n"
     )
