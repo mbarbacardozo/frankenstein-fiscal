@@ -143,3 +143,20 @@ def test_badge_css_uses_the_palette_only():
     css = theme.css()
     assert ".ff-badge" in css
     assert set(re.findall(r"#[0-9A-Fa-f]{6}\b", css)) <= set(theme.PALETTE.values())
+
+
+# --- readability of the diagram (visual fix) ------------------------------------------------------------------------
+
+@pytest.mark.parametrize("lang", i18n.LANGS)
+def test_the_diagram_runs_top_to_bottom_with_large_text(lang):
+    dot = stitches.to_dot(lang, COLORS)
+    assert "rankdir=TB" in dot and "rankdir=LR" not in dot
+    node_pt = int(re.search(r'node \[[^\]]*fontsize="(\d+)"', dot).group(1))
+    edge_pt = int(re.search(r'edge \[[^\]]*fontsize="(\d+)"', dot).group(1))
+    assert node_pt >= 16 and edge_pt >= 14
+    assert (node_pt, edge_pt) == (stitches.NODE_FONT_PT, stitches.EDGE_FONT_PT)
+
+
+def test_the_diagram_uses_the_full_container_width():
+    source = (APP / "pages" / "8_The_Stitches.py").read_text(encoding="utf-8")
+    assert "st.graphviz_chart(stitches.to_dot(lang, PALETTE), width=\"stretch\")" in source

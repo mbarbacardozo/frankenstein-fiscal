@@ -6,6 +6,7 @@ PURPOSE: First screen of the app. It never gates anything: no login, no form, no
 AUTHOR: Frankenstein Fiscal team
 VERSION: 2.0
 """
+import html
 import sys
 from pathlib import Path
 
@@ -34,10 +35,12 @@ MODULES = (
 
 
 def _page() -> None:
+    # One word per line, so the browser never has to break inside "Frankenstein" (Req 47.2)
+    name_lines = "".join(f"<span>{html.escape(word)}</span>" for word in t("app.name", lang).split())
     left, right = st.columns([1.2, 1], gap="large", vertical_alignment="center")
     with left:
         st.markdown(f"<div class='ff-hero'>{mascot_svg(150, t('app.name', lang))}"
-                    f"<div><h1 class='ff-hero-name'>{t('app.name', lang)}</h1>"
+                    f"<div><h1 class='ff-hero-name'>{name_lines}</h1>"
                     f"<div class='ff-hero-tagline'>{t('welcome.tagline', lang)}</div></div></div>",
                     unsafe_allow_html=True)
         st.markdown(t("welcome.subtitle", lang))
@@ -45,15 +48,15 @@ def _page() -> None:
         with st.container(key="ffcard-enter"):
             st.subheader(t("welcome.enter_title", lang))
             st.write(t("welcome.enter_text", lang))
-            start, watch = st.columns(2)
-            if start.button(t("welcome.start_demo", lang), type="primary", key="start_demo", width="stretch"):
+            # One button per row at full width, so no label is ever cut ("Watch demo · ≈ 60 s" in EN and ES)
+            if st.button(t("welcome.start_demo", lang), type="primary", key="start_demo", width="stretch"):
                 result = demo.load_demo_portfolio(store)
                 if result.ok:
                     st.switch_page(chrome.PAGE_PATHS["dashboard"])
                 else:
                     st.error(result.error)
-            if watch.button(f"{t('tour.watch', lang)} · {t('tour.label', lang)}", key="watch_demo",
-                            width="stretch"):
+            if st.button(f"{t('tour.watch', lang)} · {t('tour.label', lang)}", key="watch_demo",
+                         width="stretch"):
                 if chrome.start_tour(store):                  # optional, manual guided demo
                     st.switch_page(chrome.PAGE_PATHS["dashboard"])
                 else:

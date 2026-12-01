@@ -147,8 +147,14 @@ div[class*="st-key-ffcard-"] {{ margin-bottom: {CARD_GAP_PX}px; gap: 0.6rem; }}
 .ff-tip {{ display: flex; align-items: center; gap: 12px; }}
 .ff-ghostrow {{ display: flex; align-items: center; gap: 12px; margin: 0.25rem 0 0.75rem 0; }}
 .ff-mascot {{ flex: 0 0 auto; }}
-.ff-hero {{ display: flex; align-items: center; gap: 24px; margin-bottom: 0.75rem; }}
-.ff-hero-name {{ margin: 0; font-size: 2.6rem; line-height: 1.1; }}
+.ff-hero {{ display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-bottom: 0.75rem; }}
+.ff-hero > div {{ flex: 1 1 15rem; min-width: 0; }}
+/* Never break inside a word: "Frankenstein" and "Fiscal" are two lines, and the size shrinks with the width */
+.ff-hero .ff-hero-name {{ margin: 0; font-size: clamp(1.45rem, 1.1rem + 1.6vw, 2.6rem); line-height: 1.1;
+  word-break: normal; overflow-wrap: normal; hyphens: none; white-space: normal; }}
+.ff-hero .ff-hero-name span {{ display: block; white-space: nowrap; }}
+div[class*="st-key-ffcard-enter"] .stButton button {{ white-space: normal; height: auto; min-height: 2.6rem; }}
+div[class*="st-key-ffcard-enter"] .stButton button p {{ white-space: normal; overflow: visible; text-overflow: clip; }}
 .ff-hero-tagline {{ color: {p["accent"]}; font-size: 1.25rem; font-weight: 600; margin-top: 6px; }}
 div[class*="st-key-ffcard-module-"] {{ min-height: 11rem; }}
 .ff-badges {{ display: flex; flex-wrap: wrap; gap: 8px; margin: -0.35rem 0 0.9rem 0; }}

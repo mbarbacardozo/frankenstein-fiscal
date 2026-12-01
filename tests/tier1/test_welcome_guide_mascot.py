@@ -219,3 +219,30 @@ def test_theme_has_no_new_hex_colors_outside_the_palette_in_app():
             continue
         text = path.read_text(encoding="utf-8")
         assert not re.search(r"#[0-9A-Fa-f]{6}\b", text), path.name
+
+
+# --- welcome page visual fixes -------------------------------------------------------------------------------------------
+
+def test_the_title_is_one_word_per_line_and_never_breaks_inside_a_word():
+    for lang in ("en", "es"):
+        at = _run("welcome", lang)
+        hero = next(m.value for m in at.markdown if "ff-hero-name" in m.value and "<h1" in m.value)
+        assert "<span>Frankenstein</span><span>Fiscal</span>" in hero
+    css = theme.css()
+    rule = css[css.index(".ff-hero .ff-hero-name"):].split("}")[0]
+    assert "word-break: normal" in rule and "overflow-wrap: normal" in rule and "hyphens: none" in rule
+    assert "clamp(" in rule                                              # the size shrinks with the width
+    assert "white-space: nowrap" in css[css.index(".ff-hero .ff-hero-name span"):].split("}")[0]
+    assert "flex-wrap: wrap" in css[css.index(".ff-hero {"):].split("}")[0]   # the mascot wraps above on narrow screens
+
+
+@pytest.mark.parametrize("lang,label", (("en", "Watch demo · ≈ 60 s"), ("es", "Ver demo · ≈ 60 s")))
+def test_the_demo_buttons_have_a_full_row_and_wrap_instead_of_truncating(lang, label):
+    at = _run("welcome", lang)
+    assert label in [b.label for b in at.button]
+    css = theme.css()
+    rule = css[css.index('div[class*="st-key-ffcard-enter"] .stButton button {'):].split("}")[0]
+    assert "white-space: normal" in rule and "height: auto" in rule
+    # the buttons sit directly in the card, not in a two-column row
+    card_columns = [c for c in at.columns if any(getattr(b, "key", "") in ("start_demo", "watch_demo") for b in c.children.values())]
+    assert not card_columns

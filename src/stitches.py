@@ -65,6 +65,8 @@ PAGE_TECH: dict[str, tuple[str, ...]] = {
     "stitches": ("streamlit", "graphviz"),
 }
 
+NODE_FONT_PT = 18       # large enough to read on a laptop; the diagram runs top to bottom, so it stays narrow
+EDGE_FONT_PT = 15
 _PROVIDER_NAMES = {"gemini": "Gemini", "bedrock": "Amazon Bedrock"}
 
 
@@ -127,10 +129,10 @@ def to_dot(lang: str, colors: Mapping[str, str]) -> str:
     accent and background. Every part and every arrow label is written in the selected language."""
     lines = [
         "digraph stitches {",
-        f'  graph [rankdir=LR, bgcolor="transparent", pad="0.2", nodesep="0.5", ranksep="0.9"];',
+        f'  graph [rankdir=TB, bgcolor="transparent", pad="0.3", nodesep="0.7", ranksep="0.9"];',
         f'  node [shape=box, style="rounded,filled", fillcolor="{colors["surface"]}", color="{colors["border"]}", '
-        f'fontcolor="{colors["text"]}", fontname="Helvetica", fontsize="12", penwidth="1.6", margin="0.2,0.12"];',
-        f'  edge [color="{colors["accent"]}", fontcolor="{colors["text"]}", fontname="Helvetica", fontsize="10", '
+        f'fontcolor="{colors["text"]}", fontname="Helvetica", fontsize="{NODE_FONT_PT}", penwidth="1.8", margin="0.3,0.18"];',
+        f'  edge [color="{colors["accent"]}", fontcolor="{colors["text"]}", fontname="Helvetica", fontsize="{EDGE_FONT_PT}", '
         f'penwidth="1.4"];',
     ]
     for part in PARTS:
