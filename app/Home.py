@@ -45,12 +45,19 @@ def _page() -> None:
         with st.container(key="ffcard-enter"):
             st.subheader(t("welcome.enter_title", lang))
             st.write(t("welcome.enter_text", lang))
-            if st.button(t("welcome.start_demo", lang), type="primary", key="start_demo", width="stretch"):
+            start, watch = st.columns(2)
+            if start.button(t("welcome.start_demo", lang), type="primary", key="start_demo", width="stretch"):
                 result = demo.load_demo_portfolio(store)
                 if result.ok:
                     st.switch_page(chrome.PAGE_PATHS["dashboard"])
                 else:
                     st.error(result.error)
+            if watch.button(f"{t('tour.watch', lang)} · {t('tour.label', lang)}", key="watch_demo",
+                            width="stretch"):
+                if chrome.start_tour(store):                  # optional, manual guided demo
+                    st.switch_page(chrome.PAGE_PATHS["dashboard"])
+                else:
+                    st.error(t("tour.no_demo", lang))
             st.caption(t("welcome.note", lang))
     st.subheader(t("welcome.modules_title", lang))
     for start in range(0, len(MODULES), 3):

@@ -38,6 +38,7 @@ NAV_ITEMS: tuple[NavItem, ...] = (
     NavItem("progress_report", "pages/5_Progress_Report.py", ":material/edit_note:"),
     NavItem("site_report", "pages/6_Site_Report.py", ":material/description:"),
     NavItem("evm_guide", "pages/7_EVM_Guide.py", ":material/menu_book:"),
+    NavItem("stitches", "pages/8_The_Stitches.py", ":material/account_tree:"),
 )
 assert tuple(i.page_key for i in NAV_ITEMS) == PAGE_KEYS
 PAGE_PATHS: dict[str, str] = {i.page_key: i.path for i in NAV_ITEMS}
@@ -175,6 +176,59 @@ def fiscal_fantasma(page_key: str, lang: str) -> None:
 def _escape(text: str) -> str:
     import html
     return html.escape(text, quote=True)
+def start_tour(store) -> bool:
+    """Load the demo portfolio and open step 1 of the guided demo. False when the demo cannot be loaded."""
+    from src import demo, portfolio, tour
+    if not demo.load_demo_portfolio(store).ok:
+        return False
+    steps = tour.tour_steps(portfolio.portfolio_rows(store))
+    st.session_state[tour.STATE_KEY] = tour.advance(None, "start", steps)
+    return True
+def _go_to_step(step) -> None:
+    if step.project_id:
+        st.session_state["selected_project"] = step.project_id
+    st.switch_page(PAGE_PATHS[step.page_key])
+def tour_banner(page_key: str, lang: str) -> None:
+    """Banner of the guided demo (Req 38): only while a tour is active and only on the page of its step.
+    The tour is manual: it moves on Back, Next and Exit and never on a timer."""
+    from app.session import current_store
+    from src import portfolio, tour
+    state = st.session_state.get(tour.STATE_KEY)
+    if state is None:
+        return
+    rows = portfolio.portfolio_rows(current_store())
+    steps = tour.tour_steps(rows)
+    step = tour.current_step(state, steps)
+    if step is None or not rows:
+        st.session_state.pop(tour.STATE_KEY, None)
+        return
+    if step.page_key != page_key:
+        return
+    with st.container(key="ffcard-tour"):
+        st.markdown(f"**{t('tour.label', lang)} · {t('tour.step_of', lang, n=step.index, total=len(steps))}**")
+        st.markdown(tour.banner_text(step, rows, lang))
+        back, nxt, leave = st.columns(3)
+        last = step.index == len(steps)
+        if back.button(t("tour.back", lang), key="tour_back", disabled=step.index == 1, width="stretch"):
+            st.session_state[tour.STATE_KEY] = tour.advance(state, "back", steps)
+            _go_to_step(steps[step.index - 2])
+        if nxt.button(t("tour.finish" if last else "tour.next", lang), key="tour_next", type="primary",
+                      width="stretch"):
+            new = tour.advance(state, "next", steps)
+            if new is None:
+                st.session_state.pop(tour.STATE_KEY, None)
+                st.rerun()
+            st.session_state[tour.STATE_KEY] = new
+            _go_to_step(steps[step.index])
+        if leave.button(t("tour.exit", lang), key="tour_exit", width="stretch"):
+            st.session_state.pop(tour.STATE_KEY, None)
+            st.rerun()
+def tech_badge(page_key: str, lang: str) -> None:
+    """Small pills under the title that name the technologies behind this page (Req 37.5)."""
+    from src import stitches
+    pills = "".join(f"<span class='ff-badge'>{_escape(label)}</span>" for label in stitches.page_badges(page_key, lang))
+    if pills:
+        st.markdown(f"<div class='ff-badges'>{pills}</div>", unsafe_allow_html=True)
 def page_setup(page_key: str, show_title: bool = True) -> str:
     """First call of every page: config, theme, sidebar, title and ghost tip. Returns the language."""
     lang = get_lang()
@@ -185,7 +239,11 @@ def page_setup(page_key: str, show_title: bool = True) -> str:
     header(lang, page_key)
     if show_title:
         st.title(t(f"nav.{page_key}", lang))
+        tech_badge(page_key, lang)
         fiscal_fantasma(page_key, lang)
+    else:
+        tech_badge(page_key, lang)
+    tour_banner(page_key, lang)
     st.session_state[PAGE_KEY_STATE] = page_key      # the floating mascot is drawn last, in `footer`
     return lang
 def footer(lang: str) -> None:

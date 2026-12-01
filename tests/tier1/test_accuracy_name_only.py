@@ -96,9 +96,9 @@ def _readme_pair(label):
     text = README.read_text(encoding="utf-8")
     block = text[text.index("<!-- ACCURACY:START -->"):text.index("<!-- ACCURACY:END -->")]
     m = re.search(re.escape(label) + r"[^\n]*\n- Top1 accuracy: ([\d.]+)%\n"
-                  r"- Top3 accuracy: ([\d.]+)% \(target (\d+)%", block)
+                  r"- Top3 accuracy: ([\d.]+)%(?: \(target (\d+)%)?", block)
     assert m, f"README accuracy block has no '{label}' pair"
-    return float(m.group(1)), float(m.group(2)), int(m.group(3))
+    return float(m.group(1)), float(m.group(2)), int(m.group(3)) if m.group(3) else None
 
 
 def test_name_only_texts_are_the_normalized_names(recomputed):
@@ -124,10 +124,10 @@ def test_accuracy_json_name_only_matches_recomputation(recomputed):
 
 def test_readme_states_both_labeled_pairs_with_the_target(recomputed):
     acc = _accuracy_json()
-    top1, top3, target = _readme_pair("Name only")
+    top1, top3, target = _readme_pair("Baseline (comparison)")      # the name-only pair, labelled as a baseline
     assert top1 == round(recomputed["top1"] * 100, 1)
     assert top3 == round(recomputed["top3"] * 100, 1)
-    assert target == round(config.TOP3_ACCURACY_TARGET * 100)
+    assert target is None                                           # no target and no pass or fail on the baseline
     m_top1, m_top3, m_target = _readme_pair("Name plus scope")
     assert m_top1 == round(acc["top1"] * 100, 1)
     assert m_top3 == round(acc["top3"] * 100, 1)

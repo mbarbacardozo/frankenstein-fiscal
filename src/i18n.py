@@ -14,7 +14,7 @@ LANGS: tuple[str, ...] = ("en", "es")
 # Page keys, in menu order (Req 28.3). Pages 4 to 6 are built in Tier 2.
 PAGE_KEYS: tuple[str, ...] = (
     "welcome", "dashboard", "project_upload", "semantic_match", "evm_control",
-    "visual_inspection", "progress_report", "site_report", "evm_guide",
+    "visual_inspection", "progress_report", "site_report", "evm_guide", "stitches",
 )
 # Each entry: key -> {"en": ..., "es": ...}. Page-specific groups are added by the
 # `_add` calls below, one block per area, so every key has both languages.
@@ -1210,4 +1210,112 @@ _add({
     "fact.reported": ("reported", "reportado"),
     "fact.visible": ("visible", "visible"),
     "fact.unmatched_count": ("Unmatched cost items", "Partidas sin asignar"),
+})
+_add({
+    "mt.baseline": ("Baseline (comparison).", "Línea base (comparación)."),
+})
+_add({
+    "nav.stitches": ("The Stitches", "Las Costuras"),
+    "tip.stitches": (
+        "Here is how the monster is sewn together: every part, and the data that crosses each stitch.",
+        "Así está cosido el monstruo: cada pieza y los datos que cruzan cada costura."),
+    "mascot.tip.stitches": (
+        "Click a part to see it working. Each stitch carries one kind of data.",
+        "Abre una pieza para verla trabajar. Cada costura lleva un tipo de datos."),
+    "stitch.intro": (
+        "Frankenstein Fiscal stitches together technologies that rarely live together: language models for text and "
+        "photos, semantic search, earned value math and a web interface. The arrows show what data crosses each stitch.",
+        "Frankenstein Fiscal cose tecnologías que rara vez conviven: modelos de lenguaje para texto y fotos, búsqueda "
+        "semántica, matemática de valor ganado y una interfaz web. Las flechas muestran qué datos cruzan cada costura."),
+    "stitch.rule": (
+        "The LLM never computes a number. It receives metrics calculated by tested Python and only writes the words.",
+        "El LLM nunca calcula un número. Recibe métricas calculadas por Python probado y solo escribe el texto."),
+    "stitch.parts_title": ("The parts", "Las piezas"),
+    "stitch.tech_label": ("Technology", "Tecnología"),
+    "stitch.see_it": ("See it in", "Verlo en"),
+    "stitch.diagram_title": ("How the data flows", "Cómo fluyen los datos"),
+    # --- parts ---
+    "stitch.part.inputs.name": ("Files and photos", "Archivos y fotos"),
+    "stitch.part.inputs.desc": (
+        "WBS schedule, CBS budget, change orders, weekly snapshots and field photos enter here.",
+        "Aquí entran el cronograma WBS, el presupuesto CBS, las órdenes de cambio, los cortes semanales y las fotos."),
+    "stitch.part.data_store.name": ("Session data store", "Almacén de datos de la sesión"),
+    "stitch.part.data_store.desc": (
+        "One private in-memory database per visitor holds projects, matches, reports and photo checks.",
+        "Una base de datos privada en memoria por visitante guarda proyectos, matches, reportes y revisiones de fotos."),
+    "stitch.part.nlp_match.name": ("Semantic match (NLP)", "Match semántico (NLP)"),
+    "stitch.part.nlp_match.desc": (
+        "Matches each cost item to a work package by meaning and shows the top three candidates with a score.",
+        "Asigna cada partida a un paquete de trabajo por significado y muestra los tres mejores candidatos con su puntaje."),
+    "stitch.part.evm_engine.name": ("EVM engine", "Motor EVM"),
+    "stitch.part.evm_engine.desc": (
+        "Calculates PV, EV, AC, CPI, SPI, EAC, the state and the variance alert of every project.",
+        "Calcula PV, EV, AC, CPI, SPI, EAC, el estado y la alerta de variación de cada proyecto."),
+    "stitch.part.vision.name": ("Visual inspection", "Inspección visual"),
+    "stitch.part.vision.desc": (
+        "Compares a field photo with the reported progress and flags the discrepancy for a human inspector.",
+        "Compara una foto de campo con el avance reportado y marca la discrepancia para un inspector humano."),
+    "stitch.part.llm_reports.name": ("LLM reports", "Reportes con LLM"),
+    "stitch.part.llm_reports.desc": (
+        "Writes the diagnosis and the site report from computed numbers; a validator rejects any other number.",
+        "Escribe el diagnóstico y el reporte de obra con números calculados; un validador rechaza cualquier otro número."),
+    "stitch.part.streamlit_ui.name": ("Streamlit interface", "Interfaz Streamlit"),
+    "stitch.part.streamlit_ui.desc": (
+        "Dashboard, charts, alerts and downloads in English and Spanish.",
+        "Panel, gráficos, alertas y descargas en inglés y español."),
+    # --- technology of each part (diagram and cards) ---
+    "stitch.tech.files": ("CSV and Excel (openpyxl)", "CSV y Excel (openpyxl)"),
+    "stitch.tech.sqlite": ("SQLite in memory", "SQLite en memoria"),
+    "stitch.tech.nlp": ("sentence-transformers ({embedding_model}) + cosine similarity",
+                        "sentence-transformers ({embedding_model}) + similitud coseno"),
+    "stitch.tech.evm": ("Python, tested with Hypothesis", "Python, probado con Hypothesis"),
+    "stitch.tech.vision": ("Vision LLM: {provider}, {vision_model}", "LLM de visión: {provider}, {vision_model}"),
+    "stitch.tech.llm": ("Text LLM: {provider}, {text_model}", "LLM de texto: {provider}, {text_model}"),
+    "stitch.tech.streamlit": ("Streamlit + Plotly", "Streamlit + Plotly"),
+    "stitch.tech.graphviz": ("Graphviz", "Graphviz"),
+    # --- page badges: short, no numbers ---
+    "badge.files": ("CSV and Excel", "CSV y Excel"),
+    "badge.sqlite": ("SQLite per session", "SQLite por sesión"),
+    "badge.nlp": ("Sentence embeddings + cosine similarity", "Embeddings de oraciones + similitud coseno"),
+    "badge.evm": ("Python EVM engine", "Motor EVM en Python"),
+    "badge.vision": ("Vision LLM ({provider})", "LLM de visión ({provider})"),
+    "badge.llm": ("LLM ({provider})", "LLM ({provider})"),
+    "badge.streamlit": ("Streamlit + Plotly", "Streamlit + Plotly"),
+    "badge.graphviz": ("Graphviz", "Graphviz"),
+    # --- arrows: the data each stitch carries ---
+    "stitch.flow.files_to_store": ("WBS, CBS, change orders, snapshots", "WBS, CBS, órdenes de cambio, cortes"),
+    "stitch.flow.store_to_nlp": ("cost items and packages", "partidas y paquetes"),
+    "stitch.flow.nlp_to_store": ("top-3 match and score", "match top-3 y puntaje"),
+    "stitch.flow.store_to_evm": ("budget, matches, progress", "presupuesto, matches, avance"),
+    "stitch.flow.photos_to_vision": ("photos and reported %", "fotos y % reportado"),
+    "stitch.flow.vision_to_reports": ("photo discrepancy", "discrepancia de foto"),
+    "stitch.flow.evm_to_reports": ("computed metrics", "métricas calculadas"),
+    "stitch.flow.evm_to_ui": ("states, alerts, charts", "estados, alertas, gráficos"),
+    "stitch.flow.reports_to_ui": ("diagnosis and site report", "diagnóstico y reporte de obra"),
+})
+_add({
+    "tour.watch": ("Watch demo", "Ver demo"),
+    "tour.label": ("≈ 60 s", "≈ 60 s"),
+    "tour.step_of": ("Step {n} of {total}", "Paso {n} de {total}"),
+    "tour.back": ("Back", "Atrás"),
+    "tour.next": ("Next", "Siguiente"),
+    "tour.finish": ("Finish", "Terminar"),
+    "tour.exit": ("Exit tour", "Salir del recorrido"),
+    "tour.step_1": (
+        "Dashboard: {projects} projects, {critical} of them Critical. The KPI bar and the board show the portfolio.",
+        "Panel: {projects} proyectos, {critical} en estado Crítico. La barra de KPI y el tablero muestran el portafolio."),
+    "tour.step_2": (
+        "Alerts: {project} is {level}. Read why, and the action the platform recommends.",
+        "Alertas: {project} está en {level}. Lee el motivo y la acción que recomienda la plataforma."),
+    "tour.step_3": (
+        "Match: each cost item finds its work package by meaning, with a score. Weak matches wait for a person.",
+        "Match: cada partida encuentra su paquete de trabajo por significado, con un puntaje. Las dudosas esperan a una persona."),
+    "tour.step_4": (
+        "Report: the site report of {project} is written from the computed numbers and downloads in one click.",
+        "Reporte: el reporte de obra de {project} se escribe con los números calculados y se descarga con un clic."),
+})
+_add({
+    "tour.no_demo": (
+        "The demo data could not be loaded. Run `python scripts/generate_synthetic.py` and try again.",
+        "No se pudieron cargar los datos demo. Ejecuta `python scripts/generate_synthetic.py` y vuelve a intentar."),
 })

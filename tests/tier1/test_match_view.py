@@ -129,9 +129,22 @@ def test_page_shows_top3_column_and_accuracy_panel():
     assert "Name plus scope description" in " ".join(m.value for m in at.markdown)
     assert "Name only" in " ".join(m.value for m in at.markdown)
     assert "85%" in captions
-    # The name-only figure sits below the target in the shipped cache and is still shown.
-    assert (acc["name_only_top3"] < 0.85) == ("Top-3 is below the 85% target." in captions)
+    # The main pair keeps its pass or fail wording; the name-only pair is a baseline for comparison.
+    assert (acc["top3"] < 0.85) == ("Top-3 is below the 85% target." in captions)
+    assert captions.count("Top-3 meets the 85% target.") + captions.count("Top-3 is below the 85% target.") == 1
+    assert "Baseline (comparison)." in captions and "NOT met" not in captions
     assert "Top-3 candidates" in wide_tables(at)[0][0]
+
+
+def test_baseline_label_is_translated():
+    at = AppTest.from_file(PAGE, default_timeout=60)
+    at.session_state["lang"] = "es"
+    at.run()
+    store, _ = db.get_store(at.session_state["session_id"])
+    demo.load_demo_portfolio(store)
+    at.run()
+    captions = " ".join(c.value for c in at.caption)
+    assert "Línea base (comparación)." in captions and "Baseline" not in captions
 
 
 def test_page_shows_top3_column_for_reassign_order():

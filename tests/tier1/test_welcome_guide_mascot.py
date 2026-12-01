@@ -19,6 +19,7 @@ PAGE_FILES = {
     "progress_report": APP / "pages" / "5_Progress_Report.py",
     "site_report": APP / "pages" / "6_Site_Report.py",
     "evm_guide": APP / "pages" / "7_EVM_Guide.py",
+    "stitches": APP / "pages" / "8_The_Stitches.py",
 }
 
 
@@ -72,7 +73,7 @@ def test_welcome_shows_the_six_module_cards_and_the_full_menu():
     side = " ".join(m.value for m in at.sidebar.markdown) + " " + " ".join(
         str(x.proto) for x in at.sidebar.get("page_link"))
     for name in ("Welcome", "Dashboard", "Project Upload", "Semantic Match", "EVM Control", "Visual Inspection",
-                 "Progress Report", "Site Report", "EVM Guide"):
+                 "Progress Report", "Site Report", "EVM Guide", "The Stitches"):
         assert name in side, name                                # the whole menu is visible from the first second
     assert len(at.get("page_link")) >= 6                         # one link per module card
 
@@ -87,14 +88,14 @@ def test_start_demo_is_an_optional_shortcut_that_loads_the_demo():
 
 @pytest.mark.parametrize("page", list(PAGE_FILES))
 def test_every_page_opens_directly_without_the_welcome_page(page):
-    at = _run(page, demo_loaded=page not in ("welcome", "evm_guide"))
+    at = _run(page, demo_loaded=page not in ("welcome", "evm_guide", "stitches"))
     assert not at.exception, page
     assert not at.error, page
 
 
 def test_pages_are_reachable_by_their_english_url_names():
     names = sorted(p.stem.split("_", 1)[1] for p in (APP / "pages").glob("*.py"))
-    assert "EVM_Control" in names and "Dashboard" in names and "EVM_Guide" in names
+    assert "EVM_Control" in names and "Dashboard" in names and "EVM_Guide" in names and "The_Stitches" in names
 
 
 # --- Dashboard, EVM Control: KPI bar and alerts ------------------------------------------------------------

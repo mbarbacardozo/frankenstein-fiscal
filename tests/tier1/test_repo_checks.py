@@ -129,3 +129,21 @@ def test_tier1_suite_passes_with_credentials_unset_and_sockets_blocked():
         tail += "\n--- details ---\n" + "\n".join(
             l for l in lines if "HealthCheck" in l or "Unsatisfiable" in l or l.startswith(("E  ", "FAILED")))[:6000]
     assert done.returncode == 0, f"offline Tier 1 run failed:\n{tail}"
+# --- the .kiro folder is part of the repository (Req 39.4) ----------------------------------------------------------------
+KIRO_FILES = (
+    [f".kiro/specs/frankenstein-fiscal-platform/{n}" for n in ("requirements.md", "design.md", "tasks.md")]
+    + [f".kiro/steering/{n}" for n in ("domain-oilgas-evm.md", "product.md", "structure.md", "tech.md")]
+    + [f".kiro/hooks/{n}" for n in ("i18n-guard.kiro.hook", "secrets-guard.kiro.hook")])
+@needs_git
+def test_kiro_folder_is_tracked_and_not_ignored():
+    """Judges must see the specs, steering files and hooks: none of them may be git-ignored, and each must be
+    part of what a commit holds (tracked, or new and not ignored)."""
+    assert _git("check-ignore", "-q", ".kiro").returncode != 0, ".kiro/ is ignored"
+    candidates = {p.relative_to(ROOT).as_posix() for p in _candidate_files()}
+    for path in KIRO_FILES:
+        assert (ROOT / path).is_file(), f"{path} is missing"
+        assert _git("check-ignore", "-q", path).returncode != 0, f"{path} is git-ignored"
+        assert path in candidates, f"{path} would not be committed"
+    ignored = [line for line in (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
+               if re.match(r"^\s*/?\.kiro(/|\s*$)", line)]
+    assert not ignored, f".gitignore lists .kiro: {ignored}"

@@ -32,10 +32,20 @@ def test_the_block_equals_what_the_cache_script_would_write():
     gen = _script()
     date_text = re.search(r"Last cache run: (\d{4}-\d{2}-\d{2})", _block()).group(1)
     assert _block() == gen.readme_block(_report(), date_text)
-def test_a_target_not_met_is_reported_as_not_met():
+def test_a_main_pair_below_the_target_is_reported_as_not_met():
     block = _block()
     rep = _report()
-    assert ("NOT met" in block) == (not rep.name_only_meets_target or not rep.meets_target)
+    assert ("NOT met" in block) == (not rep.meets_target)
+
+
+def test_the_name_only_pair_is_a_baseline_comparison_never_a_pass_or_fail():
+    """Decision of 2026-12-01 (Req 4.17, 4.20): label it, keep the measured values, no pass or fail wording."""
+    block = _block()
+    rep = _report()
+    baseline = block[block.index("Baseline (comparison)"):]
+    assert f"{rep.name_only_top1 * 100:.1f}%" in baseline and f"{rep.name_only_top3 * 100:.1f}%" in baseline
+    assert "NOT met" not in baseline and "met)" not in baseline and "target" not in baseline.split("Last cache run")[0]
+    assert "NOT met" not in README.split("## File schemas")[0].split("## Matcher accuracy")[1]
 def test_the_cache_script_rewrites_only_the_block_and_keeps_the_sections_after_it(tmp_path, monkeypatch):
     gen = _script()
     copy = tmp_path / "README.md"

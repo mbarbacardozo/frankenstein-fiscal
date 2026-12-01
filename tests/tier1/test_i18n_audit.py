@@ -160,7 +160,7 @@ def test_the_output_cache_has_no_untranslated_text():
 
 PAGES = ("Home.py", "pages/0_Dashboard.py", "pages/1_Project_Upload.py", "pages/2_Semantic_Match.py",
          "pages/3_EVM_Control.py", "pages/4_Visual_Inspection.py", "pages/5_Progress_Report.py",
-         "pages/6_Site_Report.py", "pages/7_EVM_Guide.py")
+         "pages/6_Site_Report.py", "pages/7_EVM_Guide.py", "pages/8_The_Stitches.py")
 _TAG = re.compile(r"<[^>]+>")
 
 

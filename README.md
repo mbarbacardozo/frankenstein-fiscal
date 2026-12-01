@@ -18,11 +18,49 @@ In a capital project portfolio, cost (CBS) and progress (WBS) live in different 
 | Image → decision | Vision LLM | Field photo vs reported progress |
 | Diagnosis | LLM (quotes computed numbers only) | Why the project is Alive, Zombie or Flatline |
 
-## How Kiro was used
-- **Steering:** `.kiro/steering/` holds product, O&G/EVM domain rules, tech and structure.
-- **Specs:** `.kiro/specs/` requirements → design → tasks, executed task by task.
-- **Hooks:** `.kiro/hooks/` holds an i18n guard (missing EN/ES keys) and a secrets guard (API-key patterns), both run on save.
-- **Journey:** [docs/kiro-journey.md](docs/kiro-journey.md) is an honest account of how Kiro was used and what was hard.
+## Value and market
+**Who uses it:** field inspectors (fiscales) and the project management offices (PMOs) of capital projects in
+energy and infrastructure in Latin America, who manage between 10 and 40 projects at a time.
+
+**The pain:** cost, schedule and field photos live in separate systems. Crossing them by hand is slow, so overruns
+and overstated progress are found after they happen. Frankenstein Fiscal reads the three together: it matches each
+cost item to its work package, measures earned value, checks photos against reported progress, raises a variance
+alert per project and writes the site report.
+
+**The measurable part is the match.** Matching each cost line to the right work package is the step that people
+do by hand. The table compares the two ways of embedding a work package: its name alone (the baseline) and its name
+plus its scope description.
+
+<!-- VALUE:START -->
+| Matching method | Top-3 accuracy |
+| --- | --- |
+| Name plus scope description | 91.5% |
+| Name only (baseline) | 60.5% |
+| Difference | +31.0 points |
+
+Top-3 accuracy is the share of cost items whose correct work package is among the three suggestions. Adding the scope description of each work package moves it from 60.5% to 91.5%, a gain of 31.0 points, measured on 306 synthetic cost items against a known ground truth.
+<!-- VALUE:END -->
+
+All data in this repository is synthetic. These figures come from the Demo_Portfolio, not from real projects.
+
+## How it was built with Kiro
+Frankenstein Fiscal was built spec first with Kiro: requirements, then design, then tasks, executed task by task with
+tests. The numbers below are computed from the repository by `scripts/readme_facts.py`, so they are never typed by
+hand. The full account, including what was hard, is in [docs/kiro-journey.md](docs/kiro-journey.md). The
+[`.kiro/`](.kiro/) folder is part of the repository on purpose.
+
+<!-- KIRO:START -->
+- **Spec** (`.kiro/specs/frankenstein-fiscal-platform/`): 54 requirements in `requirements.md`, 52 correctness properties in `design.md`, and 150 of 222 tasks done in `tasks.md`.
+- **Hooks** (2, in `.kiro/hooks/`):
+  - **i18n guard**: When a file in app/ or src/i18n.py is saved, check that every i18n key used in app/ exists in src/i18n.py with both EN and ES text, and report missing keys.
+  - **secrets guard**: When any file is saved, scan the changed files for API-key patterns (Google AIza..., AWS AKIA... / aws_secret..., private keys) and warn if one is found outside .streamlit/secrets.toml.
+- **Steering** (4 files, in `.kiro/steering/`):
+  - `domain-oilgas-evm.md`: EVM formulas, Alive/Zombie/Flatline thresholds, matching bands and report rules; the LLM never computes a number
+  - `product.md`: scope, the cut rule and the non-negotiables: synthetic data only, every screen works end to end
+  - `structure.md`: logic in `src/`, UI only in `app/`, English by default, colors only in `app/theme.py`
+  - `tech.md`: stack, the 1 GB memory limit, one in-memory database per session, the LLM provider and conventions
+- **Tests**: 956 collected by pytest. Run them with `python -m pytest -q` (no network and no credentials needed).
+<!-- KIRO:END -->
 
 ## Run locally
 ```bash
@@ -112,17 +150,17 @@ Name plus scope (Work_Package name and Scope_Description), 306 Cost_Items:
 - Top1 accuracy: 71.2%
 - Top3 accuracy: 91.5% (target 85%, met)
 
-Name only (Work_Package name, Scope_Description ignored), 306 Cost_Items:
+Baseline (comparison): name only (Work_Package name, Scope_Description ignored), 306 Cost_Items:
 - Top1 accuracy: 40.5%
-- Top3 accuracy: 60.5% (target 85%, NOT met)
+- Top3 accuracy: 60.5%
 
 Last cache run: 2026-11-29
 <!-- ACCURACY:END -->
 
 The figures above are measured by `scripts/generate_caches.py` against the synthetic ground truth and are
 copied here without adjustment. The Match page shows the same numbers while the demo is active. The Top-3
-target is 85 percent. The name-plus-scope figure meets it; the name-only figure does not, and it is reported
-as it is.
+target is 85 percent and applies to the name-plus-scope figure, which meets it. The name-only figure is a
+baseline for comparison: it shows what the scope description adds, and it is reported as measured.
 
 ### If the Top-3 target is not met
 1. Improve the synthetic `scope_description` texts in `scripts/generate_synthetic.py` and the abbreviation list in

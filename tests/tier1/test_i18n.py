@@ -8,9 +8,9 @@ from app import chrome
 from src import i18n
 ROOT = Path(__file__).resolve().parents[2]
 EN_MENU = ["Welcome", "Dashboard", "Project Upload", "Semantic Match", "EVM Control",
-           "Visual Inspection", "Progress Report", "Site Report", "EVM Guide"]
+           "Visual Inspection", "Progress Report", "Site Report", "EVM Guide", "The Stitches"]
 ES_MENU = ["Bienvenida", "Panel", "Carga de proyecto", "Match semántico", "Control EVM",
-           "Inspección visual", "Parte de avance", "Reporte de obra", "Guía EVM"]
+           "Inspección visual", "Parte de avance", "Reporte de obra", "Guía EVM", "Las Costuras"]
 def test_every_key_has_a_non_empty_english_and_spanish_string():
     assert i18n.STRINGS
     for key, entry in i18n.STRINGS.items():
@@ -35,13 +35,13 @@ def test_placeholders_are_filled_and_never_raise():
 def test_duplicate_keys_are_rejected():
     with pytest.raises(ValueError):
         i18n._add({"nav.dashboard": ("a", "b")})
-def test_nav_items_cover_the_nine_pages_in_order_with_icons():
+def test_nav_items_cover_the_ten_pages_in_order_with_icons():
     assert [i.page_key for i in chrome.NAV_ITEMS] == list(i18n.PAGE_KEYS)
     assert all(i.icon.startswith(":material/") for i in chrome.NAV_ITEMS)
 def test_tier1_pages_exist_and_have_english_file_names():
     names = {i.path for i in chrome.visible_nav_items()}
     assert {"Home.py", "pages/0_Dashboard.py", "pages/1_Project_Upload.py", "pages/2_Semantic_Match.py",
-            "pages/3_EVM_Control.py", "pages/7_EVM_Guide.py"} <= names
+            "pages/3_EVM_Control.py", "pages/7_EVM_Guide.py", "pages/8_The_Stitches.py"} <= names
     for item in chrome.visible_nav_items():
         assert chrome.page_exists(item)
     for path in (ROOT / "app" / "pages").glob("*.py"):

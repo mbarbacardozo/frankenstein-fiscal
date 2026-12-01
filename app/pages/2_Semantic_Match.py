@@ -45,7 +45,7 @@ with chrome.page_guard(lang):
                 m_top1.metric(t("mt.top1", lang), f"{top1:.1%}", help=ui.metric_help("top1", lang))
                 m_top3.metric(t("mt.top3", lang), f"{top3:.1%}", help=ui.metric_help("top3", lang))
             notes[0].caption(t("mt.meets" if acc.meets_target else "mt.below", lang, target=target))
-            notes[1].caption(t("mt.meets" if acc.name_only_meets_target else "mt.below", lang, target=target))
+            notes[1].caption(t("mt.baseline", lang))        # a comparison, not a pass or fail (Req 4.20)
     col_p, col_b = st.columns(2)
     project_key = col_p.selectbox(t("common.project", lang),
                                   ["All"] + [p.project_id for p in projects], key="match_project",

@@ -151,6 +151,9 @@ div[class*="st-key-ffcard-"] {{ margin-bottom: {CARD_GAP_PX}px; gap: 0.6rem; }}
 .ff-hero-name {{ margin: 0; font-size: 2.6rem; line-height: 1.1; }}
 .ff-hero-tagline {{ color: {p["accent"]}; font-size: 1.25rem; font-weight: 600; margin-top: 6px; }}
 div[class*="st-key-ffcard-module-"] {{ min-height: 11rem; }}
+.ff-badges {{ display: flex; flex-wrap: wrap; gap: 8px; margin: -0.35rem 0 0.9rem 0; }}
+.ff-badge {{ border: 1px solid {border}; background: {rgba(p["glow"], 0.14)}; color: {p["muted"]};
+  border-radius: 999px; padding: 2px 11px; font-size: 0.78rem; white-space: nowrap; }}
 .ff-footer {{ text-align: center; color: {p["muted"]}; font-size: 0.9rem; margin-top: 3rem;
   padding-top: 1rem; border-top: 1px solid {border}; }}
 /* Board */

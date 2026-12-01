@@ -168,10 +168,10 @@ def readme_block(rep: AccuracyReport, today: str) -> str:
             f"- Top1 accuracy: {rep.top1 * 100:.1f}%\n"
             f"- Top3 accuracy: {rep.top3 * 100:.1f}% ({target}, {status(rep.meets_target)})\n"
             f"\n"
-            f"Name only (Work_Package name, Scope_Description ignored), {rep.n} Cost_Items:\n"
+            f"Baseline (comparison): name only (Work_Package name, Scope_Description ignored), "
+            f"{rep.n} Cost_Items:\n"
             f"- Top1 accuracy: {rep.name_only_top1 * 100:.1f}%\n"
-            f"- Top3 accuracy: {rep.name_only_top3 * 100:.1f}% "
-            f"({target}, {status(rep.name_only_meets_target)})\n"
+            f"- Top3 accuracy: {rep.name_only_top3 * 100:.1f}%\n"
             f"\n"
             f"Last cache run: {today}\n"
             f"{END}")
@@ -205,7 +205,50 @@ def write_readme(rep: AccuracyReport, today: str) -> None:
     README.write_text(text, encoding="utf-8", newline="\n")
 
 
+VALUE_START, VALUE_END = "<!-- VALUE:START -->", "<!-- VALUE:END -->"
+
+
+def value_block(rep: AccuracyReport) -> str:
+    """README "Value and market" block: the two matching methods side by side (a comparison, Req 40.2)."""
+    gain = (rep.top3 - rep.name_only_top3) * 100
+    return (f"{VALUE_START}\n"
+            f"| Matching method | Top-3 accuracy |\n"
+            f"| --- | --- |\n"
+            f"| Name plus scope description | {rep.top3 * 100:.1f}% |\n"
+            f"| Name only (baseline) | {rep.name_only_top3 * 100:.1f}% |\n"
+            f"| Difference | {gain:+.1f} points |\n"
+            f"\n"
+            f"Top-3 accuracy is the share of cost items whose correct work package is among the three suggestions. "
+            f"Adding the scope description of each work package moves it from {rep.name_only_top3 * 100:.1f}% to "
+            f"{rep.top3 * 100:.1f}%, a gain of {gain:.1f} points, measured on {rep.n} synthetic cost items against a "
+            f"known ground truth.\n"
+            f"{VALUE_END}")
+
+
+def write_value(rep: AccuracyReport, path: Path = None) -> None:
+    """Rewrite the block between the VALUE markers; the rest of the README is left as it is."""
+    path = path or README
+    text = path.read_text(encoding="utf-8")
+    if VALUE_START not in text or VALUE_END not in text:
+        raise SystemExit("README has no VALUE block: add the markers under 'Value and market'.")
+    head, rest = text.split(VALUE_START, 1)
+    tail = rest.split(VALUE_END, 1)[1]
+    path.write_text(head + value_block(rep) + tail, encoding="utf-8", newline="\n")
+
+
+def readme_only() -> None:
+    """Rewrite both README blocks from accuracy.json, without loading the Embedding_Model."""
+    rep = AccuracyReport(**json.loads((CACHE_DIR / "accuracy.json").read_text(encoding="utf-8")))
+    text = README.read_text(encoding="utf-8")
+    today = text.split("Last cache run: ", 1)[1][:10] if "Last cache run: " in text else date.today().isoformat()
+    write_readme(rep, today)
+    write_value(rep)
+
+
 def main() -> None:
+    if "--readme-only" in sys.argv:
+        readme_only()
+        return
     wbs, cbs, gt = _read_csv("wbs.csv"), _read_csv("cbs.csv"), _read_csv("ground_truth.csv")
     from sentence_transformers import SentenceTransformer
 

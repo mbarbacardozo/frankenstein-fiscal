@@ -828,44 +828,44 @@ Sequencing notes:
     - Add `--only-failing-audit` to `scripts/generate_output_cache.py` (resumable, rate limited, never edits by hand); run it for diagnoses and site reports; the live generation is run by the owner
     - Add a test that the option selects exactly the entries flagged by `find_untranslated` and keeps provider and model in every entry
     - _Requirements: 36.6, 13.9_
-- [ ] 18. Block 4: Showcase the Frankenstein and the use of Kiro (Tier 3, Requirements 37 to 40)
-  - [ ] 18.1 Implement `src/stitches.py`
+- [x] 18. Block 4: Showcase the Frankenstein and the use of Kiro (Tier 3, Requirements 37 to 40)
+  - [x] 18.1 Implement `src/stitches.py`
     - `PARTS`, `FLOWS`, `PAGE_TECH`, `to_dot(lang, colors)` and `technology_names()` (provider and model read from `src/config.py`); add the `stitch.*` and `badge.*` strings in English and Spanish
     - _Requirements: 37.2, 37.3, 37.5, 37.6_
-  - [ ] 18.2 Write unit tests for the stitches data
+  - [x] 18.2 Write unit tests for the stitches data
     - `tests/tier1/test_stitches.py`: every part and flow has English and Spanish text, every `PAGE_TECH` key is a page of `NAV_ITEMS`, the DOT text contains every part and every flow label, the provider and model names equal the config, no digits in badge texts
     - _Requirements: 37.2, 37.3, 37.6_
-  - [ ] 18.3 Build `app/pages/8_The_Stitches.py`, the menu entry and the badges
+  - [x] 18.3 Build `app/pages/8_The_Stitches.py`, the menu entry and the badges
     - Add the page key `stitches` (menu label "The Stitches" / "Las Costuras"), `st.graphviz_chart(to_dot(lang, PALETTE))`, a card per part with technology and a link to its page; `chrome.tech_badge` under the title of every page; badge CSS in `theme.py`
     - _Requirements: 37.1, 37.2, 37.4, 37.5_
-  - [ ] 18.4 Write page tests for The Stitches and the badges
+  - [x] 18.4 Write page tests for The Stitches and the badges
     - AppTest: the page opens directly by its file without the Welcome page, in both languages, shows the diagram and a card per part; every page of `NAV_ITEMS` shows its badge; the menu test counts the new page; no hex color in `app/` outside `theme.py`
     - _Requirements: 37.1, 37.4, 37.5, 37.6_
-  - [ ] 18.5 Implement `src/tour.py` and the "Watch demo" button
+  - [x] 18.5 Implement `src/tour.py` and the "Watch demo" button
     - Pure `tour_steps`, `advance` and `banner_values`; the Welcome page button loads the demo and opens step 1; `chrome.tour_banner` in `page_setup` with Back, Next and Exit (manual, no timer) and the label "≈ 60 s"; the `tour.step_1` to `tour.step_4` sentences in English and Spanish (at most 140 characters, values taken from the data)
     - _Requirements: 38.1, 38.2, 38.3, 38.4, 38.5, 38.6_
-  - [ ] 18.6 Write property test for the tour state machine
+  - [x] 18.6 Write property test for the tour state machine
     - **Property 50: Tour state machine**
     - **Validates: Requirements 38.3, 38.5, 38.6**
-  - [ ] 18.7 Write tests for the guided demo
+  - [x] 18.7 Write tests for the guided demo
     - `tests/tier1/test_tour.py`: Watch demo loads the ten projects; step 2 targets the first Critical project of the data; each sentence has at most 140 characters in both languages; the "≈ 60 s" label is on the button and on every banner; no timer or auto-advance exists; the banner appears only on the page of the active step; Exit and the end of step 4 clear the state; the Welcome page still has no text input and no gate; a direct URL without a tour shows no banner
     - _Requirements: 38.1, 38.2, 38.3, 38.4, 38.5_
-  - [ ] 18.8 Write `scripts/readme_facts.py` and the README section "How it was built with Kiro"
+  - [x] 18.8 Write `scripts/readme_facts.py` and the README section "How it was built with Kiro"
     - Compute the counts (requirements, properties, tasks done and total, hooks, steering files, tests collected) and write them between `<!-- KIRO:START -->` and `<!-- KIRO:END -->`; add the hook descriptions, the steering summary, the test command and links to `docs/kiro-journey.md` and `.kiro/`
     - _Requirements: 39.1, 39.2, 39.3_
-  - [ ] 18.9 Write tests for the README Kiro section and the `.kiro` folder
+  - [x] 18.9 Write tests for the README Kiro section and the `.kiro` folder
     - `tests/tier1/test_readme_facts.py`: counts computed from a temporary repository; the README block equals the computed block; in `test_repo_checks.py` add a test that no file of `.kiro/` is git-ignored and that its specs, steering files and hooks are tracked (skipped without git)
     - _Requirements: 39.2, 39.4_
-  - [ ] 18.10 Write the README section "Value and market" from the cache figures
+  - [x] 18.10 Write the README section "Value and market" from the cache figures
     - Users, pain, value and the comparison table (Top-3 with scope description, Top-3 name only, difference in points) written between `<!-- VALUE:START -->` and `<!-- VALUE:END -->` by `scripts/generate_caches.py` from `accuracy.json`; statement that the data is synthetic; the "Matcher accuracy" block is not changed
     - _Requirements: 40.1, 40.2, 40.3, 40.4_
-  - [ ] 18.11 Write tests for the Value and market section
+  - [x] 18.11 Write tests for the Value and market section
     - Section holds both percentages and their difference read from `accuracy.json`, contains no "NOT met", mentions the users and the synthetic data; the block equals what the script would write
     - _Requirements: 40.2, 40.3, 40.4_
-  - [ ] 18.12 Label the name-only accuracy pair "Baseline (comparison)"
+  - [x] 18.12 Label the name-only accuracy pair "Baseline (comparison)"
     - Add `mt.baseline` ("Baseline (comparison)" / "Línea base (comparación)") to `src/i18n.py` and use it instead of `mt.meets` and `mt.below` for the name-only pair on `app/pages/2_Semantic_Match.py`; in `scripts/generate_caches.py` write the label instead of "met" or "NOT met" for the name-only lines of the README block (the main pair keeps its wording); regenerate the README block; keep `name_only_meets_target` in `accuracy.json`, the shortfall message of the script and the accuracy test logic unchanged
     - _Requirements: 4.17, 4.19, 4.20_
-  - [ ] 18.13 Update the tests for the baseline wording
+  - [x] 18.13 Update the tests for the baseline wording
     - `tests/tier1/test_accuracy_figures.py`, `test_match_view.py` and `test_readme.py`: the name-only pair shows "Baseline (comparison)" in the page, the README block and both languages, never "NOT met"; the main pair still shows "meets" or "below"; the test that decides whether the name-only value reaches the target is kept and still reports it; the README block equals what the script writes
     - _Requirements: 4.17, 4.20, 40.2_
 - [ ] 19. Block 2: Export with traceability (Tier 3, Requirements 41 to 44)
