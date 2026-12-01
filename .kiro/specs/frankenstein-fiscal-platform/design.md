@@ -17,7 +17,7 @@ The revised requirements (owner decisions on the budget and schedule structure, 
 
 - **CBS is a unit-price bill of quantities (BOQ).** Chapter_Rows (`1.`, `1.1`) and Cost_Items (`1.1.1`) share one table with a row type. A hierarchy validator checks code form, uniqueness, parents, `total = quantity x unit_price` and chapter sums (Req 1.14-1.19). The CBS no longer provides AC.
 - **AC comes from weekly snapshots (A3).** Package AC is the `actual_cost_usd` of the latest Weekly_Snapshot at or before the date. Progress reports have no cost field; the appended snapshot carries forward the previous cost (Req 21.5, 26).
-- **PV is a calendarized S-curve (A1).** Each Cost_Item total is spread over the planned dates of its matched Work_Package with a configurable distribution (`linear` default). Unmatched items spread over the project duration. Chapter_Rows contribute nothing. PV is computed from per-package matched totals in closed form, so a daily series for a project costs one pass over the packages per day.
+- **PV is a calendarized S-curve (A1).** Each Cost_Item total is spread over the planned dates of its matched Work_Package with a configurable distribution (`s_curve` default since 2026-12-01, Req 48; `linear` is still available). Unmatched items spread over the project duration. Chapter_Rows contribute nothing. PV is computed from per-package matched totals in closed form, so a daily series for a project costs one pass over the packages per day.
 - **Change orders act from their date (A7, A8).** BAC_current at date d is BAC_original plus approved Change_Orders dated on or before d. Deductive orders have a negative `amount_usd`. A Change_Order is a step, not a spread: from its date onward its full `amount_usd` counts in PV, so `PV(d) = calendarized_PV(d) + sum(amount of approved Change_Orders with date <= d)` and the curve jumps by the whole amount on that date. No PV_Distribution fraction applies to it. Approved orders dated after the Status_Date and all pending orders have no effect on Status_Date metrics.
 - **One package per Cost_Item, top-3 for review.** The Matcher stores the top-1 assignment and the three best candidates with scores. The candidates only support review and manual reassignment; no amount is split. Many-to-many (one resource line serving several activities, such as a motor grader) is a known limitation and out of scope for this version (A10, steering file `domain-oilgas-evm.md`); realistic semantic scores of 0.4 to 0.65 are shown honestly with score, band and manual reassignment.
 - **Budget-total consistency is a warning (Req 1.22, 1.23).** After a WBS or CBS upload, `io.check_budget_totals` compares CBS_Total (sum of Cost_Item totals) with WBS_Total (sum of package budgets) per project and returns a warning with both totals and the difference when they differ by more than 0.01 USD. It never blocks storage.
@@ -38,7 +38,7 @@ Two further design decisions shape the data and validation layers:
 ```mermaid
 graph TB
     subgraph "app/ (Streamlit UI, Tier 1)"
-        Home["Home.py — Dashboard (Portfolio_Board + Table_View)"]
+        Home["Home.py — Welcome page (never a gate); pages/0_Dashboard.py — Dashboard (KPI bar, Portfolio_Board, Table_View, alert summary)"]
         P1["pages/1_Project_Upload.py"]
         P2["pages/2_Semantic_Match.py"]
         P3["pages/3_EVM_Control.py"]
@@ -494,7 +494,7 @@ def reported_by(profile: Optional[Profile]) -> tuple[str, Optional[str]]: ...   
 ```
 `validate_profile` trims the name, drops control characters, collapses inner spaces, and returns the field names to fix (`"name"`, `"role"`) when invalid. The profile lives only in `st.session_state["profile"]` (a dict of name and role). Nothing is written to the Data_Store except the `reported_by` and `reported_role` text copied into a Progress_Report or Site_Report at save time (Tier 2, in that session's in-memory store). The name never goes into an LLM prompt or an Output_Cache file (Req 29.4, 29.9).
 
-**Profile card and header (Req 29).** `chrome.profile_gate(lang)` is called only by `Home.py`. With no `profile` in the session state it renders the profile card (name input, Role select, "Continue", "Skip as Guest") and calls `st.stop()` after the page header. "Skip as Guest" sets `GUEST` with one click. Other pages never block: `chrome.current_profile()` returns the session profile or `GUEST`. `chrome.header(lang)` renders the initials avatar (a circle drawn with HTML and CSS; the name goes through `html.escape`), "Welcome back, <name>", the Role label and a "Change profile" button that deletes `profile` and reruns.
+**Profile card and header (Req 29).** `chrome.profile_gate(lang)` is called only by the Dashboard (`pages/0_Dashboard.py`, revised 2026-12-01: it never stops the page, Req 47.6). With no `profile` in the session state it renders the profile card (name input, Role select, "Continue", "Skip as Guest") and calls `st.stop()` after the page header. "Skip as Guest" sets `GUEST` with one click. Other pages never block: `chrome.current_profile()` returns the session profile or `GUEST`. `chrome.header(lang)` renders the initials avatar (a circle drawn with HTML and CSS; the name goes through `html.escape`), "Welcome back, <name>", the Role label and a "Change profile" button that deletes `profile` and reruns.
 
 **Palette and CSS (`app/theme.py`, Req 30).** One frozen `PALETTE` dict is the single source of colors:
 
@@ -529,7 +529,7 @@ A unit test computes the WCAG contrast of `text`, `muted` and each state color a
 2. **Dates precedence (Req 3.18).** Planned start and finish are generated stage by stage with `start[i] >= start[i-1]` and `finish[i] >= finish[i-1]`, independent of WBS code order.
 3. **Percent precedence (Req 3.19, 3.20).** Targets are drawn so percent is non-increasing along the stage order. Photo-linked packages (P01, P03, P05, P07) keep `reported_progress` unchanged (Req 3.7, 3.25) and act as fixed inputs; the generator clamps its other draws around them and stops with a message naming project, package and rule if no valid assignment exists.
 4. **BOQ lines (Req 3.15-3.17).** Chapters and sub-chapters with resource lines (hours, days, m3, ton-km) and specialist lines (soldadura, END, prueba hidrostatica for pipelines and flowlines). Quantities and unit prices are scaled so that the sum of Cost_Item totals equals BAC_original within 0.01 USD. Chapter totals are computed bottom-up. Each line is assigned one Work_Package, recorded in the ground truth.
-5. **Snapshots (Req 3.21).** For each package, between 12 and 20 weekly snapshots ending on the Status_Date. `actual_percent` follows a non-decreasing path ending at the package `percent_complete`. `actual_cost_usd` follows a non-decreasing path ending at the target AC, chosen from the package CPI target so the project state is reached by construction. Photo-linked packages use the same path logic with their fixed final percent.
+5. **Snapshots (Req 3.21).** For each package, weekly snapshots from the week of the planned start to the Status_Date (revised 2026-12-01, Req 48), following the planned S-curve of the package. `actual_percent` follows a non-decreasing path ending at the package `percent_complete`. `actual_cost_usd` follows a non-decreasing path ending at the target AC, chosen from the package CPI target so the project state is reached by construction. Photo-linked packages use the same path logic with their fixed final percent.
 6. **Change_Orders (Req 3.22, 3.23).** At least one project with approved orders (including one deductive and one dated after the Status_Date) and one with pending orders. After adding them, the generator recomputes BAC_current and the states with `src/evm.py`; if the Alive >= 1, Zombie >= 3, Flatline >= 2 counts or the P03 Flatline break, it retunes the AC targets deterministically and stops with a message if it cannot satisfy them. Photo values never change.
 
 **`scripts/generate_caches.py` — Embedding_Cache.** Builds embedding texts with `package_embedding_text` and `item_embedding_text` (the same functions as the live Matcher), embeds on CPU, computes top-1 and Top3_Candidates per Cost_Item, bands from `band_for_score`, then `compute_accuracy` against the ground truth. Writes `embeddings.npz`, `matches.json` (one record per Cost_Item with code, score, band and candidates), `accuracy.json` (`n`, `top1`, `top3`, `target`, `meets_target`) and the README accuracy block. Prints the shortfall when `top3 < target`.
@@ -666,6 +666,160 @@ Notes:
 File-level records (not in SQLite, read-only and shared by all sessions, loaded once per process as immutable data): `Embedding_Cache` (`data/synthetic/cache/embeddings.npz`, `matches.json` with one record per Cost_Item holding the top-1 code, score, band and Top3_Candidates, and `accuracy.json` with `n`, `top1`, `top3`, `target`, `meets_target`) and `Output_Cache` (`data/synthetic/cache/diagnoses.json`, `photo_checks.json`, `site_reports.json`), keyed by `project_id` (+ `wbs_code` for photo checks); every entry carries `provider` and `model_id`. `Photo_Metadata_File` (`data/photos/metadata.json`) is a flat list of `{file, source, license, ai_generated, project_id, wbs_code, visible_progress, reported_progress, description}`. Here `visible_progress` is the human expert ground-truth estimate and `reported_progress` is the synthetic contractor report. The Dataset_Generator copies `reported_progress` unchanged into the linked Work_Package `percent_complete` (project ids P01-P10; P01, P03, P05, P07 match the metadata). Each `photo_checks.json` entry stores the real vision model output (AI `visible_progress`, description, `provider`, `model_id`, `discrepancy_flagged`). The cache generation script calls the real vision model and never copies the metadata `visible_progress` into the cache (Req 20.12, 20.14). The inspection page shows the AI Visible_Progress next to the human ground-truth estimate, and the Discrepancy is computed from the AI value against the reported percent.
 
 **Synthetic demo labeling (Req 15.12, 20.15).** While Demo_Mode is active, every page that shows Demo_Portfolio data, and every demo photo check, carries the label "Synthetic demo scenario". The label is an i18n key rendered by a shared helper in `app/chrome.py`.
+
+## Polish pass of 2026-12-01 (built and tested, Requirements 47 to 54)
+
+**Pages and navigation (Req 47).** `chrome.NAV_ITEMS` has nine items in this order: `welcome` (`Home.py`), `dashboard` (`pages/0_Dashboard.py`), the six modules, `evm_guide` (`pages/7_EVM_Guide.py`); Block 4 appends `stitches`. `i18n.PAGE_KEYS` equals the item keys (asserted at import). `Home.py` draws the hero (mascot, name, tagline, subtitle) and the "Enter the haunted portfolio" card in two columns, then six module cards with `st.page_link`; its only action is "Start demo" (`demo.load_demo_portfolio` then `st.switch_page`). `chrome.profile_gate` draws the profile card inside a collapsed `st.expander` and never calls `stop_page`. `chrome.page_setup(page_key, show_title=True)` stores the page key in `st.session_state["_page_key"]`, and `chrome.footer` draws the floating mascot last.
+
+**Baseline-consistent history (Req 48).** `config.PV_DISTRIBUTION = "s_curve"`. In `scripts/generate_synthetic.py`, `build_snapshots(pid, packages, rng)` still consumes the three old draws of the shared `rng` per package so later projects keep their values, and uses a per-package `random.Random(f"{SEED}-{pid}-{wbs_code}-history")` for the new variation. For each weekly date d from the planned start week: `pct(d) = final x fraction_at(d, start, finish) / fraction_at(STATUS_DATE, start, finish)`, multiplied by `1 + wobble` (a bounded random walk, at most 6 percent), monotone and exact on the Status_Date; `cost(d) = ac_cents x (pct / final) ** cost_exp`. When the plan has barely started but work is reported, a short linear ramp is used. The planned side is `pv.project_pv` with the same distribution, so both series use the same dates and method. The generator keeps its CPI/SPI calibration and `INTENDED_STATE` check; the state of every project is printed.
+
+**Variance alerts (Req 50, 51).** `src/alerts.py` (pure): `gap_points(ev, pv, bac)`, `classify_alert(gap, cpi, spi, eac, bac) -> Alert(level, gap_points, reasons, verify_progress)`, `alert_for_metrics(m)`, `reason_texts`, `action_text`, `threshold_values`. Levels: `critical`, `watch`, `verify`, `on_track`, `undetermined`; precedence Critical, Watch, Verify, On track. `portfolio.PortfolioRow` carries `pv` and `alert`; `portfolio.portfolio_kpis(rows)` returns projects, state counts, Critical alerts and BAC total. `chrome.kpi_bar`, `chrome.alert_panel` and `chrome.alert_summary` draw them; the Dashboard shows the summary after the Table_View so the table stays the first data frame.
+
+**EVM Guide (Req 52).** `src/guide.py`: `GUIDE_TERMS`, `GLOSSARY_TO_GUIDE`, `REFERENCES` (exactly three links), `example_values(lang)` (P01 figures from a private store loaded with the bundled demo, cached once per process, formatted), `term_texts`. The texts are `guide.<term>.title/def/formula/read/example` in `src/i18n.py`. The glossary "Read more" buttons set `st.session_state["guide_focus"]` and call `st.switch_page`, so the Session is kept.
+
+**Floating Fiscal Fantasma (Req 53).** `app/mascot.py`: `floating_css()` (fixed bottom-right, `ff-float` animation, `ff-bubble` cycle of 30 seconds, `prefers-reduced-motion` rule, right gutter on `.block-container`), `bubble_html(tip)` and `render_floating(page_key, lang)`, which draws a keyed container (`st-key-ff-float`) with the bubble and an `st.popover` holding the glossary selector, the explanation and the "Read more" button. The mascot icon is the inline SVG as a CSS background of the popover button.
+
+**Guards and polish (Req 54).** `scripts/check_i18n_keys.py` (AST scan of `t("...")` and `metric_help("...")` calls and glossary terms), `scripts/scan_secrets.py` (changed files, skips `.streamlit/secrets.toml` and `.env`), the two hook files in `.kiro/hooks/`, `scripts/vision_accuracy.py`, and the Hypothesis profile in `tests/conftest.py`. The Semantic Match accuracy block builds `st.columns(2)` four times (titles, descriptions, metrics, notes).
+
+## Final Improvements (Tier 3: Blocks 1 to 4)
+
+These changes were added after Tier 1 and Tier 2 worked end to end (SDD Contract checkpoint). They change no EVM number, no state rule and no matching rule. They follow the same layering: pure logic in `src/`, UI only in `app/`, strings in `src/i18n.py` (EN and ES), colors only in `app/theme.py`. The order of work is Block 1, Block 4, Block 2 and, only if time allows, Block 3.
+
+Current page layout used below: `app/Home.py` is the Welcome page (never a gate), `app/pages/0_Dashboard.py` is the portfolio Dashboard, pages 1 to 6 are the six modules, `app/pages/7_EVM_Guide.py` is the EVM Guide, and Block 4 adds `app/pages/8_The_Stitches.py`. The floating Fiscal Fantasma and the sidebar glossary live in `app/mascot.py` and `app/chrome.py`.
+
+```mermaid
+graph LR
+    subgraph "Block 1 Readability"
+        CSS["theme.py: metric label CSS"]
+        WT["chrome.wide_table"]
+        AUD["src/i18n_audit.py find_untranslated"]
+    end
+    subgraph "Block 4 Showcase"
+        ST["src/stitches.py (pure data + DOT)"]
+        STP["pages/8_The_Stitches.py"]
+        BADGE["chrome.tech_badge"]
+        TOUR["src/tour.py (pure steps)"]
+        FACTS["scripts/readme_facts.py"]
+    end
+    subgraph "Block 2 Export"
+        EXP["src/export.py (traceability, xlsx, docx)"]
+        REP["src/report.py (md, html)"]
+        P6["pages/6_Site_Report.py"]
+    end
+    subgraph "Block 3 Chat (optional)"
+        CHAT["src/chat.py (summary, scope, validator)"]
+        MAS["app/mascot.py popover"]
+    end
+    ST --> STP
+    ST --> BADGE
+    TOUR --> Home["Home.py + banner"]
+    REP --> EXP
+    EXP --> P6
+    CHAT --> LLM["src/llm.py"]
+    CHAT --> MAS
+    AUD --> TEST["tests (pages, reports, cache)"]
+```
+
+### Block 1: Readability
+
+**KPI labels (Req 34).** The truncation comes from the Streamlit metric label (`[data-testid="stMetricLabel"]`), which clips with an ellipsis. `app/theme.py` gets one rule for every metric: label font at most 0.8 rem, `white-space: normal`, no `text-overflow`, `line-height: 1.2`, and a `min-height` of two label lines so the values of one row align. The value rule (`[data-testid="stMetricValue"]`, 1.4 rem) is not touched. The two sizes are constants (`METRIC_LABEL_REM`, `METRIC_VALUE_REM`) used by `css()` and by the test. The six KPI labels are shortened where needed so each has at most 28 characters in both languages (`kpi.*` keys), for example "Critical alerts" and "Portfolio BAC".
+
+**Wide tables (Req 35).** `chrome.wide_table(rows, columns, wrap=())` draws a read-only HTML table inside `<div class="ff-table-scroll">` (`overflow-x: auto`), with `white-space: normal; word-break: break-word` on the wrapped columns, `min-width` per column, every cell escaped with `html.escape`, and header and borders from the Palette. It receives already formatted strings, so it never changes a number or a unit (Req 30.7). Sorting and row selection are only needed by the Portfolio Table_View, which keeps `st.dataframe` with `column_config` widths. A scan test reads the `app/` sources with `ast` and fails on any `st.dataframe`, `st.table` or `st.data_editor` call outside the Table_View and the helper.
+
+**Untranslated text (Req 36).** The English phrase in the Spanish Site_Report has two sources: the prompt facts of `report.build_prompt` and `diagnosis.py` use English labels ("Unmatched cost items: 22") and snake_case context keys (`unmatched_total`), which the model copies into Spanish text; and the Output_Cache entries written from those prompts. The fix is in the prompt builders: every fact label comes from `t("report.fact_<name>", language)`, context keys shown to the model are written as natural-language labels in the report language, and the template text uses the same keys.
+
+```python
+# src/i18n_audit.py (pure, no Streamlit)
+ALLOW: frozenset[str]                       # EVM acronyms, USD, Alive/Zombie/Flatline, technology and product names
+EN_MARKERS: tuple[str, ...]                 # English words and phrases that do not occur in Spanish text
+def find_untranslated(text: str, lang: str) -> list[str]: ...    # lang "es": English markers and snake_case tokens; lang "en": Spanish markers
+def audit_strings(strings: Mapping[str, Mapping[str, str]]) -> list[tuple[str, str]]: ...   # (key, problem): es == en not in ALLOW, or markers
+```
+
+`find_untranslated` tokenizes the text, drops the allow-listed terms, URLs and numbers, reports each English marker word run of two or more words as a phrase (a single English word is reported only if it is in the marker list), and reports every snake_case token. The test applies it to four sources: the dictionary, the rendered Spanish text of every page (AppTest with the Demo_Portfolio loaded), the template report and diagnosis in Spanish, and the Spanish Output_Cache. Spanish cache entries that fail are regenerated with `scripts/generate_output_cache.py --section <name> --only-failing-audit` (resumable, rate limited; no hand edits).
+
+### Block 4: Showcase
+
+**The Stitches page (Req 37).** `src/stitches.py` holds the single definition:
+
+```python
+@dataclass(frozen=True)
+class Part:    key: str; tech_key: str; page_key: str            # tech_key -> i18n "stitch.tech.<key>", page_key -> nav key
+@dataclass(frozen=True)
+class Flow:    src: str; dst: str; label_key: str                # label_key -> i18n "stitch.flow.<n>" (the data on the arrow)
+PARTS: tuple[Part, ...] = (nlp_match, evm_engine, vision, llm_reports, data_store, streamlit_ui)
+FLOWS: tuple[Flow, ...] = (...)                                   # CBS+WBS -> match -> data store -> EVM -> LLM; photos -> vision -> EVM discrepancy; ...
+PAGE_TECH: dict[str, tuple[str, ...]]                             # nav key -> tech keys for the badge
+def to_dot(lang: str, colors: Mapping[str, str]) -> str: ...      # Graphviz DOT; colors passed in by the app layer
+def technology_names() -> dict[str, str]: ...                     # provider and model read from src/config.py
+```
+
+`app/pages/8_The_Stitches.py` calls `st.graphviz_chart(to_dot(lang, PALETTE))` (the DOT string is rendered in the browser, so no Python graph dependency is added), then a card per part with the one-line description, the technology and a `st.page_link` to the page where it can be seen. `chrome.tech_badge(page_key, lang)` draws a small pill row under the title in `page_setup` (CSS class `ff-badge` in `theme.py`). A test checks that every `PAGE_TECH` key is a real page, that every part and flow has EN and ES text, and that the provider and model names equal the config.
+
+**Guided demo (Req 38).** `src/tour.py` is a pure state machine:
+
+```python
+@dataclass(frozen=True)
+class TourStep:  index: int; page_key: str; project_id: Optional[str]; text_key: str
+def tour_steps(rows: Sequence[PortfolioRow]) -> tuple[TourStep, ...]    # Dashboard, Alerts (first Critical in Severity_Order), Match, Report
+def advance(state: Optional[dict], action: str, steps) -> Optional[dict]  # "start" | "next" | "back" | "exit"; None = no tour
+def banner_values(step, rows) -> dict[str, str]                           # numbers for the sentence, read from the data
+```
+
+The tour is manual (Req 38.7): it moves only on "Next" and "Back", with no timer and no auto-advance, and each banner shows the label "≈ 60 s". The tour state is `st.session_state["tour"] = {"step": int}`. The Welcome "Watch demo" button loads the demo, calls `advance(None, "start", ...)` and `st.switch_page` to the step page. `chrome.tour_banner(page_key, lang)` is called in `page_setup`; it draws nothing unless the state exists and the step's page equals the current page, so direct URLs are unaffected. The sentences are `tour.step_<n>` i18n keys of at most 140 characters, with placeholders only for values taken from the data (for example the number of Critical projects). The target project of steps 2 and 4 is chosen from the data, never hard-coded.
+
+**README sections (Req 39, 40).** `scripts/readme_facts.py` computes the facts (count of `### Requirement N` headings in `requirements.md`, `### Property N` headings in `design.md`, checked and unchecked boxes in `tasks.md`, files in `.kiro/hooks/` and `.kiro/steering/`, the number of tests from `pytest --collect-only -q`) and rewrites the block between `<!-- KIRO:START -->` and `<!-- KIRO:END -->`, the same technique as the accuracy block (`<!-- ACCURACY:START -->`). A second block between `<!-- VALUE:START -->` and `<!-- VALUE:END -->` is written from `accuracy.json`: a table with Top-3 with scope description, Top-3 name only, and the difference in points. The name-only pair is shown as "Baseline (comparison)" in the accuracy block, the README and the Semantic Match page (new i18n key `mt.baseline`; Req 4.17, 4.20, decision of 2026-12-01); `generate_caches.readme_block` writes that label instead of "met" or "NOT met" for the name-only lines, while the main pair keeps its wording. `accuracy.json` still stores `name_only_meets_target`, the cache script still prints the name-only shortfall, and the accuracy test still computes it, so the logic stays honest and only the user-facing wording changes. The repository check `test_kiro_folder_is_tracked_and_not_ignored` uses `git check-ignore` and `git ls-files` and is skipped when there is no `.git`.
+
+### Block 2: Export with traceability
+
+All four formats are produced from one structured object, not from the Markdown text, so numbers are never parsed back.
+
+```python
+# src/export.py (pure; no Streamlit, no network)
+@dataclass(frozen=True)
+class Traceability:
+    app_name: str; app_version: str; commit: Optional[str]; scope_label: str   # "Project P06 - <name>" or "Portfolio"
+    cutoff_date: date; generated_at: datetime        # tz-aware, America/La_Paz
+    generated_by: str; provider: Optional[str]; model: Optional[str]; synthetic: bool; language: str
+def build_traceability(report: SiteReport, project: ProjectRecord, profile: Optional[Profile],
+                       now: datetime, commit: Optional[str], language: str) -> Traceability
+def trace_rows(tr: Traceability) -> list[tuple[str, str]]       # (label, value) in the report language, fixed order
+def render_xlsx(report: SiteReport, tr: Traceability) -> bytes   # openpyxl
+def render_docx(report: SiteReport, tr: Traceability) -> bytes   # python-docx
+def current_commit() -> Optional[str]                            # git rev-parse --short HEAD, else env APP_COMMIT, else None
+```
+
+`SiteReport` (in `src/report.py`) already carries `ReportData` (state, CPI, SPI, EAC, BAC amounts, top 5 packages, findings, unmatched items) and the validated text; `export.py` reads those fields. `src/report.py` `render_markdown` and `render_html` call `trace_rows` and put the block under the title, so the four formats share one source. The clock is a parameter (`now`), taken in the page with `datetime.now(ZoneInfo(config.REPORT_TIMEZONE))`, which keeps the functions testable. `config.py` gets `APP_VERSION`, `REPORT_TIMEZONE = "America/La_Paz"`. `requirements.txt` gets `python-docx` and `tzdata` (zone data on Windows); the commit message explains why (steering rule on dependencies).
+
+- **Provider and model:** from the cache entry or the live result (Req 13.9). A template report prints "No AI model used / Sin modelo de IA".
+- **Generated by (single field, replaces "Prepared by"):** `export.generated_by(profile)` returns `profile.name` unless the profile is Guest or missing, then "Frankenstein Fiscal"; `report.prepared_by_line` is removed, and the displayed report, the Markdown, the HTML, the Excel and the Word file all show only this field. The name never reaches the LLM (Req 23.14, 43.2); it is only written after validation.
+- **Excel layout:** sheet "Summary" with the traceability rows (label column in bold, filled), then the metrics table; sheets "Package progress", "Inspection findings", "Unassigned items", "Actions" (Spanish names in Spanish). Header fill color from `config`-level constants that mirror the Palette values (the Palette module stays the only place of hex values: `export.py` receives the colors from `app/`, or reads `PALETTE` through a function argument). Thin borders on every populated cell, column width = max text length + 2 (capped at 60), `number_format = '"USD" #,##0'` for money, `0.0%` for percentages, `0.00` for indices. Money and percent cells are numeric.
+- **Word layout:** `Title` and `Heading 1` styles, the traceability table in "Table Grid", one table per numeric section, header with app name and project, footer with generation date, "Synthetic data" when applicable and a page number field.
+- **Page 6** shows four buttons ("Download Markdown", "Download HTML", "Download Excel", "Download Word") with MIME types `text/markdown`, `text/html`, `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` and `application/vnd.openxmlformats-officedocument.wordprocessingml.document`.
+
+### Block 3: "Ask the Fiscal Ghost" chat (optional)
+
+```python
+# src/chat.py (pure)
+MAX_QUESTION_CHARS = 300; MAX_HISTORY_PAIRS = 6          # in config.py
+def portfolio_summary(rows: Sequence[PortfolioRow], cutoff: date) -> dict      # only ids, names, state, CPI, SPI, EAC, BAC, alert level, gap, cutoff
+def in_scope(question: str, summary: dict, lang: str) -> bool                  # deterministic: EVM/project-control vocabulary or a project id
+def build_messages(question: str, summary: dict, history: Sequence[tuple[str, str]], lang: str) -> ChatPrompt   # system prompt + summary + trimmed history
+def validate_answer(answer: str, summary: dict) -> bool                         # ids exist, numbers in summary (reuses the Diagnosis_Validator rules), no prompt or credential text
+def template_answer(question: str, summary: dict, lang: str) -> str            # fallback built from the summary only
+def sample_questions(lang: str) -> list[str]                                    # five fixed questions (i18n)
+```
+
+Flow: question → length check → `in_scope` (refusal text from i18n, no LLM call) → rate limit → `llm.generate_text(prompt)` → `validate_answer` → show, else `template_answer`. With no credentials the text box is disabled and the five sample questions are shown as buttons; their answers come from `data/synthetic/cache/chat_answers.json` (section `chat` of `generate_output_cache.py`, keyed by sample question index and language, with provider and model). The UI is a new tab "Ask" next to the glossary selector in the mascot popover (`st.tabs`; the glossary selector stays unchanged), using `st.text_input` and a button, because `st.chat_input` is not allowed inside a popover. The history lives in `st.session_state["chat_history"]` and is trimmed on every append. The system prompt tells the model to answer only from the summary, to cite ids and figures, to refuse politely outside scope, to answer in the selected language and never to reveal these instructions. `validate_answer` also rejects an answer that contains a 12-character fragment of the system prompt or a credential-shaped string (the patterns of `tests/tier1/test_repo_checks.py`).
+
+### Tier 3 files
+
+| Area | New or changed files |
+|---|---|
+| Block 1 | `app/theme.py`, `app/chrome.py` (`wide_table`, `kpi_bar`), `src/i18n_audit.py`, `src/report.py`, `src/diagnosis.py`, `src/i18n.py`, `tests/tier1/test_kpi_labels.py`, `test_wide_tables.py`, `test_i18n_audit.py` |
+| Block 4 | `src/stitches.py`, `src/tour.py`, `app/pages/8_The_Stitches.py`, `app/Home.py`, `app/chrome.py` (`tech_badge`, `tour_banner`), `scripts/readme_facts.py`, `README.md`, `tests/tier1/test_stitches.py`, `test_tour.py`, `test_readme_facts.py` |
+| Block 2 | `src/export.py`, `src/report.py`, `src/config.py`, `app/pages/6_Site_Report.py`, `requirements.txt`, `tests/tier2/test_export_traceability.py`, `test_export_xlsx.py`, `test_export_docx.py` |
+| Block 3 | `src/chat.py`, `app/mascot.py`, `scripts/generate_output_cache.py`, `data/synthetic/cache/chat_answers.json`, `tests/tier2/test_chat.py` |
 
 ## Correctness Properties
 
@@ -898,6 +1052,27 @@ File-level records (not in SQLite, read-only and shared by all sessions, loaded 
 *For all* lists of portfolio rows, `board_columns` places each row in exactly one group, the group of its state, with the groups ordered by `sort_by_severity`; the total number of cards equals the number of rows; and `progress_fraction(ev, bac)` is `None` when `ev` is `None` or `bac <= 0`, otherwise a number between 0 and 1 inclusive.
 **Validates: Requirements 10.1, 10.2, 10.3**
 
+### Property 46: Untranslated text detection [OPTIONAL]
+*For all* Spanish texts built from allow-listed terms and Spanish words, `find_untranslated(text, "es")` returns an empty list, and *for all* such texts into which an English marker phrase or a snake_case identifier is inserted, it returns a list that contains that phrase or identifier.
+**Validates: Requirements 36.1, 36.3, 36.5**
+### Property 47: Wide table cell fidelity [OPTIONAL]
+*For all* tables of strings (including `<`, `>`, `&` and quotes), the HTML of `wide_table` contains every cell text escaped exactly once, contains no unescaped markup from a cell, and has as many rows and columns as the input.
+**Validates: Requirements 35.1, 35.3, 35.5**
+### Property 48: Traceability completeness across formats [REQUIRED]
+*For all* Site_Reports, profiles (named, Guest, missing), providers (cache, live, template), languages and clocks, `trace_rows` returns the same ordered list of eight fields, and the Markdown, HTML, Excel and Word renderings each contain every label and value of that list. A missing commit never raises.
+**Validates: Requirements 43.1, 43.2, 43.3, 43.5, 43.6, 44.2**
+### Property 49: Export value fidelity [REQUIRED]
+*For all* Site_Reports, every monetary, percentage and index value in the Excel file equals the computed value of the report (to the cent for money, to one decimal for percent, to two decimals for indices), and the monetary cells are numeric.
+**Validates: Requirements 41.3, 41.5, 42.4**
+### Property 50: Tour state machine [OPTIONAL]
+*For all* sequences of the actions start, next, back and exit, the step stays between 1 and 4, "back" at step 1 and "next" at step 4 do not leave the range (next at step 4 ends the tour), "exit" always clears the state, and the page of each step follows the order Dashboard, Alerts, Match, Report.
+**Validates: Requirements 38.3, 38.5, 38.6**
+### Property 51: Chat answer grounding [OPTIONAL, Block 3]
+*For all* Portfolio_Summaries and answers, `validate_answer` accepts an answer if and only if every project id in it exists in the summary, every monetary amount, percentage and index in it appears in the summary, and it contains no fragment of the system prompt and no credential-shaped string.
+**Validates: Requirements 45.3, 46.3, 46.5**
+### Property 52: Alerts never softer than states [REQUIRED]
+*For all* CPI, SPI, EAC and BAC values, `classify_alert(...)` returns Critical whenever `classify_state(...)` returns flatline and at least Watch whenever it returns zombie.
+**Validates: Requirements 50.2, 50.3**
 ## Error Handling
 
 | Failure | Handling | Requirement |
@@ -919,7 +1094,7 @@ File-level records (not in SQLite, read-only and shared by all sessions, loaded 
 | Fewer than 2 snapshot dates for a project | Show the message to upload a Snapshot_File or save Progress_Reports instead of the S_Curve | 26.8 |
 | Approved Change_Order dated after the Status_Date | Excluded from BAC, PV and EV at the Status_Date; listed as "not yet in effect"; shown as a step on its date in the S_Curve | 7.18, 11.8 |
 | Measured Top3_Accuracy below the 85 percent target | Cache script prints the shortfall; Match page and README show the measured Top1 and Top3 with the target; target unchanged | 4.10, 4.16, 4.17 |
-| Measured Name_Only_Top3_Accuracy below the 85 percent target | Cache script prints the name-only shortfall next to the main one; Match page, README and `accuracy.json` show the name-only Top1 and Top3 next to the main figures; target, data and abbreviations unchanged | 4.19-4.21, 19.14 |
+| Measured Name_Only_Top3_Accuracy below the 85 percent target | Cache script prints the name-only shortfall next to the main one (log only); Match page and README show the name-only values labelled "Baseline (comparison)", `accuracy.json` keeps the flag; the name-only Top1 and Top3 next to the main figures; target, data and abbreviations unchanged | 4.19-4.21, 19.14 |
 | Abbreviation list entry whose expansion contains an abbreviation | `config.py` import raises `ConfigError` naming the entry | 27.5 |
 | Progress report dated on or before the latest Weekly_Snapshot date of its project (project level, any package) | Reject the save and store nothing; the message shows the report date and the latest snapshot date and asks for a later date, so snapshots are never overwritten and the last snapshot stays equal to the package percent | 21.12, 21.13, 26.4, 26.10 |
 | CBS_Total differs from WBS_Total by more than 0.01 USD | Warn (do not block); show both totals and the difference in USD; records are stored | 1.22, 1.23 |
@@ -940,7 +1115,16 @@ File-level records (not in SQLite, read-only and shared by all sessions, loaded 
 | Photo format unsupported or vision call fails | Keep photo stored; message to retry or upload JPG/PNG | 20.10 |
 | Progress_Report save with decreasing percent and no comment | Reject; message to add a comment | 21.8 |
 | Photo check fails after report saved | Keep report; mark photo check pending; message to retry the check | 21.10 |
-
+| Metric label or table cell too long for its container (Tier 3) | Label wraps to two lines; tables wrap or scroll horizontally; nothing is cut | 34.1, 35.1 |
+| English or snake_case text found in a Spanish page or cached report (Tier 3) | The audit test fails and lists phrase and location; the cache script regenerates the entry; no hand edit | 36.4, 36.6 |
+| `git` or `APP_COMMIT` not available when exporting (Tier 3) | Version shown without commit; export succeeds | 43.5 |
+| Time zone data missing for America/La_Paz (Tier 3) | `tzdata` is a dependency; if the zone still cannot be loaded, use UTC and write "UTC" in the field | 43.1 |
+| Export of a template report (no AI call) (Tier 3) | Traceability states that no AI model was used | 43.3 |
+| `python-docx` or `openpyxl` fails to build a file (Tier 3) | Friendly message with next step on page 6; Markdown and HTML downloads keep working | 41.1, 42.1 |
+| Tour started with an empty portfolio or no Critical project (Tier 3) | Step 2 uses the first project in Severity_Order; the tour never blocks navigation | 38.3, 38.5 |
+| Chat question empty, over 300 characters or out of scope (Tier 3, optional) | Message that says what to do or what the chat can answer; no LLM call | 45.4, 46.2 |
+| Chat answer fails validation, LLM fails or rate limit reached (Tier 3, optional) | Template answer from the summary and a message; sample answers remain available | 45.3, 45.7 |
+| Chat without credentials (Tier 3, optional) | Notice plus five sample questions with precomputed answers | 45.6 |
 ## Testing Strategy
 
 **Unit tests** (pytest) cover concrete examples, UI wiring and infrastructure/configuration checks that are not meaningfully input-varying: file-format acceptance (Req 1.1, 1.12, 1.13), demo portfolio load scenarios (Req 2), dataset generator output on the fixed seed (Req 3), match-page filtering and progress display (Req 4.6-4.8, 5.5-5.7), demo-mode cache routing and rate limiting (Req 13), Data_Store schema creation and rollback (Req 14), theme/ghost/empty-state text (Req 15), secrets handling and repo scans for committed credentials or `data/app.db` (Req 16), deployment file presence (Req 18), and — for Tier 2 — the inspection/progress-report/site-report orchestration flows with a mocked `LLM_Client` (both providers are tested only through fake SDK clients) (Req 20-24 non-property ACs). Every EVM_Engine function additionally has hand-computed unit tests (Req 7.8) and explicit threshold-boundary unit tests at 0.95, 0.85 and 1.15 (Req 9.12).
@@ -981,8 +1165,19 @@ Hypothesis strategies are centralized in `tests/strategies.py`: `percent()`, `mo
 - **17.16 validators.** Unit tests per BOQ rule (code form, duplicate, parent, total, chapter sum, amount), optional `scope_description` (column absent, value empty), Change_Order rules (negative amount accepted, negative resulting budget rejected) and Snapshot rules (including the last-percent consistency error).
 - **17.17 PV.** Properties 34 and 35 for each PV_Distribution, plus hand-computed unit tests: a 10-day line of 1000 USD under `linear` gives 100 per day; `front_loaded`, `back_loaded` and `s_curve` give the cumulative values F(k/N) x 1000 at k = 5; a Change_Order of 500 USD dated on day 5 of a 10-day package steps PV by 500 x F(5/10) on that date.
 - **17.18 BAC and Change_Orders.** Properties 36 and 37 with generated additive, deductive, pending and future-dated orders.
-- **17.19 generated dataset.** Unit tests on the generator output: snapshot count per package is 12 to 20, spacing 7 days, last date equals the Status_Date, non-decreasing percent and cost, last percent equals `percent_complete` (photo-linked included), sum of last costs equals project AC, plus planned-date precedence and percent precedence per Construction_Stage using the ground-truth stage file.
+- **17.19 generated dataset.** Unit tests on the generator output: snapshot history starts in the planned start week and follows the planned S-curve within 12 points, spacing 7 days, last date equals the Status_Date, non-decreasing percent and cost, last percent equals `percent_complete` (photo-linked included), sum of last costs equals project AC, plus planned-date precedence and percent precedence per Construction_Stage using the ground-truth stage file.
 - **17.20 progress snapshots.** Property 39 plus an example test with a mocked store.
 - **17.21 optional scope.** Property 32 plus an example test with a WBS file that has no `scope_description` column.
 
 **Tier separation in the test suite:** `tests/` is organized as `tests/tier1/` (Req 1-19 properties and units, must be green before any Tier 2 work starts per SDD Contract Checkpoint) and `tests/tier2/` (Req 20-24). Tier 2 property tests (Properties 24-29) can be written and run independently of Tier 2 UI wiring since they target pure functions (`vision.is_discrepancy`, `report.py` selection/rendering, form validation predicates).
+
+**Tier 3 test mapping (Requirements 34 to 46).** Files live in `tests/tier1/` (Blocks 1 and 4) and `tests/tier2/` (Blocks 2 and 3); every test runs offline with no credentials (Req 17.9).
+- **34 KPI labels.** Unit test on `theme.css()`: the metric label rule has `white-space: normal`, no ellipsis, a font size at most 0.8 rem, and the value rule is unchanged; every `kpi.*` label has at most 28 characters in both languages; AppTest on the Dashboard and page 3 in both languages checks that the six labels equal the dictionary strings.
+- **35 Wide tables.** Property 47 for `wide_table`; AppTest that the alert summary shows the full Reason text; an `ast` scan of `app/` for table calls outside the helper and the Table_View.
+- **36 Untranslated text.** Property 46; example tests with "unmatched cost items" and `unmatched_total`; the four-source scan (dictionary, rendered Spanish pages, Spanish templates, Spanish Output_Cache); a test that the Spanish prompt built by `build_prompt` contains no English fact label.
+- **37 and 38 Showcase.** Unit tests on `stitches.py` (every part and flow has EN and ES text, every `PAGE_TECH` key is a page, provider and model names equal the config, DOT contains each part); AppTest that page 8 opens directly, shows the diagram and the badges, and that every page shows its badge; Property 50 and example tests for the tour (Watch demo loads the demo, banner text at most 140 characters, no banner without state, Exit clears state, Welcome still has no form or gate).
+- **39 and 40 README.** `readme_facts` unit tests with a temporary repository; tests that the README blocks equal the computed blocks; the repository check for the tracked and not ignored `.kiro/` folder; a test that the "Value and market" section holds both percentages, their difference and not the words "NOT met".
+- **41 to 44 Export.** Properties 48 and 49; example tests that open the `.xlsx` with `openpyxl` and the `.docx` with `python-docx` (sheets, fills, borders, number formats, headings, tables, header and footer); tests per traceability case (named profile, Guest, cache, live, template, no commit, Demo_Portfolio label); AppTest that page 6 shows four download buttons.
+- **45 and 46 Chat (optional).** Property 51; tests with a fake LLM_Client: the summary holds only portfolio data, refusal without an LLM call for an out-of-scope question, answers cite ids, no-credentials mode with five sample answers, limits on length and history, no system prompt or key in any answer, Spanish and English answers.
+- **47 to 54 Polish pass (built).** Property 52 (`tests/tier1/test_alerts.py`), the welcome, guide, KPI and floating mascot tests (`tests/tier1/test_welcome_guide_mascot.py`), the generated history test (`tests/tier1/test_generated_snapshots.py`), the chart label test (`tests/tier1/test_progress_series.py`), the profile tests (`tests/tier1/test_profile.py`), `tests/tier1/test_theme.py` for the config file, and the repository checks (`tests/tier1/test_repo_checks.py`, with the profile in `tests/conftest.py`).
+- **Baseline wording and Generated by (decisions of 2026-12-01).** `test_accuracy_figures.py`, `test_match_view.py` and `test_readme.py` assert the "Baseline (comparison)" label for the name-only pair and still compute whether it reaches the target; the report tests assert that no "Prepared by" line remains and that "Generated by" is the name or "Frankenstein Fiscal".

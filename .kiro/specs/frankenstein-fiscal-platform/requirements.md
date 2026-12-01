@@ -20,7 +20,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 
 **Confirmed assumptions** (confirmed in review):
 
-- A1 (revised, confirmed). PV is a calendarized budget S-curve: each budget line is spread over the planned dates of its matched Work_Package (Requirement 7). The earlier package-level linear PV is the default distribution of that curve (`linear`).
+- A1 (revised, confirmed). PV is a calendarized budget S-curve: each budget line is spread over the planned dates of its matched Work_Package (Requirement 7). The earlier package-level linear PV is the default distribution of that curve (`linear`). Revised 2026-12-01: the default distribution is `s_curve` (Requirement 48).
 - A2 (confirmed). The status date is configurable. The demo portfolio uses the fixed status date 2026-11-30, stored with the dataset so results are reproducible. A saved Progress_Report moves the Status_Date of its project to the report date when that date is later (Requirement 21.15), so that PV, EV and AC always refer to one data date.
 - A3 (revised, confirmed). The CBS is a budget bill of quantities, so AC no longer comes from CBS amounts. AC of a Work_Package is the `actual_cost_usd` of its latest Weekly_Snapshot at or before the Status_Date, and project-level AC is the sum over Work_Packages. Cost_Items in the Unmatched band count in project-level PV (spread over the project duration) but in no package-level PV. Each Cost_Item belongs to exactly one Work_Package; the Top3_Candidates are shown for review and never split an amount across packages.
 - A4 (confirmed). A CBS item manually reassigned by the user counts as matched to the chosen package.
@@ -96,7 +96,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 - **Project_State**: One of Alive, Zombie, Flatline, or Undetermined.
 - **Threshold_Config**: The single configuration (`src/config.py`) that holds state thresholds, band limits, discrepancy margin, model names, the PV_Distribution, the Accuracy_Target and the abbreviation list of the Abbreviation_Normalizer.
 - **Status_Date**: The single data date of a project at which PV, EV and AC are evaluated. The Demo_Portfolio Status_Date starts at 2026-11-30; a saved Progress_Report moves it to the report date (Requirement 21.15).
-- **Dashboard**: The portfolio view on `Home.py` with the Portfolio_Board and the Table_View.
+- **Dashboard**: The portfolio view on `pages/0_Dashboard.py` (Requirement 47) with the KPI bar, the Portfolio_Board, the Table_View and the variance alert summary.
 - **Portfolio_Board**: The three-column board on the Dashboard (Alive, Zombie, Flatline) with one Project_Card per project.
 - **Project_Card**: The card of one project on the Portfolio_Board: name, Project_Type_Label, progress bar (EV / BAC_current), CPI, SPI, EAC and a "View details" button.
 - **Table_View**: The sortable table of all projects shown below the Portfolio_Board.
@@ -124,10 +124,21 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 - **Ghost_Tip**: The one-line, Halloween-flavored explanation of a page, shown at the top of the page. It contains no numbers.
 - **Session_Profile**: The display name and role a visitor picks for the current Session. It lives only in the Session state; there is no password, no account and no stored personal data.
 - **Role**: One of Project Manager, Field Inspector or Cost Controller (Spanish: Gerente de proyecto, Fiscal de campo, Controlador de costos).
-- **Guest**: The default Session_Profile (display name "Guest", no role) that a visitor gets with one click by skipping the profile step.
+- **Guest**: The default Session_Profile (display name "Guest", no role) that a visitor gets with one click by skipping the profile step. In exports and reports Guest is shown as "Frankenstein Fiscal" (Requirement 43.2).
 - **Palette**: The set of color constants of the Fiscal_Fantasma design defined once in `app/theme.py` and used by the CSS, the state colors and every Plotly chart.
 - **i18n_Dictionary**: The dictionary of UI strings in English (en) and Spanish (es).
 - **Session_Rate_Limit**: The maximum number of live LLM calls per user session, set in Threshold_Config.
+- **Tier_3**: The last group of improvements before the submission, in four blocks: Block 1 Readability, Block 4 Showcase, Block 2 Export with traceability and Block 3 Chat (optional).
+- **Wide_Table**: A read-only table drawn by `chrome.wide_table` with wrapped text inside a horizontally scrollable container.
+- **Untranslated_String**: An English sentence, label or snake_case identifier in a Spanish page or report (or a Spanish sentence in an English page), other than an allow-listed term.
+- **Stitches_Page**: The page "The Stitches" (Spanish "Las Costuras") that draws the parts of the Platform and the data that flows between them.
+- **Tech_Badge**: The small label under the title of a page that names the technologies behind that page.
+- **Guided_Tour**: The optional four-step walk (Dashboard, Alerts, Match, Report) started by the "Watch demo" button of the Welcome page.
+- **Traceability_Block**: The set of fields added to every exported report: app name and version, project or portfolio, data cut-off date, generation date and time (America/La_Paz), "Generated by", AI provider and model, and the "Synthetic data" label.
+- **Portfolio_Summary**: The structured summary of the loaded portfolio (ids, names, states, indices, amounts, alert levels, gaps and the cut-off date) that is the only data sent to the LLM_Client by the chat.
+- **Baseline_Comparison**: The label "Baseline (comparison)" (Spanish "Línea base (comparación)") of the name-only accuracy pair. It replaces any pass or fail wording for that pair in the README, the Matcher accuracy block and the Semantic Match page.
+- **Alert_Level**: The variance alert of a project: Critical, Watch, Verify progress, On track or Undetermined (Requirement 50).
+- **Chat_Assistant**: The optional free-text question box "Ask the Fiscal Ghost" in the mascot panel.
 
 ## Requirements
 
@@ -217,7 +228,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 18. THE Dataset_Generator SHALL set the planned dates of Work_Packages following the construction precedence Engineering, Procurement, Civil, Installation, Welding_NDT, Hydro_Test, where the planned start of a stage is not earlier than the planned start of the preceding stage, the planned finish of a stage is not earlier than the planned finish of the preceding stage, and successive stages may overlap, independently of the order of the WBS codes. A project without a stage SHALL apply the precedence to the stages it has.
 19. THE Dataset_Generator SHALL set the `percent_complete` of every Work_Package that is not photo-linked so that, at the Status_Date, percent complete of Engineering is greater than or equal to Procurement, Procurement to Civil, Civil to Installation, Installation to Welding_NDT, and Welding_NDT to Hydro_Test, counting the photo-linked value of the same project as a fixed input, and so that Hydro_Test does not exceed Installation within the same project.
 20. IF the fixed photo-linked `reported_progress` makes the precedence of criterion 19 impossible for its project, THEN THE Dataset_Generator SHALL stop with a message that names the project, the Work_Package and the violated rule.
-21. THE Dataset_Generator SHALL write for each Work_Package between 12 and 20 Weekly_Snapshots, spaced 7 days apart, with the last snapshot dated on the Status_Date, with `actual_percent` and `actual_cost_usd` that do not decrease over time, with the `actual_percent` of the last snapshot equal to the Work_Package `percent_complete` (including photo-linked packages) and with the sum of the last `actual_cost_usd` values of a project equal to its AC.
+21. THE Dataset_Generator SHALL write for each Work_Package Weekly_Snapshots spaced 7 days apart, from the week of the planned start of the Work_Package (revised 2026-12-01, Requirement 48: no longer 12 to 20), with the last snapshot dated on the Status_Date, with `actual_percent` and `actual_cost_usd` that do not decrease over time, with the `actual_percent` of the last snapshot equal to the Work_Package `percent_complete` (including photo-linked packages) and with the sum of the last `actual_cost_usd` values of a project equal to its AC.
 22. THE Dataset_Generator SHALL write at least one project with approved Change_Orders and at least one project with pending Change_Orders, each Change_Order referring to an existing `wbs_code` of its project, with at least one approved deductive Change_Order (negative `amount_usd`) and at least one approved Change_Order dated after the Status_Date.
 23. THE Dataset_Generator SHALL produce a Demo_Portfolio that still satisfies criterion 4 (at least 1 Alive, at least 3 Zombie, at least 2 Flatline, with P03 as Flatline) after applying BAC_current, because approved Change_Orders alter BAC and therefore EAC, the EAC to BAC ratio and the state.
 24. THE Dataset_Generator SHALL keep each Work_Package name and each Cost_Item description realistic and SHALL not rename a Work_Package to raise its Match_Score.
@@ -245,10 +256,10 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 14. WHEN a Cost_Item falls in the Review or Unmatched band, THE Platform SHALL list that Cost_Item for manual reassignment on the Match page and SHALL show its Top3_Candidates with their scores.
 15. THE Matcher SHALL use the Work_Package names and Scope_Descriptions as stored and SHALL not rename or edit a Work_Package to raise a Match_Score.
 16. IF the measured Top3_Accuracy is below the Accuracy_Target, THEN THE cache generation script SHALL print the shortfall with the measured Top1_Accuracy and Top3_Accuracy, THE project README SHALL instruct the owner to improve the synthetic Scope_Descriptions and the abbreviation list in the Threshold_Config and to regenerate the Embedding_Cache, and THE Threshold_Config SHALL keep the Accuracy_Target at 85 percent.
-17. THE Platform SHALL display the measured Top1_Accuracy and Top3_Accuracy on the Match page and THE project README SHALL state them, whether or not the Top3_Accuracy reaches the Accuracy_Target, and THE Platform SHALL show the Accuracy_Target next to the measured Top3_Accuracy.
+17. THE Platform SHALL display the measured Top1_Accuracy and Top3_Accuracy on the Match page and THE project README SHALL state them, whether or not the Top3_Accuracy reaches the Accuracy_Target, and THE Platform SHALL show the Accuracy_Target next to the measured Top3_Accuracy. THE name-only pair SHALL be labelled "Baseline (comparison)" and SHALL NOT carry the words "NOT met" in the README, the Matcher accuracy block or the Semantic Match page (decision of 2026-12-01). THE tests and the cache script keep computing and printing whether the name-only values reach the target, so the shortfall stays visible in the log.
 18. THE Matcher SHALL assign each Cost_Item to exactly one Work_Package, and THE Platform SHALL show the Top3_Candidates as review information without splitting the Cost_Item total across packages (many-to-many assignment is a known limitation and out of scope, assumption A10).
 19. THE Platform SHALL measure the Name_Only_Top1_Accuracy and the Name_Only_Top3_Accuracy of the Demo_Portfolio, using the normalized Work_Package name only and ignoring the Scope_Description, and SHALL display them on the Match page, in the project README and in `accuracy.json`, next to the Top1_Accuracy and the Top3_Accuracy (name plus Scope_Description), each pair with a label that states its text composition.
-20. THE Platform SHALL keep the Accuracy_Target of 85 percent for the Top3_Accuracy and SHALL show it next to the Top3_Accuracy and the Name_Only_Top3_Accuracy, whether or not either value reaches it.
+20. THE Platform SHALL keep the Accuracy_Target of 85 percent for the Top3_Accuracy and SHALL show it next to the Top3_Accuracy and the Name_Only_Top3_Accuracy, whether or not either value reaches it. For the name-only pair, the user-facing text SHALL read "Baseline (comparison)" (Spanish "Línea base (comparación)") instead of a pass or fail wording; the main pair keeps "meets" and "below" against the target.
 21. THE Dataset_Generator and the Threshold_Config SHALL keep the Work_Package names, Scope_Descriptions, Cost_Item descriptions and abbreviation list unchanged to raise the Name_Only_Top1_Accuracy or the Name_Only_Top3_Accuracy.
 
 ### Requirement 5: Assign Confidence_Bands [Tier 1]
@@ -608,14 +619,14 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 
 #### Acceptance Criteria
 
-1. WHEN a Session has no Session_Profile and the user opens the Dashboard, THE Platform SHALL show a profile card with a display name field, a Role selector with the options Project Manager, Field Inspector and Cost Controller, a "Continue" button and a "Skip as Guest" button.
+1. WHEN a Session has no Session_Profile and the user opens the Dashboard, THE Platform SHALL show an optional, collapsed profile card (Requirement 47.6) with a display name field, a Role selector with the options Project Manager, Field Inspector and Cost Controller, a "Continue" button and a "Skip as Guest" button.
 2. WHEN the user presses "Skip as Guest", THE Platform SHALL set the Session_Profile to the Guest profile (display name "Guest", no Role) with that one click, and SHALL show the Dashboard.
 3. WHEN the user presses "Continue" with a display name of 1 to 30 characters after trimming spaces and a selected Role, THE Platform SHALL set the Session_Profile. IF the name is empty after trimming, or longer than 30 characters, or no Role is selected, THEN THE Platform SHALL not set the profile and SHALL tell the user which field to correct and that "Skip as Guest" is available.
 4. THE Platform SHALL keep the Session_Profile only in the Session state. THE Platform SHALL not ask for or store a password, an e-mail address, a phone number or any other personal data, SHALL not use cookies or browser storage for the profile, SHALL not write the profile to a file or a log, and SHALL not send it to the LLM_Provider.
 5. WHEN a Session_Profile exists, THE Platform SHALL show in the header of every page an avatar with the initials of the display name and the text "Welcome back, <name>" with the Role label when a Role is set. THE initials SHALL be the first letters of up to the first two words of the name, in upper case ("Guest" shows "G").
 6. THE Platform SHALL escape the display name before it is rendered in HTML, so that a name such as `<b>x</b>` is shown as text.
 7. THE Platform SHALL provide a "Change profile" action that returns to the profile card and lets the user pick another name and Role.
-8. THE Platform SHALL show the profile card only on the Dashboard. A page opened directly without a Session_Profile SHALL work with the Guest profile and SHALL not block the user.
+8. THE Platform SHALL show the profile card only on the Dashboard, and it SHALL never stop the page (revised 2026-12-01, Requirement 47.6). A page opened directly without a Session_Profile SHALL work with the Guest profile and SHALL not block the user.
 9. THE Platform SHALL not store the Session_Profile in the Demo_Portfolio, in the Output_Cache or in any shared data; a new Session starts without a profile.
 
 ### Requirement 30: Fiscal_Fantasma visual design [Tier 1]
@@ -650,7 +661,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 #### Acceptance Criteria
 1. THE Project_Detail_View (page 3) and the Site_Report page (page 6) SHALL show one progress chart with a view selector offering "Physical progress (%)" and "Cost performance (USD)", in the selected language, with "Physical progress (%)" selected first. Each view SHALL have a tooltip that explains what it compares.
 2. THE "Physical progress (%)" view SHALL draw "Planned %" as cumulative PV / BAC_current by date, daily from the project start to the planned finish, reaching 100 percent at the planned finish, and "Actual %" as EV / BAC_current at each Weekly_Snapshot date, drawn only up to the Status_Date.
-3. THE "Physical progress (%)" view SHALL label each weekly Actual % point with its value to one decimal followed by "%", SHALL use a y-axis from 0 to 100 percent, SHALL name the legend entries "Planned %" and "Actual %", and SHALL show the caption "Physical progress weighted by budget (EV/BAC), per PMI EVM practice".
+3. THE "Physical progress (%)" view SHALL label only the last Actual % point (the Status_Date) and the Planned % point of that date with their value to one decimal followed by "%", showing every value in the hover tooltip (revised 2026-12-01, Requirement 49), SHALL use a y-axis from 0 to 100 percent, SHALL name the legend entries "Planned %" and "Actual %", and SHALL show the caption "Physical progress weighted by budget (EV/BAC), per PMI EVM practice".
 4. THE "Physical progress (%)" view SHALL show a callout at the Status_Date with the gap between Actual % and Planned %, in points: "ahead by X pts" when Actual % is above Planned %, "behind by X pts" when it is below, and "on plan" when both are equal at one decimal. THE gap SHALL be computed by Python from the same series, never by the LLM.
 5. THE "Physical progress (%)" view SHALL never use AC or AC / BAC (budget spent) as a progress value.
 6. THE "Cost performance (USD)" view SHALL be the S_Curve of Requirement 26.7 and Requirement 30.6 without change.
@@ -661,7 +672,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 #### Acceptance Criteria
 1. THE Platform SHALL draw the Fiscal_Fantasma mascot as an original inline SVG: a friendly ghost with a yellow construction hard hat, a reflective vest and an inspection clipboard. THE SVG SHALL take its colors from the Palette (no hex value outside `app/theme.py`), SHALL have an accessible title, and SHALL NOT use or imitate the Kiro logo or any third-party character.
 2. THE Platform SHALL show the mascot next to the Ghost_Tip on every page and in every empty state.
-3. THE Platform SHALL provide an "Ask Fiscal Fantasma" help panel in the sidebar of every page, with a glossary in English and Spanish of: BAC, PV, EV, AC, CV, SV, CPI, SPI, EAC, ETC, VAC, TCPI, S-curve, physical progress, Alive, Zombie, Flatline, Confidence_Bands and Top-3.
+3. THE Platform SHALL provide an "Ask Fiscal Fantasma" help panel in the sidebar of every page (and, since 2026-12-01, in the floating mascot, Requirement 53), with a glossary in English and Spanish of: BAC, PV, EV, AC, CV, SV, CPI, SPI, EAC, ETC, VAC, TCPI, S-curve, physical progress, Alive, Zombie, Flatline, Confidence_Bands and Top-3.
 4. THE glossary SHALL reuse the tooltip texts of Requirement 31.5 (the same i18n keys) and SHALL add texts only for the terms that have no tooltip (S-curve, physical progress). EVERY glossary entry SHALL exist in both languages and be non-empty, and Threshold_Config values in the text SHALL be read from the config.
 5. THE mascot and the glossary SHALL never alter a number, unit or state label (Requirement 30.7).
 ## Tier 2: After Tier 1 works end to end (modules 4, 5 and 6)
@@ -744,7 +755,7 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 11. IF the LLM_Client call fails or the Session_Rate_Limit is reached, THEN THE Platform SHALL display a template-based report built from computed values and a message that tells the user what to do next.
 12. THE Platform SHALL display the generated Site_Report in the app.
 13. THE Platform SHALL pass the approved and pending Change_Order totals, BAC_original and BAC_current to the LLM_Client in the Site_Report context as computed values, subject to the number rules of criterion 9.
-14. WHEN a Site_Report is generated, THE Platform SHALL record `reported_by` and `reported_role` from the Session_Profile (Requirement 29) and SHALL show them under the report title ("Prepared by <name>, <Role>"). THE name SHALL not be sent to the LLM_Client and SHALL be added by the Platform after the text is validated. A Site_Report read from the Output_Cache SHALL show the profile of the current Session, not a stored name.
+14. WHEN a Site_Report is generated or shown, THE Platform SHALL show one "Generated by" field (revised 2026-12-01, replacing the earlier "Prepared by <name>, <Role>" line, see Requirement 43.2): the display name of the Session_Profile when the visitor entered one, otherwise "Frankenstein Fiscal" (never "Guest"). THE name SHALL not be sent to the LLM_Client and SHALL be added by the Platform after the text is validated. A Site_Report read from the Output_Cache SHALL show the profile of the current Session, not a stored name.
 
 ### Requirement 24: Site_Report export [Tier 2]
 
@@ -758,3 +769,275 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 4. THE Report_Exporter SHALL produce an HTML file that contains all sections and values of the Markdown file.
 5. THE Report_Exporter SHALL name each file with the project id and the period.
 6. FOR ALL valid Site_Report texts, converting the exported Markdown to HTML and extracting its text SHALL contain every section heading of the report (metamorphic property).
+
+## Tier 3: Final improvements before the Kiroween submission (2026-12-03)
+
+Tier 3 groups the last improvements in four blocks. Block 1 (Readability, Requirements 34 to 36) and Block 4 (Showcase, Requirements 37 to 40) come first, then Block 2 (Export with traceability, Requirements 41 to 44). Block 3 (the "Ask the Fiscal Ghost" chat, Requirements 45 and 46) is OPTIONAL and is built last, only if time allows. All user-facing text in these requirements is bilingual (English and Spanish) through the i18n_Dictionary, English by default (Requirement 28). The Welcome page (`app/Home.py`) and the Dashboard (`app/pages/0_Dashboard.py`) are the current names of the entry page and the portfolio page. The Welcome page never gates access, and nothing in Tier 3 changes that rule. Requirements 47 to 54 (at the end of the file) record the polish pass of 2026-12-01, which was built before Requirements 34 to 46.
+
+### Requirement 34: Readable KPI card labels [Tier 3, Block 1]
+
+**User Story:** As a project manager, I want to read the full name of every KPI card, so that I know what each number means without guessing from a truncated label.
+
+#### Acceptance Criteria
+
+1. THE Platform SHALL show the full text of every label of the KPI bar (Projects, Alive, Zombie, Flatline, Critical alerts, Portfolio BAC) on the Dashboard and on page 3, in English and in Spanish, with no ellipsis, wrapping the label onto a second line when it does not fit.
+2. THE label font size of a KPI card SHALL be smaller than the default metric label (at most 0.8 rem) and SHALL be defined once in `app/theme.py`. THE value (the number) SHALL keep its current size.
+3. THE cards of one KPI row SHALL keep the same height whether a label wraps or not, so the values stay on one line.
+4. THE same label rule SHALL apply to every metric card of the Platform (pages 2, 3, 5 and 6), not only to the KPI bar.
+5. EVERY KPI label string SHALL have at most 28 characters in each language, so that it fits in at most two lines in a six-column row on a 1366 px screen.
+
+### Requirement 35: Wide tables stay readable [Tier 3, Block 1]
+
+**User Story:** As a project control engineer, I want to read every cell of every table, so that long texts such as the reason of an alert are never cut off.
+
+#### Acceptance Criteria
+
+1. EVERY table of the Platform that can be wider than its container SHALL either wrap its long text onto several lines or scroll horizontally, so no cell content is cut without a way to read it.
+2. THE "Variance alerts" table of the Dashboard SHALL show the full text of its Reason column, wrapped onto several lines.
+3. THE Platform SHALL provide one helper (`chrome.wide_table`) that draws a read-only table with wrapped text inside a horizontally scrollable container and escapes every cell. THE Portfolio Table_View, which needs sorting and row selection, SHALL keep `st.dataframe` with explicit column widths and its native horizontal scroll.
+4. THE helper SHALL be used by every other table of `app/` (variance alerts, package table, Change_Order table, match tables, Report_History, inspection results). A test SHALL scan `app/` and fail when a table is drawn in another way.
+5. THE helper SHALL never change a value, unit or number format (Requirement 30.7) and SHALL work in both languages.
+
+### Requirement 36: No untranslated text in reports and pages [Tier 3, Block 1]
+
+**User Story:** As a Spanish-speaking user, I want every page and every report in Spanish when Spanish is selected, so that I never read an English phrase in the middle of a Spanish sentence (for example "unmatched cost items" in the Spanish Site_Report).
+
+#### Acceptance Criteria
+
+1. WHILE Spanish is selected, THE Platform SHALL show no English sentence, label or snake_case identifier (such as `unmatched_total`) in any page or generated report, and WHILE English is selected it SHALL show no Spanish sentence in the interface. Synthetic project and package names stay in Spanish by design (steering), and the terms of the allow-list (EVM acronyms, USD, the state names, product and technology names) are exempt.
+2. THE fact labels that the Platform puts into a Site_Report or diagnosis prompt, and the text of the template report, SHALL be written through the i18n_Dictionary in the language of the report, so that no English label enters a Spanish prompt.
+3. THE Platform SHALL provide a pure function `find_untranslated(text, lang)` in `src/i18n_audit.py` that returns the offending phrases of a text, using a list of English marker words and phrases, a detector of snake_case identifiers and an allow-list kept in one place.
+4. A test SHALL apply the audit to: every i18n_Dictionary entry (a Spanish text equal to its English text must be in the allow-list), the rendered Spanish text of every page with the Demo_Portfolio loaded, the Spanish template Site_Report and diagnosis, and every Spanish entry of the Output_Cache. THE test SHALL list each phrase with its location.
+5. THE audit SHALL be tested with a positive case (a Spanish text that contains "unmatched cost items" is flagged) and a negative case (a correct Spanish text with the allow-listed terms is not flagged).
+6. A Spanish Output_Cache entry that fails the audit SHALL be regenerated with the resumable cache script and never edited by hand, and the regenerated entry SHALL pass the Diagnosis_Validator (Requirement 12.4).
+
+### Requirement 37: "The Stitches" page and technology badges [Tier 3, Block 4]
+
+**User Story:** As a hackathon judge, I want to see the parts that were stitched together and how data flows between them, so that I understand the Frankenstein idea in one glance.
+
+#### Acceptance Criteria
+
+1. THE Platform SHALL provide a page "The Stitches" (Spanish: "Las Costuras") at `app/pages/8_The_Stitches.py`, listed in the sidebar menu, reachable by its URL (`/The_Stitches`) without passing through the Welcome page.
+2. THE page SHALL draw a diagram of the stitched parts and the data flowing between them: the NLP semantic match of CBS to WBS, the EVM engine, the visual inspection of photos against reported progress, the LLM reports, the per-session data store and the Streamlit interface. Each arrow SHALL be labelled with the data it carries.
+3. THE diagram SHALL take its colors from the Palette, its structure from one pure data definition in `src/stitches.py` (no hex value in `app/` outside `app/theme.py`), and the name of the LLM provider and model from the Threshold_Config, so the page never states a technology that is not configured.
+4. THE page SHALL list each part with a one-line description, the technology that powers it and the page of the Platform where it can be seen, with a link to that page.
+5. EVERY page of the Platform SHALL show a small technology badge under its title with the technologies that power it (for example Semantic Match: sentence-transformers and cosine similarity; EVM Control: the Python EVM engine; Visual Inspection: the vision LLM).
+6. THE texts of the page and of the badges SHALL exist in English and Spanish, and the badges SHALL contain no number.
+
+### Requirement 38: 60-second guided demo [Tier 3, Block 4]
+
+**User Story:** As a hackathon judge with little time, I want a guided walk through the Platform, so that I see the main value in about one minute.
+
+#### Acceptance Criteria
+
+1. THE Welcome page SHALL show a "Watch demo" button next to "Start demo", with the label "≈ 60 s" (the tour takes about one minute). THE button is an optional shortcut: no page of the Platform SHALL require the tour, and the sidebar menu and every direct URL SHALL keep working during and after it.
+2. WHEN the user presses "Watch demo", THE Platform SHALL load the Demo_Portfolio into the Session and open step 1.
+3. THE tour SHALL have four steps in this order: Dashboard, Alerts (the EVM Control page of the first Critical project in Severity_Order), Match (the Semantic Match page) and Report (the Site_Report page of that project). EACH step SHALL show a banner at the top of its page with the step number, one sentence of at most 140 characters in the selected language, and "Back", "Next" and "Exit tour" buttons.
+4. THE sentences SHALL describe what the page shows and SHALL contain no number that is not read from the computed data (for example the count of Critical projects is passed in from the data).
+5. THE tour state SHALL live only in the Session state. "Exit tour" or the end of the last step SHALL clear it, and a page opened by URL without an active tour SHALL show no banner.
+6. THE tour logic (steps, transitions, target page and project) SHALL be a pure function in `src/tour.py`, tested without Streamlit.
+7. THE tour SHALL be manual: it moves only when the user presses "Next" or "Back", with no automatic advance and no timer (decision of 2026-12-01). EACH banner SHALL show the label "≈ 60 s" for the whole tour, in English and Spanish.
+
+### Requirement 39: README "How it was built with Kiro" [Tier 3, Block 4]
+
+**User Story:** As a hackathon judge, I want a short, verifiable account of how Kiro was used, so that I can score the depth of the Kiro usage.
+
+#### Acceptance Criteria
+
+1. THE README SHALL contain a section "How it was built with Kiro" with: the spec (requirements, design and tasks) and its counts (number of requirements, correctness properties, tasks done and total), the hooks (i18n guard and secrets guard) and what each one does, the steering documents and what each one enforces, the number of tests, and the command to run them (`python -m pytest -q`).
+2. THE counts SHALL be computed by `scripts/readme_facts.py` from the repository and written between markers in the README, and a test SHALL fail when the README block differs from the computed block, so no number is typed by hand.
+3. THE section SHALL link to `docs/kiro-journey.md` and to the `.kiro/` folder.
+4. THE repository SHALL track the `.kiro/` folder (specs, steering and hooks) and `.gitignore` SHALL NOT ignore it. A test SHALL check with git that no file of `.kiro/` is ignored and that its specs, steering files and hooks are tracked, and SHALL be skipped when the checkout has no git metadata.
+
+### Requirement 40: README "Value and market" [Tier 3, Block 4]
+
+**User Story:** As a hackathon judge, I want to know who needs this product and what it improves, so that I can judge its potential impact.
+
+#### Acceptance Criteria
+
+1. THE README SHALL contain a section "Value and market" that names the users (field inspectors and the project management offices of capital projects in energy and infrastructure in Latin America), the pain it solves (cost, schedule and field photos live in separate systems, so overruns are found after they happen) and what the Platform does about it.
+2. THE section SHALL present the matching result as a comparison, not as a pass or fail: the Top-3 accuracy with the scope description (91.5 percent) next to the name-only baseline (60.5 percent) and the difference in points, with a short sentence on what the scope description adds. THE section SHALL NOT use the words "NOT met".
+3. THE figures SHALL be read from `data/synthetic/cache/accuracy.json` and written between markers by the cache script, and a test SHALL fail when the section differs from them. The 85 percent target and its pass or fail wording stay in the "Matcher accuracy" block (Requirement 4.17), which this requirement does not change.
+4. THE section SHALL state that the data is synthetic and that the figures come from the Demo_Portfolio, not from real projects.
+
+### Requirement 41: Excel export of the Site_Report [Tier 3, Block 2]
+
+**User Story:** As a project control engineer, I want the site report as an Excel file, so that I can filter, share and archive its numbers.
+
+#### Acceptance Criteria
+
+1. THE Site_Report page SHALL provide a "Download Excel" action that produces an `.xlsx` file with `openpyxl`, named with the project id and the period (Requirement 24.5).
+2. THE workbook SHALL have a "Summary" sheet (the Traceability_Block of Requirement 43, then state, CPI, SPI, EAC, BAC_current, BAC_original and the Change_Order totals) and one sheet per report section: package progress (top 5 by variance), inspection findings, unassigned items and recommended actions.
+3. EVERY sheet SHALL have filled header cells, thin borders on every table cell, and column widths fitted to the content. Monetary cells SHALL be numbers (not text) with a USD number format, percentages SHALL be numbers with a percent format, and CPI and SPI SHALL have two decimals.
+4. THE sheet names and headers SHALL be in the language of the report (English or Spanish).
+5. THE values in the workbook SHALL be the same computed values as in the displayed report. THE LLM SHALL NOT write or change any cell number.
+
+### Requirement 42: Word export of the Site_Report [Tier 3, Block 2]
+
+**User Story:** As a project manager, I want the site report as a Word document, so that I can send it as a formal document.
+
+#### Acceptance Criteria
+
+1. THE Site_Report page SHALL provide a "Download Word" action that produces a `.docx` file with `python-docx`, named with the project id and the period.
+2. THE document SHALL use styled headings (title and one heading per section in the order of Requirement 23.3), tables with visible borders for the numeric sections, and the Traceability_Block after the title.
+3. THE document SHALL have a header with the app name and the project, and a footer with the generation date and "Synthetic data" when the project belongs to the Demo_Portfolio, plus the page number.
+4. THE document SHALL be in the language of the report and SHALL contain the same computed values and the same text as the displayed report.
+5. THE addition of `python-docx` (and of `tzdata` for the time zone of Requirement 43) to `requirements.txt` SHALL be explained in the commit message (steering: no dependency outside the list without a reason).
+
+### Requirement 43: Traceability block in every export [Tier 3, Block 2]
+
+**User Story:** As an auditor or reader of an exported report, I want to know which data, version, model and moment produced it, so that I can trust and reproduce it.
+
+#### Acceptance Criteria
+
+1. THE Report_Exporter SHALL add the same Traceability_Block to the Excel file, the Word file, the Markdown file and the HTML file of a Site_Report, with these fields: application name and version (with the short git commit when available), project (or portfolio), data cut-off date (the Status_Date), generation date and time in the America/La_Paz time zone, "Generated by", AI provider and model, and a "Synthetic data" label.
+2. "Generated by" SHALL be the single field that names the author of the report: the display name of the Session_Profile when the visitor entered one, otherwise "Frankenstein Fiscal" (never "Guest"). It replaces the "Prepared by" line of Requirement 23.14 in the displayed report and in all four formats. THE name SHALL NOT be sent to the LLM_Client (Requirement 23.14).
+3. THE provider and model SHALL be the ones recorded with the text (Requirement 13.9): the Output_Cache entry, or the live call. WHEN the report is the template, THE block SHALL say that no AI model was used.
+4. THE "Synthetic data" label SHALL be shown when the project belongs to the Demo_Portfolio (Requirement 15.12) and, for the Markdown and HTML files, SHALL keep the footer of Requirement 23.10.
+5. THE version SHALL come from one constant in the Threshold_Config, and the commit from `git rev-parse --short HEAD` or the `APP_COMMIT` environment variable. WHEN neither is available, THE field SHALL show the version alone and SHALL NOT fail.
+6. THE block SHALL be built by one pure function (`src/export.py`, `build_traceability`) from explicit inputs (clock, profile, report, project), so that the four formats cannot differ, and its labels SHALL be in the language of the report.
+7. THE block SHALL contain no credential, no file path and no personal data other than the display name of the Session_Profile.
+
+### Requirement 44: Export verification [Tier 3, Block 2]
+
+**User Story:** As the owner of the Platform, I want automatic checks of the exported files, so that a broken or incomplete export never reaches a user.
+
+#### Acceptance Criteria
+
+1. A test SHALL generate the Excel, Word, Markdown and HTML files of a Demo_Portfolio Site_Report, in English and in Spanish, and open the Excel with `openpyxl` and the Word with `python-docx` without errors.
+2. THE test SHALL check that each of the four files contains every field of the Traceability_Block of Requirement 43, with the value given by the inputs.
+3. THE test SHALL check for the Excel file the sheet list, the filled headers, the borders, the USD number format on monetary cells and that monetary cells are numeric, and for the Word file the headings, the tables, the header and the footer.
+4. THE test SHALL check that "Generated by" falls back to "Frankenstein Fiscal" for Guest, that a template report states that no model was used, and that a missing git commit does not fail the export.
+5. THE tests SHALL run without network access and without credentials (Requirement 17.9).
+
+### Requirement 45: "Ask the Fiscal Ghost" chat [Tier 3, Block 3, OPTIONAL]
+
+**User Story:** As a project manager, I want to ask the Fiscal Ghost a question about my portfolio in my own words, so that I get an answer with the numbers and the project ids without opening every page.
+
+#### Acceptance Criteria
+
+1. THE "Ask Fiscal Fantasma" panel of the floating mascot (Requirement 33) SHALL keep the glossary term selector and SHALL add a free-text question box and the conversation.
+2. THE chat SHALL answer only from the loaded portfolio. THE Platform SHALL send the LLM_Client a structured Portfolio_Summary (per project: id, name, state, CPI, SPI, EAC, BAC_current, alert level, gap between planned and actual percent, and the data cut-off date), and SHALL NOT send CSV files, cost items, photos, the Session_Profile or any credential.
+3. EVERY answer SHALL cite the project ids it talks about (for example P06) and the figures from the Portfolio_Summary. THE Platform SHALL validate the answer: every project id SHALL exist in the summary and every amount, percentage and index SHALL appear in it (Requirement 12.4); an answer that fails is discarded and a template answer built from the summary is shown.
+4. WHEN a question is outside the portfolio or outside EVM and project control, THE chat SHALL say so politely, in the selected language, say what it can answer, and SHALL NOT invent data. THE Platform SHALL decide this before any LLM call with a deterministic scope check, and SHALL also instruct the model to refuse.
+5. THE chat SHALL answer in the language selected in the interface (English or Spanish).
+6. THE chat SHALL use the existing LLM_Client and LLM_Provider (Requirement 12.12). WHEN no credentials are set (public demo), THE chat SHALL show a clear notice and SHALL offer five sample questions with precomputed answers from the Output_Cache, in both languages.
+7. THE Session_Rate_Limit SHALL apply to live chat calls (Requirement 13.5).
+
+### Requirement 46: Chat limits, safety and tests [Tier 3, Block 3, OPTIONAL]
+
+**User Story:** As the owner of the Platform, I want the chat to be bounded and safe, so that it cannot leak secrets, run up the API bill or mislead users.
+
+#### Acceptance Criteria
+
+1. THE chat SHALL keep at most the last 6 question and answer pairs in the Session state and SHALL send at most those to the LLM_Client.
+2. THE chat SHALL reject a question longer than 300 characters or empty, with a message that says what to do, and SHALL not call the LLM_Client.
+3. THE chat SHALL never show or return an API key, a credential value or the text of the system prompt. WHEN asked for them, it SHALL refuse. THE answer validator SHALL discard any answer that contains a fragment of the system prompt or a credential-shaped string.
+4. THE system prompt and the Portfolio_Summary SHALL be built by pure functions in `src/chat.py` and SHALL contain no secret.
+5. TESTS SHALL check, with a fake LLM_Client and without network access: the summary contains only portfolio data; the cited project ids and figures come from the summary; a question outside the portfolio is refused without an LLM call; the chat works without credentials with the five sample answers; history and message length are limited; no key or system prompt text appears in any answer; answers follow the selected language.
+6. THE five sample questions and their answers SHALL be generated by the resumable cache script (section `chat`), validated by the answer validator, and recorded with provider and model (Requirement 13.9).
+
+## Tier 3, record of the polish pass of 2026-12-01 (already built and tested)
+
+Requirements 47 to 54 record, after the fact, the changes made in the final polish pass so that the spec stays complete and every line of the code traces to a requirement. They are implemented and tested (task 22). Where one of them changes the wording of an earlier requirement, the earlier requirement carries a revision note that points here, and this section wins.
+
+### Requirement 47: Welcome page that never gates access, Dashboard on its own page [Tier 3, record]
+
+**User Story:** As a first-time visitor or judge, I want to see what the product is and reach any module in one click, so that nothing stands between me and the data.
+
+#### Acceptance Criteria
+
+1. THE entry page `app/Home.py` SHALL be a Welcome page with no login, no password, no form and no required click. THE sidebar menu with every module SHALL be visible from the first second, and every page SHALL open directly from its URL (for example `/EVM_Control`) without passing through the Welcome page.
+2. THE Welcome page SHALL show, on the left, the hard-hat Fiscal_Fantasma mascot, the product name, the line "AI project control for oil and gas capital projects" and a short subtitle, and on the right a card "Enter the haunted portfolio" with a "Start demo" button and the note "Synthetic data only. No account needed." All texts SHALL exist in English and Spanish.
+3. THE "Start demo" button SHALL be an optional shortcut: it loads the Demo_Portfolio into the Session and opens the Dashboard.
+4. BELOW the card, THE Welcome page SHALL show six module cards (Project Upload, Semantic Match, EVM Control, Visual Inspection, Progress Report, Site Report), each with its icon, one line on what it does and a direct link to the module.
+5. THE Dashboard (Portfolio_Board, Table_View, KPI bar and variance alert summary) SHALL live on `app/pages/0_Dashboard.py`, listed in the menu as "Dashboard".
+6. THE Session_Profile card (Requirement 29) SHALL be an optional collapsed card on the Dashboard. It SHALL never stop the page: the portfolio is always drawn below it, and "Skip as Guest" and "Continue" keep working.
+7. THE page keys SHALL be, in menu order: welcome, dashboard, project_upload, semantic_match, evm_control, visual_inspection, progress_report, site_report, evm_guide. THE Stitches_Page of Requirement 37 is added after the guide.
+
+### Requirement 48: Planned and actual progress built from the same baseline [Tier 3, record]
+
+**User Story:** As a project control engineer, I want the planned and the actual curves to come from the same schedule and to be credible, so that a project with near-zero progress for months cannot look Alive.
+
+#### Acceptance Criteria
+
+1. THE default PV_Distribution SHALL be `s_curve` (Requirement 7.12), so the planned curve follows an S shape from the baseline schedule. THE `linear`, `front_loaded` and `back_loaded` distributions SHALL stay available through the Threshold_Config.
+2. THE Dataset_Generator SHALL write the Weekly_Snapshots of each Work_Package from the week of its planned start to the Status_Date (revising Requirement 3.21: the count is no longer 12 to 20). THE percent history SHALL follow the planned S-curve of that package, stretched so that it ends exactly on the reported `percent_complete`, with a small seeded week-to-week variation; the cost history SHALL follow the percent history with a seeded exponent between 0.92 and 1.08 and end exactly on the package AC.
+3. THE first snapshot of a package SHALL be within 6 days of its planned start and at most 5 percent, and every snapshot SHALL stay within 12 points of the package's own planned percent scaled to its final percent. Percent and cost SHALL never decrease.
+4. THE generator SHALL keep the seed (42) and the stream of random draws of the other generated files, so `cbs.csv`, the Ground_Truth, the matches and the embeddings do not change.
+5. THE generator SHALL keep calibrating the CPI and SPI targets of each project as before and SHALL NOT tune any value to reach a state. THE state of every project SHALL be reported after a regeneration, and a state change SHALL be reported to the owner.
+6. THE Output_Cache entries whose numbers depend on the regenerated data (diagnoses and site reports) SHALL be regenerated with the resumable script and SHALL pass the Diagnosis_Validator.
+7. THE generated-data tests SHALL check that each history starts with the package, follows its planned S-curve within 12 points and never decreases (revising Requirement 17.19).
+
+### Requirement 49: Chart labels only on the last point [Tier 3, record]
+
+**User Story:** As a user of the progress charts, I want labels that do not overlap, so that I can read the chart and still get every value when I need it.
+
+#### Acceptance Criteria
+
+1. THE "Physical progress (%)" view SHALL draw a text label only on the last point of each series (the Status_Date), revising Requirement 32.3, and SHALL show every value, with its date, in the hover tooltip.
+2. THE "Cost performance (USD)" view SHALL keep its direct labels on the last point of PV, EV and AC (Requirement 30.6).
+3. A test SHALL check that the Actual % series has exactly one non-empty label, on its last point, and that the tooltip template shows the value.
+
+### Requirement 50: Variance alerts [Tier 3, record]
+
+**User Story:** As a project manager, I want a clear alert level per project with the recommended action, so that I know which projects need a corrective action or a change request.
+
+#### Acceptance Criteria
+
+1. THE Platform SHALL compute for each project the gap in points between Actual % and Planned % at the Status_Date as `(EV - PV) / BAC_current x 100`, rounded to one decimal, the same value as the callout of Requirement 32.4. THE computation SHALL be a pure function in `src/alerts.py`, never done by the LLM.
+2. THE alert level SHALL be Critical when the project is behind plan by 10 points or more, or min(CPI, SPI) is below 0.85, or EAC is above 1.15 times BAC_current; otherwise Watch when it is behind plan by 5 points or more, or min(CPI, SPI) is below 0.95; otherwise "Verify progress" when it is ahead of plan by 10 points or more; otherwise On track. When no value is defined the level SHALL be Undetermined.
+3. THE limits SHALL live in the Threshold_Config (`ALERT_WATCH_GAP_POINTS`, `ALERT_CRITICAL_GAP_POINTS`, `ALERT_AHEAD_GAP_POINTS`, `ALERT_WATCH_INDEX`, `ALERT_CRITICAL_INDEX`, `ALERT_EAC_CRITICAL_RATIO`). THE index limits and the EAC ratio SHALL default to the Project_State limits (0.95, 0.85 and 1.15), so an alert is never softer than the state: a Flatline project is always Critical and a Zombie project is at least Watch. THE EAC rule uses the 1.15 ratio and not "EAC above BAC" (decision of the owner, 2026-12-01), because every project with CPI below 1.00 has EAC above BAC.
+4. THE alert of a project that is ahead of plan by 10 points or more SHALL carry a "Verify that reported progress is not overstated" action and a link to the Visual Inspection page, in addition to the action of its level.
+5. THE recommended action SHALL be: Watch, "Investigate the cause and prepare a recovery plan (corrective action)"; Critical, "Consider a change request (re-baseline or additional budget) through integrated change control"; Verify progress, "Verify that reported progress is not overstated". All texts SHALL exist in English and Spanish.
+6. THE EVM Control page SHALL show an alert panel for the selected project (level, planned %, actual %, gap, the reasons that fired with the project's own numbers, the action and the thresholds note). THE Dashboard SHALL show the alert level in its table and a "Variance alerts" summary of the projects that are not On track, most urgent first.
+7. THE UI SHALL state that these are the control thresholds of this app, configurable in `src/config.py`, and not values mandated by PMI.
+
+### Requirement 51: Portfolio KPI bar [Tier 3, record]
+
+**User Story:** As a project manager, I want the portfolio figures at the top of the page, so that I see the size and health of the portfolio at a glance.
+
+#### Acceptance Criteria
+
+1. THE Dashboard and the EVM Control page SHALL show at the top a KPI bar with: number of projects, count of projects per state (Alive, Zombie, Flatline), number of Critical alerts and the portfolio BAC (sum of BAC_current, USD).
+2. THE figures SHALL be computed by one pure function (`portfolio.portfolio_kpis`) from the same rows as the rest of the page, with compact money formatting and a tooltip on every card (the full value in the BAC tooltip).
+3. THE readability of the labels is covered by Requirement 34.
+
+### Requirement 52: EVM Guide page [Tier 3, record]
+
+**User Story:** As a user who is not an EVM specialist, I want every term explained with a real example, so that I can read the numbers of the Platform without leaving it.
+
+#### Acceptance Criteria
+
+1. THE Platform SHALL provide the page "EVM Guide" (Spanish "Guía EVM") at `app/pages/7_EVM_Guide.py`, in the menu, in English and Spanish.
+2. THE page SHALL cover BAC, PV, EV, AC, CV, SV, CPI, SPI, EAC, ETC, VAC, TCPI, S-curve, physical progress versus budget consumption, change request versus corrective action, and the thresholds and states of the Platform. EACH term SHALL have a definition written in the Platform's own words (no text copied from PMBOK or any standard), the formula, how to read it and a worked example.
+3. THE worked examples SHALL use the numbers that the Platform's own calculation gives for the synthetic project P01 at its Status_Date, computed by `src/guide.py` through the same functions as EVM Control, never typed by hand.
+4. THE page SHALL end with an "Official references" section with exactly three links: PMI, The Standard for Earned Value Management (https://www.pmi.org/standards/earned-value-management); U.S. GAO, Cost Estimating and Assessment Guide, GAO-20-195G (https://www.gao.gov/products/GAO-20-195G); U.S. GAO, Schedule Assessment Guide, GAO-16-89G (https://www.gao.gov/products/GAO-16-89G).
+5. EACH glossary entry (Requirement 33) that has a guide term SHALL offer a "Read more in the EVM Guide" button that opens the guide on that term without losing the Session.
+6. THE thresholds text SHALL state that the thresholds are the control thresholds of this app and not values mandated by PMI.
+
+### Requirement 53: Floating Fiscal Fantasma [Tier 3, record]
+
+**User Story:** As a user, I want the ghost guide to stay with me while I scroll and to tell me something useful for the page I am on, so that help is always one click away.
+
+#### Acceptance Criteria
+
+1. THE Platform SHALL draw the hard-hat mascot in a fixed position in the bottom-right corner of every page, with a gentle floating animation, built in `app/mascot.py` with colors from the Palette.
+2. EVERY so often the mascot SHALL show a small speech bubble with a tip that depends on the current page (for example, on EVM Control, "CPI below 1.00 means the project spends more than it earns"). THE tips SHALL exist in English and Spanish, one per page key.
+3. WHEN the user clicks the mascot, THE Platform SHALL open the "Ask Fiscal Fantasma" glossary in place (term selector, explanation and the "Read more" button of Requirement 52.5). THE sidebar glossary of Requirement 33.3 SHALL remain.
+4. THE mascot SHALL never cover the main content on a normal laptop screen (the page reserves a right gutter) and SHALL respect `prefers-reduced-motion`: no movement, and the bubble shown only on hover or focus.
+5. THE mascot widgets SHALL be drawn after the page content, so they never precede the widgets of the page.
+
+### Requirement 54: Deployment polish, guards and honest vision accuracy [Tier 3, record]
+
+**User Story:** As the owner of the Platform, I want a clean deployment and guards against the mistakes we already made, so that the submission does not show raw keys, secrets or warnings.
+
+#### Acceptance Criteria
+
+1. THE `.streamlit/config.toml` SHALL set `toolbarMode = "minimal"` under `[client]`, and the file SHALL stay equal to what `app/theme.py` generates.
+2. THE `app/` code SHALL use `width="stretch"` or `width="content"` and no `use_container_width`.
+3. THE repository SHALL have two Kiro hooks in `.kiro/hooks/`: an i18n guard that runs `scripts/check_i18n_keys.py` on save of `app/**/*.py` or `src/i18n.py` and reports i18n keys that are missing or lack English or Spanish text, and a secrets guard that runs `scripts/scan_secrets.py` on save of any file and warns when an API-key pattern is found outside `.streamlit/secrets.toml` and `.env`.
+4. THE README SHALL have a "Vision accuracy" section computed by `scripts/vision_accuracy.py` from `photo_checks.json` and the photo metadata: mean absolute error, direction of the bias, whether the P03 overreport is flagged, and the statement that photo checks are a triage signal for a human inspector, not a verdict.
+5. THE Hypothesis profile of the tests (no deadline, `too_slow` suppressed, 100 examples) SHALL be registered in `tests/conftest.py`, so it is active before any test module is imported.
+6. THE "Matcher accuracy" block of the Semantic Match page SHALL be laid out in rows (titles, descriptions, metric cards, notes) so the cards of the two columns line up, with the labels "Top-1 accuracy" and "Top-3 accuracy" in both columns.
+7. THE steering file `tech.md` SHALL describe Gemini (`gemini-3.1-flash-lite`) as the default provider that produced the shipped caches and Amazon Bedrock Nova Lite (`us-east-2`) as supported by the same client through `LLM_PROVIDER`.
