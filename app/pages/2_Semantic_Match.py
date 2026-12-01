@@ -34,22 +34,19 @@ with chrome.page_guard(lang):
             st.markdown(f"**{t('mt.acc_title', lang)}** {t('mt.acc_items', lang, n=acc.n)}")
             st.caption(t("mt.acc_target", lang, target=f"{acc.target:.0%}"))
             target = f"{acc.target:.0%}"
-            left, right = st.columns(2)
-            with left:
-                st.markdown(f"**{t('mt.acc_scope_title', lang)}**")
-                st.caption(t("mt.acc_scope_help", lang))
-                a1, a2 = st.columns(2)
-                a1.metric(t("mt.top1", lang), f"{acc.top1:.1%}", help=ui.metric_help("top1", lang))
-                a2.metric(t("mt.top3", lang), f"{acc.top3:.1%}", help=ui.metric_help("top3", lang))
-                st.caption(t("mt.meets" if acc.meets_target else "mt.below", lang, target=target))
-            with right:
-                st.markdown(f"**{t('mt.acc_name_title', lang)}**")
-                st.caption(t("mt.acc_name_help", lang))
-                b1, b2 = st.columns(2)
-                b1.metric(t("mt.top1_name", lang), f"{acc.name_only_top1:.1%}", help=ui.metric_help("top1", lang))
-                b2.metric(t("mt.top3_name", lang), f"{acc.name_only_top3:.1%}", help=ui.metric_help("top3", lang))
-                st.caption(t("mt.meets" if acc.name_only_meets_target else "mt.below", lang,
-                             target=target))
+            # One row per kind of element, so the two columns always line up whatever the text length.
+            titles, helps, metrics, notes = (st.columns(2) for _ in range(4))
+            titles[0].markdown(f"**{t('mt.acc_scope_title', lang)}**")
+            titles[1].markdown(f"**{t('mt.acc_name_title', lang)}**")
+            helps[0].caption(t("mt.acc_scope_help", lang))
+            helps[1].caption(t("mt.acc_name_help", lang))
+            for col, top1, top3 in ((metrics[0], acc.top1, acc.top3),
+                                    (metrics[1], acc.name_only_top1, acc.name_only_top3)):
+                m_top1, m_top3 = col.columns(2)
+                m_top1.metric(t("mt.top1", lang), f"{top1:.1%}", help=ui.metric_help("top1", lang))
+                m_top3.metric(t("mt.top3", lang), f"{top3:.1%}", help=ui.metric_help("top3", lang))
+            notes[0].caption(t("mt.meets" if acc.meets_target else "mt.below", lang, target=target))
+            notes[1].caption(t("mt.meets" if acc.name_only_meets_target else "mt.below", lang, target=target))
     col_p, col_b = st.columns(2)
     project_key = col_p.selectbox(t("common.project", lang),
                                   ["All"] + [p.project_id for p in projects], key="match_project",

@@ -211,8 +211,6 @@ _add({
                          "El texto del paquete es solo su nombre, sin descripción de alcance."),
     "mt.top1": ("Top-1 accuracy", "Precisión Top-1"),
     "mt.top3": ("Top-3 accuracy", "Precisión Top-3"),
-    "mt.top1_name": ("Top-1 accuracy (name only)", "Precisión Top-1 (solo nombre)"),
-    "mt.top3_name": ("Top-3 accuracy (name only)", "Precisión Top-3 (solo nombre)"),
     "mt.meets": ("Top-3 meets the {target} target.", "El Top-3 cumple la meta de {target}."),
     "mt.below": ("Top-3 is below the {target} target.", "El Top-3 está por debajo de la meta de {target}."),
     "mt.band_filter": ("Confidence band", "Banda de confianza"),

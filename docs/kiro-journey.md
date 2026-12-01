@@ -100,7 +100,7 @@ from the previous conversation, so decisions that mattered were written into `te
   as the default, after LLM quota and access constraints changed. The cached outputs in `data/synthetic/cache/`
   were produced with a Gemini model, and the generation script is resumable and rate-limit aware so a quota
   stop does not lose finished work. Keeping `tech.md`, the spec and the README consistent after each switch took
-  extra passes, and the steering text still describes Bedrock as the decision.
+  extra passes.
 - **Spec drift.** With 33 requirements and 169 task boxes, small spec changes sometimes needed follow-up edits in
   three places (requirements, design, tasks). The "update the spec first" rule helped, but it needed the owner to
   insist on it.

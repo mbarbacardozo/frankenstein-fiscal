@@ -119,11 +119,11 @@ def test_page_shows_top3_column_and_accuracy_panel():
     at = _page_with_demo()
     assert not at.exception
     acc = demo.demo_accuracy()
-    metrics = {m.label: m.value for m in at.metric}
-    assert metrics["Top-1 accuracy"] == f"{acc['top1']:.1%}"
-    assert metrics["Top-3 accuracy"] == f"{acc['top3']:.1%}"
-    assert metrics["Top-1 accuracy (name only)"] == f"{acc['name_only_top1']:.1%}"
-    assert metrics["Top-3 accuracy (name only)"] == f"{acc['name_only_top3']:.1%}"
+    # Both columns use the same short labels; the order is: scope description (Top-1, Top-3), name only (Top-1, Top-3).
+    shown = [(m.label, m.value) for m in at.metric if m.label in ("Top-1 accuracy", "Top-3 accuracy")][:4]
+    assert shown == [("Top-1 accuracy", f"{acc['top1']:.1%}"), ("Top-3 accuracy", f"{acc['top3']:.1%}"),
+                     ("Top-1 accuracy", f"{acc['name_only_top1']:.1%}"),
+                     ("Top-3 accuracy", f"{acc['name_only_top3']:.1%}")]
     captions = " ".join(c.value for c in at.caption)
     assert "Name plus scope description" in " ".join(m.value for m in at.markdown)
     assert "Name only" in " ".join(m.value for m in at.markdown)
