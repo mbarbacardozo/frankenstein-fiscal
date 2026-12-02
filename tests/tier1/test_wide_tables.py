@@ -1,5 +1,7 @@
 """Tasks 17.4 and 17.5: wide tables stay readable (Requirement 35, Property 47)."""
 import ast
+import html
+import re
 from pathlib import Path
 
 import pytest
@@ -28,10 +30,12 @@ def test_every_cell_is_escaped_once_and_nothing_is_added_or_lost(grid):
     assert len(body) == len(rows) and all(len(r) == 3 for r in body)
     assert [dict(zip(columns, r)) for r in body] == rows           # the parsed text equals the input
     inner = markup.split("<tbody>", 1)[1]
-    for r in rows:
-        for cell in r.values():                                    # no raw markup from a cell
-            if "<" in cell:
-                assert cell not in inner
+    tds = re.findall(r"<td(?: class='ff-wrap')?>(.*?)</td>", inner)
+    assert len(tds) == 3 * len(rows)
+    for td in tds:                                                 # no raw markup from a cell
+        assert "<" not in td and ">" not in td and '"' not in td and "'" not in td
+    flat = [c for r in rows for c in r.values()]
+    assert tds == [html.escape(c, quote=True).replace("$", "&#36;") for c in flat]   # escaped exactly once
     assert "$" not in markup                                      # written as an entity, never read as a formula
 
 
