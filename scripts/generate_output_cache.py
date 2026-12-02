@@ -9,10 +9,14 @@ Writes JSON files to data/synthetic/cache/, keyed by project_id:
   site_reports.json {project_id: {"es": entry, "en": entry}}
                     entry = {"markdown", "summary", "actions", "period_start", "period_end",
                              "provider", "model_id"}   (no Traceability_Block, no demo footer)
+  board_explanations.json {"P03/3.2" | "P03/match": {"es": entry, "en": entry}}
+                    entry = {"text", "action", "fingerprint", "provider", "model_id"}   (Deviation Board, one text
+                    per Ticket and language; valid only for the same facts, action and evidence numbers)
 Commands (each is resumable, rate limited and stops cleanly on a quota error):
   python scripts/generate_output_cache.py --section diagnoses
   python scripts/generate_output_cache.py --section photo_checks
   python scripts/generate_output_cache.py --section site_reports
+  python scripts/generate_output_cache.py --section board_explanations
   python scripts/generate_output_cache.py --section <name> --status   (no network)
 Every entry records the `provider` and the `model_id` that produced it
 (Req 13.9); a file with an entry that lacks either field is never written.
@@ -36,6 +40,7 @@ SECTION_FILES = {
     "diagnoses": "diagnoses.json",
     "photo_checks": "photo_checks.json",
     "site_reports": "site_reports.json",
+    "board_explanations": "board_explanations.json",
 }
 class CacheError(RuntimeError):
     """Raised when a section cannot be generated or written. The message is safe to print."""
@@ -496,14 +501,174 @@ def generate_site_reports(
         raise CacheError(f"No valid site report for: {', '.join(failures)}. The finished entries "
                          "were saved; run the script again to resume.")
     return written
+# --- board_explanations (Deviation Board, Req 58.6) ---------------------------------------------------------
+# One text per demo Ticket and language. The Ticket facts, the Proposed_Action and the evidence numbers come from
+# src/deviation_board.py; the LLM only writes the explanation, and every number in it is checked.
+BOARD_MAX_TOKENS = 300
+
+
+def _board_context(store):
+    """(inputs, [(ticket, evidence, action)]) of the demo portfolio loaded in `store`."""
+    from src import board_data, deviation_board as dvb
+    inputs, tickets = board_data.build_board(store)
+    rows = []
+    for ticket in tickets:
+        ev = dvb.build_evidence(ticket, inputs)
+        rows.append((ticket, ev, dvb.propose_action(ticket, ev)))
+    return inputs, rows
+
+
+def _is_valid_board_entry(data: Any, ticket, ev, action: str, language: str, store=None, project=None) -> bool:
+    """A cached entry that records provenance, the same action and fingerprint, passes the number check and,
+    when the project is given, the untranslated-text audit."""
+    from src import deviation_board as dvb
+    hit = dvb.cached_text(data, ticket, ev, action, language)
+    if hit is None:
+        return False
+    return project is None or not audit_problems(hit.text, language, store, project)
+
+
+def _default_board_generate(prompt: str, language: str):
+    from src import deviation_board as dvb, llm
+    llm.reset_rate_limit()          # the per-session limit protects visitors, not this offline script
+    text = llm.generate_text(prompt, language, max_tokens=BOARD_MAX_TOKENS)
+    info = llm.last_call_info()
+    return dvb.LlmText(text, info.provider if info else "", info.model_id if info else "")
+
+
+def pending_board_explanations(languages: Sequence[str] = LANGUAGES, cache_dir: Path = CACHE_DIR) -> list[str]:
+    """Ticket/language pairs ("P03/3.2/en", "P03/match/es") with no valid entry yet. No network, no writes."""
+    from src import demo, deviation_board as dvb
+    store = db.get_store("output-cache-status")[0]
+    loaded = demo.load_demo_portfolio(store)
+    if not loaded.ok:
+        raise CacheError(loaded.error)
+    data = _existing(cache_dir / SECTION_FILES["board_explanations"])
+    _, rows = _board_context(store)
+    return [f"{dvb.cache_key(ticket)}/{language}" for ticket, ev, action in rows for language in languages
+            if not _is_valid_board_entry(data, ticket, ev, action, language)]
+
+
+def generate_board_explanations(
+    languages: Sequence[str] = LANGUAGES,
+    *,
+    force: bool = False,
+    cache_dir: Path = CACHE_DIR,
+    generate: Optional[Callable[[str, str], Any]] = None,
+    only: Optional[set[str]] = None,
+    pause: float = PAUSE_SECONDS,
+    attempts: int = ATTEMPTS,
+    out: Callable[[str], None] = print,
+) -> Path:
+    """Explanations (es, en) of the Deviation Board Tickets of the Demo_Portfolio through the real provider.
+    Resumable like `generate_diagnoses`: valid entries are kept, only the missing ticket/language pairs are
+    generated (`force` regenerates all), calls are `pause` seconds apart, every finished entry is saved, a quota
+    error stops cleanly with QuotaReached, and a template is never cached. `generate(prompt, language)` returns
+    an `LlmText` or raises an `llm.LLMError`."""
+    from src import demo, deviation_board as dvb, diagnosis, llm
+    generate = generate or _default_board_generate
+    store = db.get_store("output-cache-generator")[0]
+    loaded = demo.load_demo_portfolio(store)
+    if not loaded.ok:
+        raise CacheError(loaded.error)
+    path = cache_dir / SECTION_FILES["board_explanations"]
+    data: dict[str, Any] = _existing(path)
+    projects = {p.project_id: p for p in _demo_projects(store)}
+    inputs, rows = _board_context(store)
+    valid_before = {(dvb.cache_key(tk), lang) for tk, ev, action in rows for lang in languages
+                    if _is_valid_board_entry(data, tk, ev, action, lang, store, projects.get(tk.project_id))}
+    for key in list(data):                                 # entries that are no longer valid count as missing
+        node = data[key]
+        for lang in list(node) if isinstance(node, dict) else []:
+            if lang in languages and (key, lang) not in valid_before:
+                del node[lang]
+        if not node:
+            del data[key]
+    failures: list[str] = []
+    quota_hit = False
+    first_call = True
+    consecutive_failures = 0
+    for ticket, ev, action in rows:
+        key = dvb.cache_key(ticket)
+        project = projects.get(ticket.project_id)
+        for language in languages:
+            have = (key, language) in valid_before
+            if only is not None and f"{key}/{language}" not in only:
+                continue
+            if quota_hit or (have and not force):
+                continue
+            if consecutive_failures >= MAX_CONSECUTIVE_FAILURES:
+                if not have:
+                    failures.append(f"{key}/{language}")
+                continue
+            ctx = dvb.number_context(ticket, ev)
+            prompt = dvb.explanation_prompt(ticket, ev, action, language)
+            done = False
+            for attempt in range(1, attempts + 1):
+                if not first_call and pause:
+                    time.sleep(pause)
+                first_call = False
+                try:
+                    reply = generate(prompt, language)
+                except (llm.LLMQuotaError, llm.LLMRateLimitError):
+                    quota_hit = True
+                    out(f"{key} {language}: provider quota reached")
+                    break
+                except (llm.LLMAuthError, llm.LLMCredentialsMissingError, llm.LLMConfigError) as exc:
+                    write_section("board_explanations", data, cache_dir)
+                    raise CacheError(f"{type(exc).__name__}: {exc}")
+                except llm.LLMError:
+                    out(f"{key} {language}: attempt {attempt} failed")
+                    continue
+                text = " ".join(str(reply.text).split())
+                if not (text and reply.provider and reply.model_id and diagnosis.validate_numbers(text, ctx)):
+                    out(f"{key} {language}: attempt {attempt} rejected by the number check")
+                    continue
+                problems = audit_problems(text, language, store, project) if project else []
+                if problems:
+                    out(f"{key} {language}: attempt {attempt} rejected by the translation audit ({', '.join(problems)})")
+                    continue
+                data.setdefault(key, {})[language] = make_entry(
+                    text, reply.provider, reply.model_id, action=action,
+                    fingerprint=dvb.fingerprint(ticket, ev, action))
+                write_section("board_explanations", data, cache_dir)     # save after every entry
+                out(f"{key} {language}: ok ({reply.provider} / {reply.model_id})")
+                done = True
+                break
+            if quota_hit:
+                continue
+            if done:
+                consecutive_failures = 0
+            else:
+                consecutive_failures += 1
+                if not have:
+                    failures.append(f"{key}/{language}")
+                if consecutive_failures == MAX_CONSECUTIVE_FAILURES:
+                    out("Provider keeps failing (outage). Skipping the remaining calls.")
+    written = write_section("board_explanations", data, cache_dir)   # progress is kept even on failure
+    remaining = [f"{dvb.cache_key(tk)}/{lang}" for tk, ev, action in rows for lang in languages
+                 if not _is_valid_board_entry(data, tk, ev, action, lang)]
+    total = len(rows) * len(languages)
+    if quota_hit:
+        raise QuotaReached(
+            f"Provider quota reached. {total - len(remaining)} of {total} board explanations are saved; "
+            f"{len(remaining)} remain. Wait for the quota to reset and run the same command again.")
+    if failures:
+        raise CacheError(f"No valid board explanation for {len(failures)} pairs (first: {', '.join(failures[:5])}). "
+                         "The finished entries were saved; run the script again to resume.")
+    return written
+
+
 # Section generators are registered here.
 SECTIONS: dict[str, Callable[..., Any]] = {"diagnoses": generate_diagnoses,
                                            "photo_checks": generate_photo_checks,
-                                           "site_reports": generate_site_reports}
+                                           "site_reports": generate_site_reports,
+                                           "board_explanations": generate_board_explanations}
 PENDING: dict[str, Callable[..., list[str]]] = {
     "diagnoses": lambda languages: pending_diagnoses(languages),
     "photo_checks": lambda languages: pending_photo_checks(),
     "site_reports": lambda languages: pending_site_reports(languages),
+    "board_explanations": lambda languages: pending_board_explanations(languages),
 }
 
 

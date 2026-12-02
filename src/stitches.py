@@ -36,6 +36,7 @@ PARTS: tuple[Part, ...] = (
     Part("evm_engine", "evm", "evm_control"),
     Part("vision", "vision", "visual_inspection"),
     Part("llm_reports", "llm", "site_report"),
+    Part("agent_board", "llm", "deviation_board"),
     Part("streamlit_ui", "streamlit", "welcome"),
 )
 
@@ -49,6 +50,9 @@ FLOWS: tuple[Flow, ...] = (
     Flow("evm_engine", "llm_reports", "evm_to_reports"),
     Flow("evm_engine", "streamlit_ui", "evm_to_ui"),
     Flow("llm_reports", "streamlit_ui", "reports_to_ui"),
+    Flow("evm_engine", "agent_board", "evm_to_board"),
+    Flow("vision", "agent_board", "vision_to_board"),
+    Flow("agent_board", "streamlit_ui", "board_to_ui"),
 )
 
 # Nav key of a page -> technology keys of its badge (Req 37.5).
@@ -63,6 +67,7 @@ PAGE_TECH: dict[str, tuple[str, ...]] = {
     "site_report": ("llm",),
     "evm_guide": ("evm",),
     "stitches": ("streamlit", "graphviz"),
+    "deviation_board": ("evm", "llm"),
 }
 
 NODE_FONT_PT = 18       # large enough to read on a laptop; the diagram runs top to bottom, so it stays narrow

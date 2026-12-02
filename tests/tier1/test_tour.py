@@ -15,8 +15,9 @@ PAGES = {
     "evm_control": APP / "pages" / "3_EVM_Control.py",
     "semantic_match": APP / "pages" / "2_Semantic_Match.py",
     "site_report": APP / "pages" / "6_Site_Report.py",
+    "deviation_board": APP / "pages" / "9_Deviation_Board.py",
 }
-ORDER = ["dashboard", "evm_control", "semantic_match", "site_report"]
+ORDER = ["dashboard", "evm_control", "semantic_match", "site_report", "deviation_board"]
 
 
 @pytest.fixture(autouse=True)
@@ -57,12 +58,12 @@ def test_the_step_stays_in_range_and_follows_the_page_order(actions):
         if action == "exit":
             assert state is None
         if state is not None:
-            assert 1 <= state["step"] <= 4
+            assert 1 <= state["step"] <= 5
             assert STEPS[state["step"] - 1].page_key == ORDER[state["step"] - 1]
         if action == "back" and before is not None:
             assert state["step"] == max(1, before["step"] - 1)
         if action == "next" and before is not None:
-            assert state is None if before["step"] == 4 else state["step"] == before["step"] + 1
+            assert state is None if before["step"] == 5 else state["step"] == before["step"] + 1
         if action in ("next", "back") and before is None:
             assert state is None                       # without a tour only "start" does something
 
@@ -70,17 +71,17 @@ def test_the_step_stays_in_range_and_follows_the_page_order(actions):
 def test_start_opens_step_one_and_the_last_next_ends_the_tour():
     state = tour.advance(None, "start", STEPS)
     assert state == {"step": 1}
-    for expected in (2, 3, 4):
+    for expected in (2, 3, 4, 5):
         state = tour.advance(state, "next", STEPS)
         assert state == {"step": expected}
     assert tour.advance(state, "next", STEPS) is None
     assert tour.advance({"step": 1}, "back", STEPS) == {"step": 1}
 
 
-def test_steps_are_dashboard_alerts_match_report_in_that_order(rows):
+def test_steps_are_dashboard_alerts_match_report_board_in_that_order(rows):
     steps = tour.tour_steps(rows)
     assert [s.page_key for s in steps] == ORDER
-    assert [s.index for s in steps] == [1, 2, 3, 4]
+    assert [s.index for s in steps] == [1, 2, 3, 4, 5]
     assert steps[0].project_id is None and steps[2].project_id is None
 
 
@@ -89,7 +90,7 @@ def test_the_alert_step_targets_the_first_critical_project_of_the_data(rows):
     assert critical
     ordered = sorted(critical, key=tour._rank)
     steps = tour.tour_steps(rows)
-    assert steps[1].project_id == steps[3].project_id == ordered[0].project_id
+    assert steps[1].project_id == steps[3].project_id == steps[4].project_id == ordered[0].project_id
     # nothing is hard-coded: with no Critical project the first project in severity order is used
     calm = [_Row("A1", "alive", 1.0, alerts.ON_TRACK), _Row("A2", "zombie", 0.9, alerts.WATCH)]
     assert tour.tour_steps(calm)[1].project_id == "A2"
@@ -166,7 +167,7 @@ def _banner(at):
 
 
 @pytest.mark.parametrize("step,page_key", [(1, "dashboard"), (2, "evm_control"), (3, "semantic_match"),
-                                           (4, "site_report")])
+                                           (4, "site_report"), (5, "deviation_board")])
 @pytest.mark.parametrize("lang", i18n.LANGS)
 def test_the_banner_shows_on_the_page_of_its_step_with_the_label_and_the_sentence(step, page_key, lang):
     at, store = _page(page_key, {"step": step}, lang)
@@ -174,13 +175,13 @@ def test_the_banner_shows_on_the_page_of_its_step_with_the_label_and_the_sentenc
     rows = portfolio.portfolio_rows(store)
     expected = tour.banner_text(tour.tour_steps(rows)[step - 1], rows, lang)
     shown = " ".join(m.value for m in at.markdown)
-    assert i18n.t("tour.step_of", lang, n=step, total=4) in shown and "≈ 60 s" in shown
+    assert i18n.t("tour.step_of", lang, n=step, total=5) in shown and "≈ 60 s" in shown
     assert expected in shown
     keys = {b.key for b in at.button}
     assert {"tour_back", "tour_next", "tour_exit"} <= keys
     assert next(b for b in at.button if b.key == "tour_back").disabled == (step == 1)
     assert next(b for b in at.button if b.key == "tour_next").label == i18n.t(
-        "tour.finish" if step == 4 else "tour.next", lang)
+        "tour.finish" if step == 5 else "tour.next", lang)
 
 
 def test_no_banner_without_a_tour_or_on_another_pages_step():
@@ -198,7 +199,7 @@ def test_exit_clears_the_tour_and_the_banner_disappears():
 
 
 def test_finishing_the_last_step_clears_the_tour():
-    at, _ = _page("site_report", {"step": 4})
+    at, _ = _page("deviation_board", {"step": 5})
     next(b for b in at.button if b.key == "tour_next").click().run()
     assert "tour" not in at.session_state and not _banner(at)
 

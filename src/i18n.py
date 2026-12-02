@@ -15,6 +15,7 @@ LANGS: tuple[str, ...] = ("en", "es")
 PAGE_KEYS: tuple[str, ...] = (
     "welcome", "dashboard", "project_upload", "semantic_match", "evm_control",
     "visual_inspection", "progress_report", "site_report", "evm_guide", "stitches",
+    "deviation_board",
 )
 # Each entry: key -> {"en": ..., "es": ...}. Page-specific groups are added by the
 # `_add` calls below, one block per area, so every key has both languages.
@@ -1368,4 +1369,176 @@ _add({
     "sr.export_failed": (
         "The Excel or Word file could not be built. Download the Markdown or HTML file instead, or press Generate again.",
         "No se pudo crear el archivo de Excel o Word. Descarga el Markdown o el HTML, o pulsa Generar de nuevo."),
+})
+
+# --- Deviation Board (Block 5, Req 55 to 60) ---------------------------------------------------------------------
+_add({
+    "nav.deviation_board": ("Deviation Board", "Tablero de Desviaciones"),
+    "tip.deviation_board": (
+        "Every deviation becomes a ticket. I look into it, and you approve or reject.",
+        "Cada desviación se vuelve un ticket. Yo la investigo y tú apruebas o rechazas."),
+    "mascot.tip.deviation_board": (
+        "Pick a ticket to see the evidence. Nothing is final until you decide.",
+        "Elige un ticket para ver la evidencia. Nada es definitivo hasta que decidas."),
+    "welcome.mod_deviation_board": (
+        "Every deviation becomes a ticket. The agent analyses it and proposes one action; you approve or reject.",
+        "Cada desviación se vuelve un ticket. El agente la analiza y propone una acción; tú apruebas o rechazas."),
+    "stitch.part.agent_board.name": ("Deviation board (agent + human)", "Tablero de desviaciones (agente + persona)"),
+    "stitch.part.agent_board.desc": (
+        "Turns each alert and weak match into a ticket. Fixed rules choose the action, the LLM only explains it, and a "
+        "person approves or rejects.",
+        "Convierte cada alerta y cada match dudoso en un ticket. Reglas fijas eligen la acción, el LLM solo la explica "
+        "y una persona aprueba o rechaza."),
+    "stitch.flow.evm_to_board": ("alerts and package metrics", "alertas y métricas por paquete"),
+    "stitch.flow.vision_to_board": ("reported vs AI-estimated progress", "avance reportado vs estimado por IA"),
+    "stitch.flow.board_to_ui": ("tickets and human decisions", "tickets y decisiones humanas"),
+    "tour.step_5": (
+        "Board: {project} has tickets. The agent proposes an action and you approve or reject it.",
+        "Tablero: {project} tiene tickets. El agente propone una acción y tú apruebas o rechazas."),
+})
+_add({
+    "board.intro": (
+        "Each deviation is a ticket. Run the agent to gather the evidence and get one proposed action; then approve or "
+        "reject it. Numbers come from computed metrics, never from the AI text.",
+        "Cada desviación es un ticket. Ejecuta el agente para reunir la evidencia y obtener una acción propuesta; luego "
+        "aprueba o rechaza. Los números vienen de métricas calculadas, nunca del texto de la IA."),
+    "board.empty": (
+        "The board is empty, like a haunted house before Halloween. Load the demo or upload a project to get tickets.",
+        "El tablero está vacío, como una casa embrujada antes de Halloween. Carga la demo o sube un proyecto para tener tickets."),
+    "board.no_tickets": (
+        "No deviations found. Every package is on track and every cost item has a confident match.",
+        "No hay desviaciones. Todos los paquetes van en curso y cada partida tiene un match confiable."),
+    "board.pick_one": ("Press Details on a ticket to see its evidence and decide.",
+                       "Pulsa Detalle en un ticket para ver su evidencia y decidir."),
+    "board.col_detected": ("Detected", "Detectados"),
+    "board.col_in_analysis": ("In analysis", "En análisis"),
+    "board.col_ready": ("Ready for review", "Listos para revisión"),
+    "board.col_empty": ("Nothing here. The crypt is quiet.", "Nada por aquí. La cripta está en silencio."),
+    "board.resolved": ("Resolved", "Resueltos"),
+    "board.approved": ("Approved", "Aprobado"),
+    "board.rejected": ("Rejected", "Rechazado"),
+    "board.sev_match": ("Match review", "Revisión de match"),
+    "board.assignee_agent": ("Fiscal Fantasma (agent)", "Fiscal Fantasma (agente)"),
+    "board.assignee_human": ("Human", "Persona"),
+    "board.btn_details": ("Details", "Detalle"),
+    "board.btn_run": ("Run agent", "Ejecutar agente"),
+    "board.btn_all": ("Analyse all ({n})", "Analizar todos ({n})"),
+    "board.btn_take": ("Take over", "Tomar el ticket"),
+    "board.btn_hand": ("Hand to agent", "Pasar al agente"),
+    "board.btn_forward": ("Move forward", "Avanzar"),
+    "board.btn_back": ("Move back", "Retroceder"),
+    "board.btn_approve": ("Approve", "Aprobar"),
+    "board.btn_reject": ("Reject", "Rechazar"),
+    "board.btn_reopen": ("Send back to Detected", "Devolver a Detectados"),
+    "board.btn_regenerate": ("Regenerate (live)", "Regenerar (en vivo)"),
+    "board.btn_refresh": ("Refresh text", "Actualizar texto"),
+    "board.btn_open_match": ("Open in Semantic Match", "Abrir en Match semántico"),
+    "board.analysing": ("The ghost is investigating...", "El fantasma está investigando..."),
+    "board.invalid_move": (
+        "That move is not allowed for this ticket. Check who it is assigned to and its column.",
+        "Ese movimiento no está permitido para este ticket. Revisa a quién está asignado y su columna."),
+    "board.no_analysis": (
+        "No analysis yet. Run the agent, or take the ticket over and move it yourself.",
+        "Aún no hay análisis. Ejecuta el agente, o toma el ticket y muévelo tú."),
+    "board.evidence": ("Evidence", "Evidencia"),
+    "board.proposed": ("Proposed action", "Acción propuesta"),
+    "board.explanation": ("Explanation", "Explicación"),
+    "board.source": ("Source", "Fuente"),
+    "board.src_cache": ("AI (cached)", "IA (en caché)"),
+    "board.src_live": ("AI (live)", "IA (en vivo)"),
+    "board.src_template": ("Template", "Plantilla"),
+    "board.lang_hint": (
+        "The text was written in the other language. Refresh it to read it in this one.",
+        "El texto se escribió en el otro idioma. Actualízalo para leerlo en este."),
+    "board.final_note": ("Approved. This decision is final and is in the log.",
+                         "Aprobado. Esta decisión es definitiva y está en el registro."),
+    "board.comment": ("Comment", "Comentario"),
+    "board.comment_hint": ("Optional: why you decide this", "Opcional: por qué decides esto"),
+    "board.ev_total": ("Total amount (USD)", "Monto total (USD)"),
+    "board.ev_amount": ("Amount", "Monto"),
+    "board.ev_top_items": ("Largest items waiting for a match", "Partidas más grandes sin match confiable"),
+    "board.ev_gap": ("Gap (points)", "Brecha (puntos)"),
+    "board.ev_ahead_note": (
+        "This package is also ahead of plan: check that its reported progress is real.",
+        "Este paquete además va adelantado al plan: verifica que su avance reportado sea real."),
+    "board.ev_change_orders": (
+        "Change orders: {na} approved ({approved}), {np} pending ({pending}).",
+        "Órdenes de cambio: {na} aprobadas ({approved}), {np} pendientes ({pending})."),
+    "board.ev_match_conf": (
+        "Match confidence: {n} cost items assigned, {weak} weak, lowest score {low}.",
+        "Confianza del match: {n} partidas asignadas, {weak} dudosas, puntaje mínimo {low}."),
+    "board.ev_photo": ("Photo check", "Revisión fotográfica"),
+    "board.ev_flagged": ("discrepancy flagged", "discrepancia detectada"),
+    "board.ev_not_flagged": ("no discrepancy", "sin discrepancia"),
+    "board.ev_reported": ("Reported progress", "Avance reportado"),
+    "board.ev_ai_estimate": ("AI-estimated progress", "Avance estimado por IA"),
+    "board.ev_photo_gap": ("Difference", "Diferencia"),
+    "board.log_title": ("Decision log", "Registro de decisiones"),
+    "board.log_empty": ("No decisions yet. Approve or reject a ticket and it appears here.",
+                        "Aún no hay decisiones. Aprueba o rechaza un ticket y aparecerá aquí."),
+    "board.log_ticket": ("Ticket id and title", "Ticket (id y título)"),
+    "board.log_decision": ("Decision", "Decisión"),
+    "board.log_decider": ("Decided by", "Decidido por"),
+    "board.log_time": ("Date and time (Bolivia time)", "Fecha y hora (hora de Bolivia)"),
+})
+_add({
+    "board.dev.cost_overrun": ("cost overrun {value}%", "sobrecosto {value}%"),
+    "board.dev.schedule_slip": ("schedule slip {value} pts", "atraso de {value} pts"),
+    "board.dev.schedule_index": ("schedule index SPI {value}", "índice de cronograma SPI {value}"),
+    "board.dev.ahead": ("ahead of plan by {value} pts", "adelanto de {value} pts sobre el plan"),
+    "board.dev.match_review": ("{n} cost items need match review ({amount})",
+                               "{n} partidas requieren revisión de match ({amount})"),
+    "board.action.recovery_plan": ("Recovery plan (corrective action)", "Plan de recuperación (acción correctiva)"),
+    "board.action.cr_rebaseline": ("Change request (re-baseline)", "Solicitud de cambio (nueva línea base)"),
+    "board.action.cr_additional_budget": ("Change request (additional budget)",
+                                          "Solicitud de cambio (presupuesto adicional)"),
+    "board.action.verify_progress": ("Verify reported progress (field inspection)",
+                                     "Verificar el avance reportado (inspección en campo)"),
+    "board.action.fix_match": ("Confirm or fix the CBS-WBS match", "Confirmar o corregir el match CBS-WBS"),
+    "board.action.monitor": ("Monitor (no action)", "Monitorear (sin acción)"),
+    "board.rationale.recovery_plan": (
+        "Performance is below the watch limit. Investigate the cause and prepare a corrective action plan.",
+        "El desempeño está por debajo del límite de vigilancia. Investiga la causa y prepara un plan de acción correctiva."),
+    "board.rationale.cr_rebaseline": (
+        "Schedule performance is critical while cost holds. Consider a change request to re-baseline the schedule "
+        "through integrated change control.",
+        "El cronograma está en estado crítico mientras el costo se sostiene. Considera una solicitud de cambio para fijar "
+        "una nueva línea base mediante el control integrado de cambios."),
+    "board.rationale.cr_additional_budget": (
+        "The cost forecast passes the critical limit. Consider a change request for additional budget through "
+        "integrated change control.",
+        "El pronóstico de costo supera el límite crítico. Considera una solicitud de cambio por presupuesto adicional "
+        "mediante el control integrado de cambios."),
+    "board.rationale.verify_progress": (
+        "Reported progress may be overstated: it is far ahead of plan, or the photo shows less than reported. Send a "
+        "field inspection before acting on these numbers.",
+        "El avance reportado puede estar inflado: va muy adelantado al plan, o la foto muestra menos de lo reportado. "
+        "Envía una inspección en campo antes de actuar sobre estos números."),
+    "board.rationale.fix_match": (
+        "Some cost items have no confident package. Confirm or reassign them in Semantic Match so cost and plan line up.",
+        "Algunas partidas no tienen un paquete confiable. Confírmalas o reasígnalas en Match semántico para que costo y "
+        "plan coincidan."),
+    "board.rationale.monitor": (
+        "This deviation no longer raises an alert. Keep watching it; no action is needed now.",
+        "Esta desviación ya no genera alerta. Sigue observándola; ahora no se necesita una acción."),
+    "board.tpl.pkg": (
+        "{project}, package {code} {name}: CPI {cpi}, SPI {spi}, EAC {eac} against a current budget (BAC) of {bac}.",
+        "{project}, paquete {code} {name}: CPI {cpi}, SPI {spi}, EAC {eac} frente a un presupuesto vigente (BAC) de {bac}."),
+    "board.tpl.photo_flagged": (
+        "The latest photo check estimates {visible} visible progress against {reported} reported.",
+        "La última revisión fotográfica estima un avance visible de {visible} frente a {reported} reportado."),
+    "board.tpl.photo_ok": (
+        "The latest photo check agrees with the reported progress ({reported} reported, {visible} visible).",
+        "La última revisión fotográfica coincide con el avance reportado ({reported} reportado, {visible} visible)."),
+    "board.tpl.co": (
+        "Approved change orders total {approved}; pending ones total {pending}.",
+        "Las órdenes de cambio aprobadas suman {approved}; las pendientes suman {pending}."),
+    "board.tpl.match": (
+        "{project} has {n} cost items without a confident match ({unmatched} unmatched and {review} in review), "
+        "worth {total} in total.",
+        "{project} tiene {n} partidas sin un match confiable ({unmatched} sin asignar y {review} en revisión), "
+        "por un total de {total}."),
+    "board.tpl.no_data": ("{project}, package {code}: there is no data to explain.",
+                          "{project}, paquete {code}: no hay datos que explicar."),
+    "board.tpl.action": ("Proposed action: {action}.", "Acción propuesta: {action}."),
 })

@@ -1,6 +1,6 @@
-"""The guided demo: four manual steps, as a pure state machine (no Streamlit).
+"""The guided demo: five manual steps, as a pure state machine (no Streamlit).
 MODULE: tour
-PURPOSE: "Watch demo" walks through Dashboard, Alerts, Match and Report in about a minute. The steps, the page and
+PURPOSE: "Watch demo" walks through Dashboard, Alerts, Match, Report and the Deviation Board in about a minute. The steps, the page and
          project of each step and the state transitions live here so they can be tested without Streamlit. The
          tour is optional and manual: it moves only on Back, Next and Exit, with no timer (Req 38).
 AUTHOR: Frankenstein Fiscal team
@@ -44,7 +44,7 @@ def target_project(rows: Sequence[Any]) -> Optional[Any]:
 
 
 def tour_steps(rows: Sequence[Any]) -> tuple[TourStep, ...]:
-    """The four steps in order. Steps 2 and 4 open the target project, chosen from the data."""
+    """The five steps in order. Steps 2, 4 and 5 open the target project, chosen from the data."""
     target = target_project(rows)
     pid = target.project_id if target is not None else None
     return (
@@ -52,10 +52,11 @@ def tour_steps(rows: Sequence[Any]) -> tuple[TourStep, ...]:
         TourStep(2, "evm_control", pid, "tour.step_2"),
         TourStep(3, "semantic_match", None, "tour.step_3"),
         TourStep(4, "site_report", pid, "tour.step_4"),
+        TourStep(5, "deviation_board", pid, "tour.step_5"),
     )
 
 
-TOTAL = 4
+TOTAL = 5
 
 
 def advance(state: Optional[Mapping[str, int]], action: str, steps: Sequence[TourStep] = ()) -> Optional[dict[str, int]]:

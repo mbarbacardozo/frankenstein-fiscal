@@ -821,6 +821,149 @@ Flow: question → length check → `in_scope` (refusal text from i18n, no LLM c
 | Block 2 | `src/export.py`, `src/report.py`, `src/config.py`, `app/pages/6_Site_Report.py`, `requirements.txt`, `tests/tier2/test_export_traceability.py`, `test_export_xlsx.py`, `test_export_docx.py` |
 | Block 3 | `src/chat.py`, `app/mascot.py`, `scripts/generate_output_cache.py`, `data/synthetic/cache/chat_answers.json`, `tests/tier2/test_chat.py` |
 
+## Deviation Board (Tier 3: Block 5, Requirements 55 to 61)
+**Purpose.** Turn each detected deviation into a Ticket that the agent "Fiscal Fantasma" analyses and a human approves or rejects. All numbers, ids, severities and the Proposed_Action come from pure Python; the LLM only writes the explanation text.
+
+**Decisions of this block.**
+- The variance-alert rules of `src/alerts.py` are applied to Work_Package metrics (`PackageMetrics`: bac, pv, ev, cpi, spi, eac), not only to projects. `gap_points` and `classify_alert` are pure and take plain numbers, so no threshold and no function in `src/alerts.py` changes.
+- **One match Ticket per project** (not per Cost_Item). The demo has 193 Unmatched and 96 Review items; one Ticket per item would give 289 Tickets. A project with weak matches gets one Ticket with the counts per band and the total USD. Items reassigned by the user count as matched (assumption A4).
+- At package level the "ahead of plan" flag can come together with Watch or Critical (the demo has several). The level decides the action; the flag is evidence only (Requirement 57.3). A Ticket of severity Verify is a package whose only alert is "ahead of plan".
+- A photo check with the discrepancy flag overrides the level for the action (Requirement 57.3 b): reported progress that the photo contradicts cannot be used to justify a change request.
+- Ticket facts are immutable; only the workflow state (status, assignee, analysis, decisions) changes. The explanation text is never parsed back into a number.
+- The board lives in `st.session_state["deviation_board"]`, keyed by `store.load_count`, a counter on `SessionStore` that `db.seed_demo`, `db.upsert_work_packages` and `db.upsert_cbs_rows` increment, so every demo load and upload regenerates the board without hooks in pages. Saving a Progress_Report or reassigning a match does not change it, so decisions survive; the agent reads fresh metrics when it analyses (Requirement 57.5).
+- The page file is `app/pages/9_Deviation_Board.py` (the structure steering puts pages under `app/pages/`).
+
+**Module `src/deviation_board.py`** (pure; no Streamlit and no network; the clock, the cache and the LLM enter only as arguments):
+```python
+Kind = Literal["package", "match"]
+Status = Literal["detected", "in_analysis", "ready", "approved", "rejected"]
+Assignee = Literal["agent", "human"]
+Action = Literal["recovery_plan", "cr_rebaseline", "cr_additional_budget",
+                 "verify_progress", "fix_match", "monitor"]            # the fixed list (Req 57.1)
+SEVERITIES = ("critical", "watch", "verify", "match")                # most to least urgent
+
+@dataclass(frozen=True)
+class PhotoInput:    reported: float; visible: float; flagged: bool; source: str      # latest valid photo check
+@dataclass(frozen=True)
+class PackageInput:  project_id: str; code: str; name: str; bac: float; pv: float; ev: float; ac: float
+                     cpi: Optional[float]; spi: Optional[float]; eac: Optional[float]
+                     approved_total: float; approved_count: int; pending_total: float; pending_count: int
+                     photo: Optional[PhotoInput]; items_assigned: int; items_weak: int; min_score: Optional[float]
+@dataclass(frozen=True)
+class MatchItemInput: project_id: str; code: str; description: str; amount: float; score: float
+                      band: str; manual: bool                       # one weak or strong Cost_Item
+@dataclass(frozen=True)
+class BoardInputs:   packages: tuple[PackageInput, ...]; items: tuple[MatchItemInput, ...]
+
+@dataclass(frozen=True)
+class Ticket:                          # facts, never edited after detection
+    ticket_id: str                     # "FF-<n>"
+    kind: Kind; project_id: str; code: str          # code = Work_Package code; "" for a match Ticket
+    severity: str
+    deviation_key: str                 # cost_overrun | schedule_slip | schedule_index | ahead | match_review
+    deviation_value: Optional[float]   # overrun %, points behind, SPI, points ahead, or item count
+    metrics: tuple[tuple[str, Optional[float]], ...]   # package: bac, pv, ev, ac, cpi, spi, eac, gap; match: unmatched, review, total_usd
+
+@dataclass(frozen=True)
+class Evidence:                        # recomputed at analysis time from the current inputs
+    level: str; reasons: tuple[str, ...]; ahead: bool; gap: Optional[float]
+    package: Optional[PackageInput]; photo: Optional[PhotoInput]
+    n_unmatched: int; n_review: int; total_usd: float; top_items: tuple[MatchItemInput, ...]   # match Ticket, 5 largest
+
+@dataclass(frozen=True)
+class Analysis:
+    evidence: Evidence; action: Action; lang: str
+    text: str; text_source: str        # "cache:<provider>/<model>" | "ai:<provider>/<model>" | "template"
+
+@dataclass(frozen=True)
+class Decision:
+    ticket_id: str; title: str; decision: Literal["approved", "rejected"]; decider: str
+    at: datetime                       # tz-aware, America/La_Paz (config.REPORT_TIMEZONE)
+    comment: str; action: Optional[Action]; text_source: Optional[str]
+
+@dataclass(frozen=True)
+class TicketState:
+    ticket: Ticket; status: Status = "detected"; assignee: Assignee = "agent"
+    analysis: Optional[Analysis] = None
+
+def detect_tickets(inputs: BoardInputs) -> tuple[Ticket, ...]
+def build_title(t: Ticket, lang: str) -> str
+def compact_usd(value: float, lang: str) -> str                              # "USD 1.2M", "USD 12.3K", "USD 950"
+def build_evidence(t: Ticket, inputs: BoardInputs) -> Evidence
+def propose_action(t: Ticket, ev: Evidence) -> Action
+def number_context(t: Ticket, ev: Evidence) -> dict                         # money / percent / index / identifiers for validate_numbers
+def fingerprint(t: Ticket, ev: Evidence, action: Action) -> str            # sha256 of the facts, evidence numbers and action
+def template_text(t: Ticket, ev: Evidence, action: Action, lang: str) -> str
+def explanation_prompt(t: Ticket, ev: Evidence, action: Action, lang: str) -> str
+def cached_text(cache: Optional[Mapping], t: Ticket, ev: Evidence, action: Action, lang: str) -> Optional[LlmText]
+def analyse(state, inputs, lang, *, cache=None, llm_text=None, force_live=False) -> TicketState     # attaches the Analysis; status unchanged
+VALID_TRANSITIONS: dict[tuple[Status, str], Status]           # (status, event) -> status
+def apply_event(state, event, *, actor, inputs=None, lang="en") -> TicketState   # raises InvalidTransition
+def decide(state, decision, *, decider, at, comment="") -> tuple[TicketState, Decision]
+def counts(states: Sequence[TicketState]) -> dict[str, int]
+```
+`LlmText` is `NamedTuple(text, provider, model_id)`. `src/board_data.py` (glue, like `portfolio.py`) builds `BoardInputs` from the Data_Store (`portfolio.metrics_for_project`, work packages, approved and pending change orders of each package, the latest non-pending photo check of each package, the matches with their Cost_Item amounts) and reads the Board_Explanation_Cache from `db.load_demo_bundle().caches`. The pure module does not read the Data_Store.
+
+**Detection (Req 55).** For each package with `bac > 0`: `gap = alerts.gap_points(ev, pv, bac)`, `alert = alerts.classify_alert(gap, cpi, spi, eac, bac)`. A package Ticket exists if and only if `alert.level in (WATCH, CRITICAL)` or `alert.verify_progress`; severity is `critical`, `watch` or `verify` from the level (`verify` when the only alert is the ahead flag). For each project with at least one Cost_Item in band Unmatched or Review that is not `manual`: one match Ticket with severity `match`, code `""`, and metrics `unmatched`, `review` and `total_usd` (sum of the amounts of those items). Sorting key: `(SEVERITIES.index(severity), project_id, code)`; ids are `FF-1 … FF-N` in that order, so the same input always gives the same ids (input order does not matter). Ids are stable inside one board; a new portfolio load renumbers. With the demo data this gives 57 package Tickets and 10 match Tickets.
+
+**Deviation label (Req 55.3).** Package, level Watch or Critical: `cost_overrun` with value `floor((1/CPI - 1) × 100 + 0.5)` when CPI is defined, below `ALERT_WATCH_INDEX` and not above SPI (or SPI undefined); otherwise `schedule_slip` with the points behind plan when the gap is negative; otherwise `schedule_index` with the SPI. Level Verify: `ahead` with the points ahead. Match: `match_review` with the item count. Title: `"{id} · {project} / {code} · {deviation text}"` for a package and `"{id} · {project} · {n} cost items need match review ({compact USD})"` for a match Ticket, from i18n keys `board.dev.<key>`.
+
+**Proposed_Action (Req 57.3).** First matching rule wins, evaluated on the inputs at analysis time:
+| # | Condition | Action |
+|---|---|---|
+| 1 | match Ticket and its project still has Unmatched or Review items that are not manual | `fix_match` |
+| 2 | match Ticket otherwise | `monitor` |
+| 3 | the latest valid photo check of the package has `flagged` true | `verify_progress` |
+| 4 | level Critical and (`eac_critical` fired, or `index_critical` fired with CPI below `ALERT_CRITICAL_INDEX`) | `cr_additional_budget` |
+| 5 | level Critical otherwise (`gap_critical`, or SPI-driven) | `cr_rebaseline` |
+| 6 | level Watch | `recovery_plan` |
+| 7 | level Verify (only the ahead flag) | `verify_progress` |
+| 8 | On track or Undetermined | `monitor` |
+
+Rules 4 to 6 read the `reasons` of the `Alert`, so they follow the config thresholds automatically. The ahead flag that comes with Watch or Critical is kept in the evidence (`ahead`) and does not change the action.
+
+**Evidence (Req 57.1, 57.6, 57.7).** `Evidence` is computed by `build_evidence` from the current inputs: the alert level, reasons, ahead flag and gap; the package block (BAC_current, PV, EV, AC, CPI, SPI, EAC, change-order totals and counts, match confidence of its Cost_Items: how many assigned, how many weak, lowest score); the photo block with the reported % and the AI-estimated % side by side, the flag and the source; and for a match Ticket the counts per band, the total USD and the five largest items. The UI shows the reported and AI-estimated progress as two metric cards and the discrepancy gap.
+
+**Explanation text (Req 58).** `analyse` calls `propose_action` first, then picks the text in this order. (1) Unless `force_live`, `cached_text` looks up `cache[f"{project_id}/{code or 'match'}"][lang]` and accepts the entry only if it records provider and model, its `action` equals the proposed action, its `fingerprint` equals `fingerprint(t, ev, action)` and its text passes `diagnosis.validate_numbers(text, number_context(t, ev))`; source `cache:<provider>/<model>`, shown as "AI (cached)". (2) If `llm_text` is given (the page passes a closure over `llm.generate_text` only when `llm.has_credentials()` and `llm.calls_remaining() > 0`), the prompt from `explanation_prompt` (Ticket facts, evidence numbers and the chosen action, with the instruction to quote and not compute) is sent; the reply is accepted only if non-empty and it passes `validate_numbers`; source `ai:<provider>/<model>`, shown as "AI (live)". (3) Otherwise, or on any `LLMError`, empty reply or failed check, `template_text` (localized, built only from evidence), source `template`. Numbers on the card are rendered from `Ticket.metrics` and `Evidence` only, never from the text. An `Analysis` holds the text of one language; when the user switches language the page shows the template in the new language with a hint to run the agent again.
+
+**Board_Explanation_Cache and the script (Req 58.6).** `data/synthetic/cache/board_explanations.json`: `{"P03/3.2": {"en": entry, "es": entry}, "P03/match": {...}}` with `entry = {"text", "action", "fingerprint", "provider", "model_id"}`; `board_explanations` is added to `db._CACHE_FILES` and to `SECTION_FILES`, `SECTIONS` and `PENDING` of `scripts/generate_output_cache.py`. `generate_board_explanations` follows `generate_diagnoses`: it loads the demo portfolio into a store, builds the Tickets and evidence with `board_data`, keeps the entries that are still valid (same fingerprint and action, record provenance, pass the number check and the untranslated-text audit), generates only the missing ticket/language pairs with `llm.generate_text`, waits `--pause` seconds (minimum 15) between calls, saves after every entry, stops cleanly on a quota error (`QuotaReached`, exit 3), never caches a template, and supports `--force`, `--languages` and `--status`.
+
+**State machine (Req 56, 57, 59).**
+| From | Event (actor) | To |
+|---|---|---|
+| detected | `start` (agent) | in_analysis |
+| in_analysis | `finish` (agent, needs an analysis) | ready |
+| in_analysis | `start` (agent, retry after an interrupted run) | in_analysis |
+| detected, in_analysis | `forward` (human) | in_analysis, ready |
+| in_analysis, ready | `back` (human) | detected, in_analysis |
+| ready | `approve` (human decider) | approved |
+| ready | `reject` (human decider) | rejected |
+| rejected | `reopen` (human) | detected |
+| detected, in_analysis, ready | `assign_human`, `assign_agent` | same status, assignee changed |
+
+`start` and `finish` are refused while the assignee is Human; `forward` and `back` are refused while the assignee is the agent. Approved has no outgoing event. A Human `forward` into `ready` without analysis attaches the evidence, the rule-based action and the template text (Req 56.4) when `inputs` are given. `reopen` clears the analysis; the old Decision stays in the log.
+
+**Decision log (Req 59).** `decide` returns the new state and a `Decision`; the page appends it to `st.session_state["deviation_board"]["log"]` (append-only). `at` is `clock().astimezone(ZoneInfo(config.REPORT_TIMEZONE))`, with the clock passed in so tests are deterministic. The decider is `export.generated_by(profile)` (display name, or "Frankenstein Fiscal" for Guest). The name never enters a prompt.
+
+**Page `app/pages/9_Deviation_Board.py`.** `chrome.page_setup("deviation_board")`, a strip with the count per column, a project filter, the "Analyse all" button, three scrolling columns (`st.container(height=...)`) with a compact card per Ticket (title, severity badge in a Palette color, assignee, buttons that depend on status and assignee), a detail panel for the selected Ticket (evidence, reported versus AI-estimated progress, Proposed_Action, rationale, text with its source label, "Regenerate", the decision form with comment, and for a match Ticket a button "Open in Semantic Match" that sets `st.session_state["match_project"]` to the project and calls `st.switch_page`), the Resolved section in an `st.expander` with Approved and Rejected tabs, and the decision log in `chrome.wide_table`. Live calls respect `llm.calls_remaining()`. `chrome.tech_badge` shows `evm` and `llm`. The empty state has a short joke and a link to load the demo.
+
+**Integration (Req 60.4).**
+- `src/i18n.py`: add `deviation_board` to `PAGE_KEYS`; keys `board.*` (columns, buttons, severities, deviations, actions, rationales, template texts, sources, empty state, messages), the menu label, a mascot tip and the Stitches texts.
+- `app/chrome.py`: `NavItem("deviation_board", "pages/9_Deviation_Board.py", ":material/view_kanban:")`.
+- `app/Home.py`: a seventh module card.
+- `src/stitches.py`: one Part and its Flows (the board is fed by the EVM engine, the matcher and the photo check, uses the LLM text and ends in a human decision), and `PAGE_TECH["deviation_board"] = ("evm", "llm")`.
+- `src/tour.py`: a fifth step (`deviation_board`, the target project of the tour, text `tour.step_5`) and `TOTAL = 5`. The tour tests and Property 50 change from four to five steps (task 23.13).
+
+**Optional export (Req 61).** `src/export.py`: `decision_rows(log, project_id, lang)` returns the rows; Excel gets a "Decisions" sheet and Word, Markdown and HTML get a section after the existing ones; the exporter skips the section when the log is empty.
+
+### Block 5 files
+| Area | New or changed files |
+|---|---|
+| Logic | `src/deviation_board.py` (new), `src/board_data.py` (new), `src/db.py` (`SessionStore.load_count`, `_CACHE_FILES`), `src/export.py` (optional) |
+| Cache | `scripts/generate_output_cache.py` (section `board_explanations`), `data/synthetic/cache/board_explanations.json` |
+| UI | `app/pages/9_Deviation_Board.py`, `app/chrome.py`, `app/Home.py`, `app/mascot.py` (tip), `app/theme.py` (only if a Palette key is missing) |
+| Text and showcase | `src/i18n.py`, `src/stitches.py`, `src/tour.py` |
+| Tests | `tests/tier1/test_deviation_board.py`, `test_deviation_board_properties.py`, `test_board_data.py`, `test_board_explanation_cache.py`, `test_deviation_board_page.py`; updates to `test_tour.py`, `test_stitches.py`, `test_pages_i18n.py`, `test_welcome_guide_mascot.py`; optional `tests/tier2/test_export_decisions.py` |
 ## Correctness Properties
 
 *A property is a characteristic or behavior that should hold true across all valid executions of a system—essentially, a formal statement about what the system should do. Properties serve as the bridge between human-readable specifications and machine-verifiable correctness guarantees.*
@@ -1073,6 +1216,24 @@ Flow: question → length check → `in_scope` (refusal text from i18n, no LLM c
 ### Property 52: Alerts never softer than states [REQUIRED]
 *For all* CPI, SPI, EAC and BAC values, `classify_alert(...)` returns Critical whenever `classify_state(...)` returns flatline and at least Watch whenever it returns zombie.
 **Validates: Requirements 50.2, 50.3**
+### Property 53: One ticket per alert and one match ticket per project with weak matches [REQUIRED, Block 5]
+*For all* lists of Work_Package metrics and Cost_Items, `detect_tickets` returns exactly one package Ticket for each package whose `classify_alert` level is Watch or Critical or whose `verify_progress` flag is set, no package Ticket for any other package, and exactly one match Ticket for each project that has at least one Unmatched or Review Cost_Item that is not manually reassigned (never more than one per project, none for the other projects). The match Ticket's counts per band add up to the number of such items and its total equals the sum of their amounts.
+**Validates: Requirements 55.1, 55.2**
+### Property 54: Ticket ids are unique, ordered and stable [REQUIRED, Block 5]
+*For all* inputs, the ids are exactly `FF-1` to `FF-N` with no repeat, follow the order severity (Critical, Watch, Verify, Match), project id, code, and are identical for any permutation of the input lists and for two runs on the same input.
+**Validates: Requirements 55.3, 55.4**
+### Property 55: Only valid transitions [REQUIRED, Block 5]
+*For all* sequences of events and actors from any initial state, `apply_event` and `decide` either return a state reached through a row of `VALID_TRANSITIONS` or raise `InvalidTransition` and leave the state unchanged; the agent never changes a Human-assigned Ticket; Approve and Reject are accepted only from Ready for review; Approved never leaves its status; a Rejected Ticket can only go to Detected.
+**Validates: Requirements 56.3, 56.5, 57.4, 59.1, 59.3, 59.4**
+### Property 56: Proposed_Action is deterministic, total and photo-first [REQUIRED, Block 5]
+*For all* Tickets and evidence, `propose_action` returns exactly one value of the fixed list and the same value for equal inputs; it returns `verify_progress` whenever the package's photo check has its discrepancy flag true, whatever the CPI, SPI and alert level; otherwise Critical never gives `recovery_plan`, Watch never gives a change request, a Verify-only alert gives `verify_progress` and a match Ticket with weak items gives `fix_match`; and it does not depend on the text source, the language or the assignee.
+**Validates: Requirements 57.1, 57.3, 57.6**
+### Property 57: Explanation text never changes a number [REQUIRED, Block 5]
+*For all* cache entries and LLM replies, including replies that contain other numbers, `analyse` returns a state whose Ticket facts, evidence and action are equal to those of the same call with no cache and no LLM; the text shown is either a cached entry or a live reply whose numbers all pass `validate_numbers` against the evidence (and, for the cache, whose fingerprint and action match), or the template; `text_source` names the one that was shown; a stale, invalid or missing cache entry and an exception from the LLM callable give the next source and finally the template.
+**Validates: Requirements 58.1, 58.2, 58.3, 58.4, 58.6**
+### Property 58: Decision log is append-only and complete [OPTIONAL, Block 5]
+*For all* sequences of decisions and reopen events, the log only grows, earlier entries are unchanged, each entry has a decider, a time-zone-aware timestamp in America/La_Paz, the action and the text source of the ticket at the time, and a decision never changes any Ticket fact.
+**Validates: Requirements 59.1, 59.3, 59.5**
 ## Error Handling
 
 | Failure | Handling | Requirement |
@@ -1125,6 +1286,14 @@ Flow: question → length check → `in_scope` (refusal text from i18n, no LLM c
 | Chat question empty, over 300 characters or out of scope (Tier 3, optional) | Message that says what to do or what the chat can answer; no LLM call | 45.4, 46.2 |
 | Chat answer fails validation, LLM fails or rate limit reached (Tier 3, optional) | Template answer from the summary and a message; sample answers remain available | 45.3, 45.7 |
 | Chat without credentials (Tier 3, optional) | Notice plus five sample questions with precomputed answers | 45.6 |
+| Board opened with no portfolio (Tier 3, Block 5) | Empty state with a light joke and a button to load the demo; no Tickets | 60.3 |
+| Cache entry missing, stale (fingerprint or action differs) or failing the number check (Tier 3, Block 5) | Ignored; the agent tries a live call when allowed, else the template; the Ticket shows the real source | 58.1, 58.2, 58.6 |
+| LLM key missing, rate limit used up, call fails or text fails the number check (Tier 3, Block 5) | Template text; the Ticket shows source "Template"; the analysis never blocks | 58.2, 58.3 |
+| Invalid move: agent on a Human ticket, Approve outside Ready for review, move of an Approved ticket (Tier 3, Block 5) | `InvalidTransition`; message that says what to do; state unchanged | 56.5, 59.4 |
+| Interrupted analysis leaves a Ticket in In analysis (Tier 3, Block 5) | "Run agent" works again on it (retry) | 57.1 |
+| Package with BAC 0 or no metrics (Tier 3, Block 5) | No package Ticket; the package stays visible in EVM Control as Undetermined | 55.1 |
+| Provider quota reached while generating `board_explanations` (Tier 3, Block 5) | Script saves finished entries, stops with exit code 3 and lists what is missing; run again to resume | 58.6 |
+| Time zone data missing for America/La_Paz (Tier 3, Block 5) | Same fallback as the export: UTC, and the timestamp says "UTC" | 59.1 |
 ## Testing Strategy
 
 **Unit tests** (pytest) cover concrete examples, UI wiring and infrastructure/configuration checks that are not meaningfully input-varying: file-format acceptance (Req 1.1, 1.12, 1.13), demo portfolio load scenarios (Req 2), dataset generator output on the fixed seed (Req 3), match-page filtering and progress display (Req 4.6-4.8, 5.5-5.7), demo-mode cache routing and rate limiting (Req 13), Data_Store schema creation and rollback (Req 14), theme/ghost/empty-state text (Req 15), secrets handling and repo scans for committed credentials or `data/app.db` (Req 16), deployment file presence (Req 18), and — for Tier 2 — the inspection/progress-report/site-report orchestration flows with a mocked `LLM_Client` (both providers are tested only through fake SDK clients) (Req 20-24 non-property ACs). Every EVM_Engine function additionally has hand-computed unit tests (Req 7.8) and explicit threshold-boundary unit tests at 0.95, 0.85 and 1.15 (Req 9.12).
@@ -1140,6 +1309,7 @@ Flow: question → length check → `in_scope` (refusal text from i18n, no LLM c
 Other unit tests listed above (Schema_Validator error types, band limits, dataset counts, Diagnosis_Validator pass/fail pair, cache completeness, model-not-loaded on demo load) remain in scope as planned; they cover the requirements of the optional properties in the meantime. Session handling also gets example tests in addition to Property 30: two sessions loading the demo and reassigning in one leaves the other unchanged, TTL eviction closes the store and a new access returns an empty store with the session-lost message, and the registry never holds more than `MAX_SESSIONS` stores.
 
 **Property-based tests** (Hypothesis) implement the 41 properties above, each as a single test tagged with its design property, run at a minimum of 100 iterations. Required ones come first in the schedule; optional ones are added only if time allows:
+**Block 5 tests (Deviation Board).** Properties 53 to 57 are REQUIRED and 58 is optional. They use strategies for package inputs, match items and event sequences (added to `tests/strategies.py`), fake `llm_text` callables (arbitrary text, text with other numbers, an exception), fake cache mappings and a fixed clock; there is no live LLM, no network and no credential. Unit tests: the action table row by row with hand-built evidence at the exact thresholds (5 and 10 points; 0.95 and 0.85; 1.15); a photo flag overrides a Critical alert; the title formats ("FF-12 · P03 / 3.2 · cost overrun 18%" with CPI 0.847, and the match title with counts and compact USD); the demo portfolio gives 57 package Tickets and 10 match Tickets with the same ids twice, and P03 / 3.2 has `verify_progress` with reported 80% and AI-estimated 0%; a Human move without analysis attaches the template; the decider falls back to "Frankenstein Fiscal" for Guest; the timestamp offset is -04:00. The cache tests (`test_board_explanation_cache.py`) check that the shipped file has a valid entry (provenance, action, fingerprint, number check) for every demo Ticket in English and Spanish, and the generator with a fake `llm.generate_text`: resumable, skips valid entries, regenerates a stale one, stops on quota with progress saved, `--status` makes no call. AppTest: the page opens directly by its file in both languages, shows the counts, runs "Analyse all" with no credentials and shows the source "AI (cached)" for the demo, approves and rejects with a comment, the match Ticket button opens Semantic Match filtered to the project, and reloading the demo clears the board; the menu entry, the Welcome card, the Stitches part, the badge and tour step 5 exist; no hex color in the page.
 
 ```python
 # Feature: frankenstein-fiscal-platform, Property 12: EVM algebraic identities

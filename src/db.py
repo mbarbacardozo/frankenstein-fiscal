@@ -177,6 +177,7 @@ class SessionStore:
     last_access: float
     db_file: Optional[Path] = None        # only set in file mode; never persisted in a table
     _tx_depth: int = field(default=0, repr=False)
+    load_count: int = 0                   # +1 per demo load or upload; the Deviation_Board regenerates on change
 
 
 _registry: "OrderedDict[str, SessionStore]" = OrderedDict()  # LRU order: oldest first
@@ -446,6 +447,7 @@ def upsert_work_packages(store: SessionStore, project_id: int, rows: list[dict])
     Row keys: wbs_code, wbs_name, budget, planned_start, planned_finish, percent_complete.
     """
     run_in_transaction(store, lambda c: _insert_work_packages(c, project_id, rows))
+    store.load_count += 1
 
 
 def upsert_cost_items(store: SessionStore, project_id: int, rows: list[dict]) -> None:
@@ -473,6 +475,7 @@ def upsert_cbs_rows(store: SessionStore, project_id: int, rows: list[CbsRow]) ->
         _delete_project_cbs(c, project_id)
         _insert_cbs_rows(c, project_id, rows)
     run_in_transaction(store, _do)
+    store.load_count += 1
 
 
 def save_matches(store: SessionStore, rows: list[MatchRecord]) -> None:
@@ -829,7 +832,8 @@ class DemoBundle:
     caches: Mapping[str, Any] = MappingProxyType({})
 
 
-_CACHE_FILES = ("matches", "accuracy", "diagnoses", "photo_checks", "site_reports")
+_CACHE_FILES = ("matches", "accuracy", "diagnoses", "photo_checks", "site_reports",
+                "board_explanations")
 _bundle: Optional[DemoBundle] = None
 _bundle_lock = threading.Lock()
 
@@ -970,6 +974,7 @@ def seed_demo(store: SessionStore, bundle: DemoBundle) -> None:
                 cached_photos, "get") else None)
 
     run_in_transaction(store, _do)
+    store.load_count += 1
 
 
 def _demo_cbs_rows(project_key: str, rows: list[dict]) -> list[CbsRow]:

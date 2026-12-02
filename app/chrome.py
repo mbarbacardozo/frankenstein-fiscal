@@ -39,6 +39,7 @@ NAV_ITEMS: tuple[NavItem, ...] = (
     NavItem("site_report", "pages/6_Site_Report.py", ":material/description:"),
     NavItem("evm_guide", "pages/7_EVM_Guide.py", ":material/menu_book:"),
     NavItem("stitches", "pages/8_The_Stitches.py", ":material/account_tree:"),
+    NavItem("deviation_board", "pages/9_Deviation_Board.py", ":material/view_kanban:"),
 )
 assert tuple(i.page_key for i in NAV_ITEMS) == PAGE_KEYS
 PAGE_PATHS: dict[str, str] = {i.page_key: i.path for i in NAV_ITEMS}

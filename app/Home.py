@@ -23,7 +23,7 @@ from src.i18n import t  # noqa: E402
 lang = chrome.page_setup("welcome", show_title=False)
 store = current_store()
 
-# (page key, material icon) of the six module cards, in the order of the menu.
+# (page key, material icon) of the module cards, in the order of the menu.
 MODULES = (
     ("project_upload", ":material/upload_file:"),
     ("semantic_match", ":material/hub:"),
@@ -31,6 +31,7 @@ MODULES = (
     ("visual_inspection", ":material/photo_camera:"),
     ("progress_report", ":material/edit_note:"),
     ("site_report", ":material/description:"),
+    ("deviation_board", ":material/view_kanban:"),
 )
 
 

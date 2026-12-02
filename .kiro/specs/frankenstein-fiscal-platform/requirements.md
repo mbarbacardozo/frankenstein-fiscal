@@ -139,6 +139,14 @@ Frankenstein Fiscal is an AI project-control platform for oil and gas capital pr
 - **Baseline_Comparison**: The label "Baseline (comparison)" (Spanish "Línea base (comparación)") of the name-only accuracy pair. It replaces any pass or fail wording for that pair in the README, the Matcher accuracy block and the Semantic Match page.
 - **Alert_Level**: The variance alert of a project: Critical, Watch, Verify progress, On track or Undetermined (Requirement 50).
 - **Chat_Assistant**: The optional free-text question box "Ask the Fiscal Ghost" in the mascot panel.
+- **Deviation_Board**: The page "Deviation Board" (Spanish "Tablero de Desviaciones") that lists every detected deviation as a Ticket in the columns Detected, In analysis and Ready for review, plus a Resolved section (Requirements 55 to 61).
+- **Ticket**: One detected deviation with a stable id "FF-<n>". It is either a package Ticket (a Work_Package whose alert is Watch, Critical or "actual ahead of plan") or a match Ticket (one per project that has Unmatched or Review Cost_Items, with the counts per band and the total USD).
+- **Ticket_Status**: One of Detected, In analysis, Ready for review, Approved, Rejected.
+- **Assignee**: Who works the Ticket: the agent "Fiscal Fantasma" (default) or "Human".
+- **Proposed_Action**: The single action the agent proposes for a Ticket, from a fixed list: recovery plan (corrective action), change request (re-baseline), change request (additional budget), verify reported progress (field inspection), confirm or fix the CBS-WBS match, monitor (no action).
+- **Ticket_Evidence**: The computed facts shown on a Ticket: package EVM metrics, change-order totals, photo-check result (reported versus AI-estimated progress) if any, and match confidence.
+- **Decision_Record**: The stored human decision on a Ticket: Approved or Rejected, decider name, timestamp in America/La_Paz, an optional comment and the text source.
+- **Board_Explanation_Cache**: The file `data/synthetic/cache/board_explanations.json` with the precomputed agent explanations of the demo Tickets, shown as "AI (cached)".
 
 ## Requirements
 
@@ -1041,3 +1049,64 @@ Requirements 47 to 54 record, after the fact, the changes made in the final poli
 5. THE Hypothesis profile of the tests (no deadline, `too_slow` suppressed, 100 examples) SHALL be registered in `tests/conftest.py`, so it is active before any test module is imported.
 6. THE "Matcher accuracy" block of the Semantic Match page SHALL be laid out in rows (titles, descriptions, metric cards, notes) so the cards of the two columns line up, with the labels "Top-1 accuracy" and "Top-3 accuracy" in both columns.
 7. THE steering file `tech.md` SHALL describe Gemini (`gemini-3.1-flash-lite`) as the default provider that produced the shipped caches and Amazon Bedrock Nova Lite (`us-east-2`) as supported by the same client through `LLM_PROVIDER`.
+
+## Tier 3, Block 5: Deviation Board (human-in-the-loop)
+### Requirement 55: Ticket detection and identity [Tier 3, Block 5]
+**User Story:** As a project controls engineer, I want each detected deviation turned into a ticket that the agent analyses and I approve or reject, so that every corrective action has a traceable human decision.
+#### Acceptance Criteria
+1. WHEN a portfolio is loaded, THE Deviation_Board SHALL create one package Ticket per Work_Package whose variance alert level (Requirement 50) is Watch or Critical, or whose "actual ahead of plan" alert is raised, using the existing thresholds in `src/config.py` and the same pure functions of `src/alerts.py`, applied to the Work_Package metrics. THE Deviation_Board SHALL NOT add or change any threshold.
+2. WHEN a project has one or more Cost_Items that are Unmatched or in the Review band and have not been reassigned by the user, THE Deviation_Board SHALL create exactly ONE match Ticket for that project, not one per Cost_Item. THE match Ticket SHALL show the count of Unmatched items, the count of Review items and the total USD amount of those items. A project without such Cost_Items SHALL NOT have a match Ticket, and a Cost_Item in the High band SHALL NOT count.
+3. THE Deviation_Board SHALL give each Ticket a stable id "FF-<n>", numbered from 1 in this order: severity (Critical, Watch, Verify, Match), then project id, then Work_Package code. IT SHALL give each Ticket a title that names the project, the package and the deviation, for example "FF-12 · P03 / 3.2 · cost overrun 18%"; the title of a match Ticket names the project, the number of Cost_Items and the total in compact USD, for example "FF-15 · P03 · 34 cost items need match review (USD 1.2M)". Each Ticket SHALL also show its severity, the metric values and its status. THE title SHALL be built from computed values and an i18n template, in the selected language.
+4. WHEN the demo portfolio is loaded, THE Deviation_Board SHALL produce the same Tickets with the same ids every time.
+5. THE detection SHALL be a pure function in `src/deviation_board.py`, with no I/O and no LLM call.
+### Requirement 56: Board columns, assignment and manual moves [Tier 3, Block 5]
+**User Story:** As a project controls engineer, I want to see where each deviation is in the workflow and to take a ticket over myself, so that I stay in control of the agent.
+#### Acceptance Criteria
+1. THE Deviation_Board SHALL show three columns, Detected, In analysis and Ready for review, plus a Resolved section with the Approved and Rejected Tickets, and a count per column and for the section.
+2. WHEN a Ticket is created, THE Deviation_Board SHALL assign it to the agent "Fiscal Fantasma". THE user SHALL be able to reassign it to "Human" and back to the agent.
+3. WHILE a Ticket is assigned to Human, THE user SHALL move it between the columns Detected, In analysis and Ready for review with buttons, one step at a time, without the agent and without any LLM call.
+4. WHEN a Human-assigned Ticket enters Ready for review without an agent analysis, THE Deviation_Board SHALL attach its Ticket_Evidence and Proposed_Action computed by the same pure rules (Requirement 57.3) and the template text (Requirement 58.2), and SHALL label the source "Template".
+5. THE Deviation_Board SHALL allow only the transitions of the state machine in the design; every other move SHALL be rejected with a message that says what the user can do. The agent SHALL NOT act on a Human-assigned Ticket.
+### Requirement 57: Agent analysis and Proposed_Action [Tier 3, Block 5]
+**User Story:** As a project controls engineer, I want the agent to gather the evidence and propose one action, so that I decide on facts and not from scratch.
+#### Acceptance Criteria
+1. WHEN the user runs the agent on a Ticket or presses "Analyse all", THE agent SHALL move each Ticket assigned to it from Detected to In analysis, gather the Ticket_Evidence (package EVM metrics, change orders, photo-check result if any, match confidence) and propose exactly one Proposed_Action from the fixed list of the glossary.
+2. "Analyse all" SHALL process only the Tickets in Detected that are assigned to the agent, one at a time, and SHALL show progress.
+3. THE Proposed_Action SHALL be chosen deterministically from the computed metrics by a pure function. The first rule that applies wins: (a) a match Ticket gives "confirm or fix the CBS-WBS match" while its project still has Unmatched or Review Cost_Items that were not reassigned, and "monitor (no action)" otherwise; (b) WHEN the latest valid photo check of the Work_Package has its discrepancy flag true (the 15-point margin of Requirement 20), the action is "verify reported progress (field inspection)" regardless of CPI and SPI; (c) a Critical alert gives a change request, "additional budget" when the cost reasons fired (`eac_critical`, or `index_critical` with CPI below the critical index) and "re-baseline" otherwise; (d) a Watch alert gives "recovery plan (corrective action)"; (e) an alert that is only "actual ahead of plan" gives "verify reported progress (field inspection)"; (f) a Work_Package that no longer raises an alert gives "monitor (no action)". An ahead-of-plan flag that comes with a Watch or Critical alert SHALL be shown in the evidence and SHALL NOT change the action of rules (c) and (d), as in Requirement 50.4.
+4. WHEN the agent finishes, THE Ticket SHALL move to Ready for review and show the Ticket_Evidence, the Proposed_Action and the rationale.
+5. THE evidence SHALL be read from the Data_Store and the computed metrics at the time of the analysis. THE agent SHALL NOT write progress, cost or match values, and SHALL NOT change any threshold.
+6. WHEN the Ticket has a photo check, THE Ticket_Evidence SHALL show the reported progress and the AI-estimated progress of the Work_Package side by side with the discrepancy flag and the source of the check. THE Demo_Portfolio SHALL produce for project P03, package 3.2, a package Ticket whose Proposed_Action is "verify reported progress (field inspection)" (reported 80%, AI-estimated 0%).
+7. THE match Ticket SHALL show, in its evidence, the count per band, the total USD and the largest Cost_Items, and SHALL offer a link that opens the Semantic Match page filtered to its project.
+### Requirement 58: Explanation text, its source and the cache [Tier 3, Block 5]
+**User Story:** As a project controls engineer, I want to know whether the explanation came from the AI, from a stored AI answer or from a template, so that I can judge how much to trust it.
+#### Acceptance Criteria
+1. THE explanation text of a Ticket SHALL come, in this order, from: (a) the Board_Explanation_Cache, when it holds a valid entry for the same Ticket facts, Proposed_Action and language, labelled "AI (cached)"; (b) the LLM_Client (Requirement 12.12), when credentials are available and the Session_Rate_Limit allows it, using a prompt that contains only numbers already computed by Python, labelled "AI (live)"; (c) the deterministic template, labelled "Template". THE LLM SHALL never compute or change a number.
+2. IF no cache entry is valid, no credentials are available, the Session_Rate_Limit is used up, the LLM call fails, or the text fails the number check of the Diagnosis_Validator against the Ticket_Evidence, THEN THE agent SHALL use a deterministic template text in the selected language.
+3. THE Ticket SHALL show which source produced the text ("AI (cached)", "AI (live)" or "Template") and, for the AI sources, the provider and model; the Decision_Record SHALL store the source.
+4. EVERY number, title, severity and Proposed_Action shown on a Ticket SHALL come from the Ticket_Evidence and the pure rules, never from the explanation text.
+5. THE Deviation_Board SHALL offer a "Regenerate" action on an analysed Ticket that skips the cache and makes one live call under the Session_Rate_Limit.
+6. THE Board_Explanation_Cache SHALL be the file `data/synthetic/cache/board_explanations.json`, written by the section `board_explanations` of `scripts/generate_output_cache.py` with the same pattern as the other sections: resumable, rate limited, `--status` without network, a stop on quota with the progress saved, provider and model recorded in every entry (Requirement 13.9). Each entry (one per demo Ticket and language) SHALL hold the text, the Proposed_Action and a fingerprint of the Ticket facts and evidence, and SHALL pass the number check; an entry whose fingerprint or action no longer matches SHALL be ignored.
+7. A test SHALL fail when the shipped cache has no valid entry for a Ticket of the Demo_Portfolio in either language.
+8. TESTS SHALL NOT call a live LLM (Requirement 17.9).
+### Requirement 59: Human decision [Tier 3, Block 5]
+**User Story:** As a project manager, I want every approval or rejection recorded with who, when and why, so that each corrective action has a traceable human decision.
+#### Acceptance Criteria
+1. WHEN the user presses Approve or Reject on a Ticket in Ready for review, THE Deviation_Board SHALL record the Decision_Record (decision, decider name, timestamp in America/La_Paz, optional comment) and move the Ticket to Approved or Rejected.
+2. THE decider name SHALL be the display name of the Session_Profile, or "Frankenstein Fiscal" when the visitor is Guest or has no profile (the rule of Requirement 43.2). THE name SHALL NOT be sent to the LLM_Client.
+3. THE user SHALL be able to send a Rejected Ticket back to Detected. THE earlier Decision_Record SHALL stay in the decision log (append-only); a new decision adds a new entry.
+4. AN Approved Ticket SHALL be final. THE Deviation_Board SHALL NOT offer Approve or Reject on a Ticket outside Ready for review.
+5. THE decision log SHALL list, per entry: ticket id, title, Proposed_Action, decision, decider, timestamp, comment and text source. IT SHALL be shown in the page and SHALL never change a number of the Ticket.
+### Requirement 60: Session scope and integration into the app [Tier 3, Block 5]
+**User Story:** As a visitor of the public demo, I want the board to work like the other pages without storing anything, so that I can try it freely.
+#### Acceptance Criteria
+1. THE board state (Tickets, assignees, analyses, decisions and the decision log) SHALL live in `st.session_state` for the current session only. Out of scope: drag and drop, multiple users, database persistence. Reloading the portfolio (demo load or upload) SHALL regenerate the Tickets and clear the decisions.
+2. THE page SHALL be at `app/pages/9_Deviation_Board.py` (page key `deviation_board`), with logic only in `src/deviation_board.py` and `src/board_data.py` and no business logic in the page (steering: structure).
+3. THE page SHALL be in English and Spanish through `src/i18n.py` (menu label "Deviation Board" / "Tablero de Desviaciones"), use colors only from `app/theme.py`, keep the existing mascot (with a tip for this page) and the Tech_Badge (Requirement 37.5), and have an empty state with light humor that says what to do next (load the demo or upload a project).
+4. THE page SHALL appear in the navigation menu, as a module card on the Welcome page, as a Part of The Stitches page, and as step 5 of the Guided_Tour (the tour has five steps; its sentence has at most 140 characters in both languages).
+5. EVERY screen SHALL work end to end with the demo portfolio and without credentials (cached or Template source).
+### Requirement 61: Decision log in the export [Tier 3, Block 5, OPTIONAL]
+**User Story:** As an auditor, I want the board decisions in the exported report, so that the report shows who approved which action.
+#### Acceptance Criteria
+1. WHERE the Block 2 export is used, THE export SHOULD include the decision log of Requirement 59.5 for the project of the report, as a "Decisions" sheet in the Excel file and a "Decisions" section in the Word, Markdown and HTML files, after the existing sections.
+2. WHEN the log is empty, THE export SHALL omit the section and SHALL fail in no format.
+3. THE values SHALL be the recorded values, in the language of the report, and the Traceability_Block (Requirement 43) SHALL stay unchanged.

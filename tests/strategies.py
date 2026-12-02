@@ -268,3 +268,43 @@ def abbreviation_text(draw) -> str:
 def score_vector(min_size: int = 1, max_size: int = 8) -> st.SearchStrategy[list[float]]:
     """Similarity scores in [0, 1], one per candidate Work_Package."""
     return st.lists(match_score(), min_size=min_size, max_size=max_size)
+# --- Deviation Board (Block 5) -----------------------------------------------------------------------------------
+@st.composite
+def package_input(draw, project_id: str | None = None, code: str | None = None):
+    """A Work_Package as the Deviation Board reads it: metrics near the alert thresholds, optional photo check."""
+    from src import deviation_board as dvb
+    bac = draw(st.integers(min_value=1, max_value=50_000_000)) / 1.0
+    pv = bac * draw(st.integers(min_value=0, max_value=100)) / 100
+    ev = max(0.0, pv + bac * draw(st.integers(min_value=-25, max_value=25)) / 100)
+    index = st.one_of(st.none(), st.integers(min_value=40, max_value=130).map(lambda v: v / 100))
+    eac = draw(st.one_of(st.none(), st.integers(min_value=80, max_value=200).map(lambda v: bac * v / 100)))
+    photo = draw(st.one_of(st.none(), st.builds(
+        dvb.PhotoInput, st.integers(0, 100).map(float), st.integers(0, 100).map(float), st.booleans(),
+        st.sampled_from(["cache", "llm"]))))
+    return dvb.PackageInput(
+        project_id=project_id or draw(st.sampled_from(_PROJECT_IDS)),
+        code=code or draw(st.sampled_from(["1.1", "1.2", "2.1", "2.2", "3.1", "3.2"])),
+        name=draw(st.sampled_from(["Movimiento de tierras", "Soldadura 8in", "Tendido y bajado", "Pruebas"])),
+        bac=bac, pv=pv, ev=ev, ac=ev * draw(st.integers(min_value=70, max_value=140)) / 100,
+        cpi=draw(index), spi=draw(index), eac=eac, photo=photo,
+        approved_total=draw(st.integers(-50_000, 200_000)) / 1.0, approved_count=draw(st.integers(0, 2)),
+        pending_total=draw(st.integers(0, 100_000)) / 1.0, pending_count=draw(st.integers(0, 2)))
+@st.composite
+def match_item_input(draw, project_id: str | None = None, code: str = "1.1.1"):
+    from src import deviation_board as dvb
+    return dvb.MatchItemInput(
+        project_id=project_id or draw(st.sampled_from(_PROJECT_IDS)), code=code,
+        description=draw(st.sampled_from(["Motoniveladora 140 HP", "Capa base m3", "Soldadura tubería 8in"])),
+        amount=draw(st.integers(1, 5_000_000)) / 1.0, score=draw(st.integers(0, 100)) / 100,
+        band=draw(st.sampled_from(["high", "review", "unmatched"])), manual=draw(st.booleans()))
+@st.composite
+def board_inputs(draw, max_packages: int = 8, max_items: int = 10):
+    """Inputs with unique (project, code) packages and unique (project, item code) Cost_Items."""
+    from src import deviation_board as dvb
+    keys = draw(st.lists(st.tuples(st.sampled_from(_PROJECT_IDS), st.sampled_from(["1.1", "1.2", "2.1", "3.2"])),
+                         unique=True, max_size=max_packages))
+    packages = tuple(draw(package_input(project_id=p, code=c)) for p, c in keys)
+    ikeys = draw(st.lists(st.tuples(st.sampled_from(_PROJECT_IDS), st.integers(1, 30)), unique=True,
+                          max_size=max_items))
+    items = tuple(draw(match_item_input(project_id=p, code=f"1.1.{n}")) for p, n in ikeys)
+    return dvb.BoardInputs(packages, items)
