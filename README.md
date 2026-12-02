@@ -18,6 +18,8 @@ In a capital project portfolio, cost (CBS) and progress (WBS) live in different 
 | Image → decision | Vision LLM | Field photo vs reported progress |
 | Diagnosis | LLM (quotes computed numbers only) | Why the project is Alive, Zombie or Flatline |
 
+New here? Read the [User Guide](docs/user-guide.md) (English and Spanish). It is also the **User Guide** page in the app.
+
 ## Value and market
 **Who uses it:** field inspectors (fiscales) and the project management offices (PMOs) of capital projects in
 energy and infrastructure in Latin America, who manage between 10 and 40 projects at a time.
@@ -50,7 +52,7 @@ hand. The full account, including what was hard, is in [docs/kiro-journey.md](do
 [`.kiro/`](.kiro/) folder is part of the repository on purpose.
 
 <!-- KIRO:START -->
-- **Spec** (`.kiro/specs/frankenstein-fiscal-platform/`): 61 requirements in `requirements.md`, 58 correctness properties in `design.md`, and 178 of 241 tasks done in `tasks.md`.
+- **Spec** (`.kiro/specs/frankenstein-fiscal-platform/`): 62 requirements in `requirements.md`, 58 correctness properties in `design.md`, and 186 of 249 tasks done in `tasks.md`.
 - **Hooks** (2, in `.kiro/hooks/`):
   - **i18n guard**: When a file in app/ or src/i18n.py is saved, check that every i18n key used in app/ exists in src/i18n.py with both EN and ES text, and report missing keys.
   - **secrets guard**: When any file is saved, scan the changed files for API-key patterns (Google AIza..., AWS AKIA... / aws_secret..., private keys) and warn if one is found outside .streamlit/secrets.toml.
@@ -59,7 +61,7 @@ hand. The full account, including what was hard, is in [docs/kiro-journey.md](do
   - `product.md`: scope, the cut rule and the non-negotiables: synthetic data only, every screen works end to end
   - `structure.md`: logic in `src/`, UI only in `app/`, English by default, colors only in `app/theme.py`
   - `tech.md`: stack, the 1 GB memory limit, one in-memory database per session, the LLM provider and conventions
-- **Tests**: 1153 collected by pytest. Run them with `python -m pytest -q` (no network and no credentials needed).
+- **Tests**: 1217 collected by pytest. Run them with `python -m pytest -q` (no network and no credentials needed).
 <!-- KIRO:END -->
 
 ## Run locally

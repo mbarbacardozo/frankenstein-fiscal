@@ -17,7 +17,7 @@ import streamlit as st
 from streamlit.errors import StreamlitAPIException
 from app import theme
 from app.mascot import mascot_svg, render_floating
-from src import config, glossary, profile as profile_rules
+from src import config, db, glossary, profile as profile_rules, ux
 from src.i18n import DEFAULT_LANG, LANGS, PAGE_KEYS, normalize_lang, t
 log = logging.getLogger(__name__)
 APP_DIR = Path(__file__).resolve().parent
@@ -40,6 +40,7 @@ NAV_ITEMS: tuple[NavItem, ...] = (
     NavItem("evm_guide", "pages/7_EVM_Guide.py", ":material/menu_book:"),
     NavItem("stitches", "pages/8_The_Stitches.py", ":material/account_tree:"),
     NavItem("deviation_board", "pages/9_Deviation_Board.py", ":material/view_kanban:"),
+    NavItem("user_guide", "pages/10_User_Guide.py", ":material/help:"),
 )
 assert tuple(i.page_key for i in NAV_ITEMS) == PAGE_KEYS
 PAGE_PATHS: dict[str, str] = {i.page_key: i.path for i in NAV_ITEMS}
@@ -237,6 +238,7 @@ def page_setup(page_key: str, show_title: bool = True) -> str:
                        page_icon="🧟", layout="wide")
     theme.apply()
     sidebar(lang)
+    top_bar(page_key, lang)
     header(lang, page_key)
     if show_title:
         st.title(t(f"nav.{page_key}", lang))
@@ -247,16 +249,37 @@ def page_setup(page_key: str, show_title: bool = True) -> str:
     tour_banner(page_key, lang)
     st.session_state[PAGE_KEY_STATE] = page_key      # the floating mascot is drawn last, in `footer`
     return lang
+def top_bar(page_key: str, lang: str) -> None:
+    """Bar fixed at the top of every page (Req 62.2): page name, portfolio status and data date.
+    It is sticky inside the page flow, so it never covers content; the CSS wraps it on a narrow screen."""
+    from app.session import current_store
+    status = ux.portfolio_status(db.list_projects(current_store()))
+    pill = "ff-pill ff-pill-on" if status.loaded else "ff-pill ff-pill-off"
+    st.markdown(
+        "<div class='ff-topbar' role='banner'>"
+        f"<span class='ff-topbar-page'>{_escape(t(f'nav.{page_key}', lang))}</span>"
+        "<span class='ff-topbar-meta'>"
+        f"<span class='{pill}'>{_escape(ux.status_text(status, lang))}</span>"
+        f"<span class='ff-pill'>{_escape(ux.date_text(status, lang))}</span>"
+        "</span></div>", unsafe_allow_html=True)
 def footer(lang: str) -> None:
-    """"Built with Kiro" and the license name at the bottom of every page (Req 31.3).
+    """"Built with Kiro by <author>", the license name and the links to the User Guide and the GitHub repository
+    at the bottom of every page (Req 31.3, 62.7).
     The floating mascot is drawn here, after the page content, so its widgets never come before the page's own."""
     page_key = st.session_state.get(PAGE_KEY_STATE)
     if page_key:
         render_floating(page_key, lang)
     st.markdown(
         f"<div class='ff-footer'>{_escape(t('footer.built_with', lang))} · "
-        f"{_escape(t('footer.license', lang, name=config.LICENSE_NAME))}</div>",
+        f"{_escape(t('footer.license', lang, name=config.LICENSE_NAME))}<br>"
+        f"<a href='{_escape(ux.GITHUB_URL)}' target='_blank' rel='noopener noreferrer'>"
+        f"{_escape(t('footer.github', lang))}</a></div>",
         unsafe_allow_html=True)
+    with st.container(key="fffooter"):
+        try:
+            st.page_link(PAGE_PATHS["user_guide"], label=t("footer.guide", lang), icon=":material/help:")
+        except Exception:  # page not resolvable from this entry point
+            st.caption(t("footer.guide", lang))
 def friendly_error(exc: BaseException, lang: str) -> None:
     """Log the exception internally and show a light-humor message with a next step (Req 15.9, 15.10).
     The user never sees a stack trace."""

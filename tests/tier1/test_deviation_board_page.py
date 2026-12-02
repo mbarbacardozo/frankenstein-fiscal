@@ -40,6 +40,19 @@ def click(at: AppTest, key: str) -> None:
     at.run()
 
 
+def dialog_action(at: AppTest, details_key: str, action_key: str, comment: tuple[str, str] | None = None) -> None:
+    """Press a button inside the details dialog. In the browser the dialog reruns alone; AppTest reruns the whole
+    script, so the Details button is pressed again in the same run to keep the dialog open."""
+    click(at, details_key)
+    if comment:
+        next(t for t in at.text_input if t.key == comment[0]).set_value(comment[1])
+    next(b for b in at.button if b.key == details_key).click()
+    next(b for b in at.button if b.key == action_key).click()
+    at.run()
+def reveal(at: AppTest, key: str) -> None:
+    """Press "Show more" of the Ready column until the card with this button key is drawn."""
+    while not any(b.key == key for b in at.button):
+        click(at, "more_ready")
 def test_the_page_opens_directly_in_both_languages_with_67_tickets():
     for lang, labels in (("en", ("Detected", "In analysis", "Ready for review", "Resolved")),
                          ("es", ("Detectados", "En análisis", "Listos para revisión", "Resueltos"))):
@@ -80,11 +93,8 @@ def test_the_p03_ticket_shows_reported_versus_ai_estimated_progress_and_verify_a
 def test_approve_and_reject_with_a_comment_fill_the_log_and_the_resolved_counts():
     at = board()
     click(at, "analyse_all")
-    click(at, "details_ready_FF-8")
-    next(t for t in at.text_input if t.key == "comment_FF-8").set_value("Inspection ordered").run()
-    click(at, "approve_FF-8")
-    click(at, "details_ready_FF-5")
-    click(at, "reject_FF-5")
+    dialog_action(at, "details_ready_FF-8", "approve_FF-8", comment=("comment_FF-8", "Inspection ordered"))
+    dialog_action(at, "details_ready_FF-5", "reject_FF-5")
     m = metrics(at)
     assert (m["Ready for review"], m["Resolved"]) == (65, 2)
     log = wide_tables(at)[-1]
@@ -97,10 +107,8 @@ def test_approve_and_reject_with_a_comment_fill_the_log_and_the_resolved_counts(
 def test_a_rejected_ticket_can_be_sent_back_to_detected():
     at = board()
     click(at, "analyse_all")
-    click(at, "details_ready_FF-5")
-    click(at, "reject_FF-5")
-    click(at, "details_rejected_FF-5")
-    click(at, "reopen_FF-5")
+    dialog_action(at, "details_ready_FF-5", "reject_FF-5")
+    dialog_action(at, "details_rejected_FF-5", "reopen_FF-5")
     m = metrics(at)
     assert (m["Detected"], m["Resolved"]) == (1, 0)
     assert len(at.session_state["deviation_board"]["log"]) == 1                   # the decision stays in the log
@@ -128,10 +136,10 @@ def test_a_match_ticket_opens_semantic_match_filtered_to_its_project():
     click(at, "analyse_all")
     ticket = next(s.ticket for s in at.session_state["deviation_board"]["states"].values()
                   if s.ticket.kind == "match" and s.ticket.project_id == "P03")
+    reveal(at, f"details_ready_{ticket.ticket_id}")
     click(at, f"details_ready_{ticket.ticket_id}")
     assert any("29 cost items need match review" in m.value for m in at.markdown)
-    next(b for b in at.button if b.key == f"open_match_{ticket.ticket_id}").click()
-    at.run()
+    dialog_action(at, f"details_ready_{ticket.ticket_id}", f"open_match_{ticket.ticket_id}")
     assert at.session_state["match_focus_project"] == "P03"
 
 
@@ -151,8 +159,7 @@ def test_semantic_match_applies_the_focus_project():
 def test_reloading_the_demo_regenerates_the_board_and_clears_decisions():
     at = board()
     click(at, "analyse_all")
-    click(at, "details_ready_FF-5")
-    click(at, "reject_FF-5")
+    dialog_action(at, "details_ready_FF-5", "reject_FF-5")
     assert metrics(at)["Resolved"] == 1
     demo.load_demo_portfolio(db.get_store(at.session_state["session_id"])[0])
     at.run()

@@ -8,9 +8,9 @@ from app import chrome
 from src import i18n
 ROOT = Path(__file__).resolve().parents[2]
 EN_MENU = ["Welcome", "Dashboard", "Project Upload", "Semantic Match", "EVM Control",
-           "Visual Inspection", "Progress Report", "Site Report", "EVM Guide", "The Stitches", "Deviation Board"]
+           "Visual Inspection", "Progress Report", "Site Report", "EVM Guide", "The Stitches", "Deviation Board", "User Guide"]
 ES_MENU = ["Bienvenida", "Panel", "Carga de proyecto", "Match semántico", "Control EVM",
-           "Inspección visual", "Parte de avance", "Reporte de obra", "Guía EVM", "Las Costuras", "Tablero de Desviaciones"]
+           "Inspección visual", "Parte de avance", "Reporte de obra", "Guía EVM", "Las Costuras", "Tablero de Desviaciones", "Guía de usuario"]
 def test_every_key_has_a_non_empty_english_and_spanish_string():
     assert i18n.STRINGS
     for key, entry in i18n.STRINGS.items():

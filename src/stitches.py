@@ -68,6 +68,7 @@ PAGE_TECH: dict[str, tuple[str, ...]] = {
     "evm_guide": ("evm",),
     "stitches": ("streamlit", "graphviz"),
     "deviation_board": ("evm", "llm"),
+    "user_guide": ("streamlit",),
 }
 
 NODE_FONT_PT = 18       # large enough to read on a laptop; the diagram runs top to bottom, so it stays narrow

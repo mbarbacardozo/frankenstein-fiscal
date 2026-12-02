@@ -1110,3 +1110,14 @@ Requirements 47 to 54 record, after the fact, the changes made in the final poli
 1. WHERE the Block 2 export is used, THE export SHOULD include the decision log of Requirement 59.5 for the project of the report, as a "Decisions" sheet in the Excel file and a "Decisions" section in the Word, Markdown and HTML files, after the existing sections.
 2. WHEN the log is empty, THE export SHALL omit the section and SHALL fail in no format.
 3. THE values SHALL be the recorded values, in the language of the report, and the Traceability_Block (Requirement 43) SHALL stay unchanged.
+
+### Requirement 62: UX polish pass [Tier 3, Block 6]
+**User Story:** As a first-time visitor on a laptop or a phone, I want to know where I am, load the demo in one click, read every card and find the guide, so that nothing is cut, overlapped or hidden below the fold.
+#### Acceptance Criteria
+1. THE Welcome page SHALL show either "Demo portfolio loaded (N projects, data date D)" or a "Load demo portfolio" button. "Start demo" SHALL load the demo when it is not loaded and then open the Dashboard.
+2. EVERY page SHALL show a top bar that stays fixed while scrolling with the page name, the portfolio status (loaded with project count, or not loaded) and the data date. THE bar SHALL NOT cover content, SHALL work in English and Spanish and SHALL wrap on a narrow screen.
+3. THE "Details" button of a Deviation_Board card SHALL open the ticket in an `st.dialog` with the evidence, Proposed_Action, rationale, text source and, for Ready for review, the Approve and Reject buttons. No detail panel SHALL be drawn below the board.
+4. EACH board column SHALL show at most 8 tickets, most severe first, with a "Show more" button, and SHALL keep the full count in its heading. Card buttons SHALL be stacked at full width with short labels in both languages, and long titles SHALL wrap.
+5. TEXT SHALL wrap in both languages on a laptop and on a phone. THE Dashboard project card SHALL keep a visible gap between the CPI / SPI / EAC values and its button. THE selector option "All" SHALL read "Todos" in Spanish, and no English string SHALL remain in the Spanish view.
+6. THE app SHALL have a "User Guide" page (`app/pages/10_User_Guide.py`, page key `user_guide`) in English and Spanish that explains step by step how to use each page and links to the EVM Guide for the formulas. THE same content SHALL be in `docs/user-guide.md`, linked from the README.
+7. THE footer of every page SHALL read "Built with Kiro by Montserrat Barba Cardozo" (Spanish: "Hecho con Kiro por Montserrat Barba Cardozo"), keep the license name and link to the User Guide and to the GitHub repository.

@@ -1022,6 +1022,14 @@ Sequencing notes:
 - [ ] 24. Final checkpoint for Block 5
   - Ensure all tests pass (`python -m pytest -q`), the demo works end to end without credentials (load demo, Analyse all, approve, reject, send back, reload), and ask the user if questions arise.
 
+- [x] 25. Block 6: UX polish (Tier 3, Requirement 62)
+  - [x] 25.1 Welcome page: demo status or "Load demo portfolio"; "Start demo" loads when needed (62.1)
+  - [x] 25.2 Fixed top bar on every page (`chrome.top_bar`, CSS in `app/theme.py`), EN/ES, wraps on narrow screens (62.2)
+  - [x] 25.3 Deviation Board: details in `st.dialog`, 8 tickets per column with "Show more", stacked short card buttons (62.3, 62.4)
+  - [x] 25.4 Responsive text, Dashboard card spacing, "Todos" and leftover English strings (62.5)
+  - [x] 25.5 User Guide page, `src/user_guide.py`, `docs/user-guide.md`, README link (62.6)
+  - [x] 25.6 Footer with author and links (62.7)
+  - [x] 25.7 Tests in `tests/tier1/test_ux_polish.py`; run tier1 and the i18n checks (62.1 to 62.7)
 ## Notes
 
 - Tasks marked with `*` are optional and can be skipped for the 6-day MVP.
@@ -1077,7 +1085,8 @@ Sequencing notes:
     { "id": 32, "tasks": ["23.13"] },
     { "id": 33, "tasks": ["23.14", "23.15"] },
     { "id": 34, "tasks": ["23.16", "23.17"] },
-    { "id": 35, "tasks": ["24"] }
+    { "id": 35, "tasks": ["24"] },
+    { "id": 36, "tasks": ["25.1", "25.2", "25.3", "25.4", "25.5", "25.6", "25.7"] }
   ]
 }
 ```

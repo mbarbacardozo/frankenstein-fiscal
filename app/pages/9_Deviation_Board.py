@@ -6,6 +6,7 @@ PURPOSE: Every detected deviation is a ticket. The agent "Fiscal Fantasma" gathe
 AUTHOR: Frankenstein Fiscal team
 VERSION: 1.0
 """
+import html
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -17,7 +18,7 @@ import streamlit as st  # noqa: E402
 from app import chrome, ui_helpers as ui  # noqa: E402
 from app.session import current_store, session_expired  # noqa: E402
 from app.theme import PALETTE  # noqa: E402
-from src import board_data, db, deviation_board as dvb, export, llm  # noqa: E402
+from src import board_data, db, deviation_board as dvb, export, llm, ux  # noqa: E402
 from src.i18n import t  # noqa: E402
 
 lang = chrome.page_setup("deviation_board")
@@ -35,7 +36,7 @@ def _board() -> dict:
     if board is None or board["load_id"] != load_id:
         tickets = dvb.detect_tickets(board_data.build_inputs(store))
         board = {"load_id": load_id, "states": {tk.ticket_id: dvb.TicketState(tk) for tk in tickets},
-                 "log": [], "selected": None}
+                 "log": []}
         st.session_state[BOARD_KEY] = board
     return board
 
@@ -120,40 +121,52 @@ def _assignee_label(assignee: str) -> str:
 
 # --- Cards ---------------------------------------------------------------------------------------------------
 def _card(board: dict, state: dvb.TicketState, scope: str) -> None:
+    """One ticket card. Buttons are stacked at full width, so a label is never cut, in English or Spanish."""
     tid = state.ticket.ticket_id
     key = f"{scope}_{tid}"
     with st.container(border=True):
-        st.markdown(f"{_badge(state.ticket.severity)} **{_title(state.ticket)}**", unsafe_allow_html=True)
+        st.markdown(f"{_badge(state.ticket.severity)}<div class='ff-ticket-title'>{html.escape(_title(state.ticket))}</div>",
+                    unsafe_allow_html=True)
         action = f" · {t(f'board.action.{state.analysis.action}', lang)}" if state.analysis else ""
         st.caption(f"{_assignee_label(state.assignee)}{action}")
-        first, second = st.columns(2)
-        if first.button(t("board.btn_details", lang), key=f"details_{key}", width="stretch"):
-            board["selected"] = tid
-            st.rerun()
+        if st.button(t("board.btn_details", lang), key=f"details_{key}", width="stretch"):
+            _open_details(tid)
         if state.status not in COLUMNS:
             return
         human = state.assignee == "human"
         if not human and state.status in ("detected", "in_analysis"):
-            if second.button(t("board.btn_run", lang), key=f"run_{key}", type="primary", width="stretch"):
+            if st.button(t("board.btn_run", lang), key=f"run_{key}", type="primary", width="stretch"):
                 with st.spinner(t("board.analysing", lang)):
                     _run_agent(board, tid, board_data.build_inputs(store))
                 st.rerun()
         if human and state.status in ("detected", "in_analysis"):
-            if second.button(t("board.btn_forward", lang), key=f"fwd_{key}", width="stretch"):
+            if st.button(t("board.btn_forward", lang), key=f"fwd_{key}", width="stretch"):
                 _move(board, tid, "forward")
                 st.rerun()
-        left, right = st.columns(2)
         if human:
-            if left.button(t("board.btn_hand", lang), key=f"hand_{key}", width="stretch"):
+            if st.button(t("board.btn_hand", lang), key=f"hand_{key}", width="stretch"):
                 _move(board, tid, "assign_agent")
                 st.rerun()
-            if state.status in ("in_analysis", "ready") and right.button(
+            if state.status in ("in_analysis", "ready") and st.button(
                     t("board.btn_back", lang), key=f"back_{key}", width="stretch"):
                 _move(board, tid, "back")
                 st.rerun()
-        elif left.button(t("board.btn_take", lang), key=f"take_{key}", width="stretch"):
+        elif st.button(t("board.btn_take", lang), key=f"take_{key}", width="stretch"):
             _move(board, tid, "assign_human")
             st.rerun()
+def _column(board: dict, items: list, scope: str) -> None:
+    """The cards of one column: most severe first, at most 8 until "Show more" is pressed."""
+    more_key = f"board_more_{scope}"
+    shown, hidden = ux.split_visible(items, st.session_state.get(more_key, 0))
+    for s in shown:
+        _card(board, s, scope)
+    if hidden:
+        st.caption(t("board.showing", lang, shown=len(shown), total=len(items)))
+        if st.button(t("board.btn_more", lang, n=hidden), key=f"more_{scope}", width="stretch"):
+            st.session_state[more_key] = st.session_state.get(more_key, 0) + 1
+            st.rerun()
+def _by_severity(states) -> list:
+    return sorted(states, key=lambda s: ux.board_sort_key(s.ticket.severity, s.ticket.ticket_id, dvb.SEVERITIES))
 # --- Detail panel --------------------------------------------------------------------------------------------
 def _metric_cards(items: list[tuple[str, object, str]]) -> None:
     for col, (label, value, kind) in zip(st.columns(len(items)), items):
@@ -221,44 +234,51 @@ def _decision_form(board: dict, state: dvb.TicketState) -> None:
 
 
 def _detail(board: dict, state: dvb.TicketState) -> None:
+    """Body of the details dialog: evidence, proposed action, rationale, text source and the decision buttons."""
     ticket = state.ticket
     tid = ticket.ticket_id
-    with st.container(border=True, key="ffcard-board-detail"):
-        st.subheader(_title(ticket))
-        st.markdown(f"{_badge(ticket.severity)} · {t(f'board.col_{state.status}', lang) if state.status in COLUMNS else t(f'board.{state.status}', lang)}"
-                    f" · {_assignee_label(state.assignee)}", unsafe_allow_html=True)
-        _evidence(state)
-        analysis = state.analysis
-        if analysis is None:
-            st.info(t("board.no_analysis", lang))
+    st.markdown(f"{_badge(ticket.severity)} · {t(f'board.col_{state.status}', lang) if state.status in COLUMNS else t(f'board.{state.status}', lang)}"
+                f" · {_assignee_label(state.assignee)}", unsafe_allow_html=True)
+    _evidence(state)
+    analysis = state.analysis
+    if analysis is None:
+        st.info(t("board.no_analysis", lang))
+    else:
+        st.markdown(f"**{t('board.proposed', lang)}:** {t(f'board.action.{analysis.action}', lang)}")
+        st.write(t(f"board.rationale.{analysis.action}", lang))
+        if analysis.lang == lang:
+            st.markdown(f"**{t('board.explanation', lang)}**")
+            st.write(analysis.text)
+            st.caption(f"{t('board.source', lang)}: {_source_label(analysis.text_source)}")
         else:
-            st.markdown(f"**{t('board.proposed', lang)}:** {t(f'board.action.{analysis.action}', lang)}")
-            st.write(t(f"board.rationale.{analysis.action}", lang))
-            if analysis.lang == lang:
-                st.markdown(f"**{t('board.explanation', lang)}**")
-                st.write(analysis.text)
-                st.caption(f"{t('board.source', lang)}: {_source_label(analysis.text_source)}")
-            else:
-                st.info(t("board.lang_hint", lang))
-            if state.assignee == "agent":
-                a, b = st.columns(2)
-                if analysis.lang != lang and a.button(t("board.btn_refresh", lang), key=f"refresh_{tid}"):
-                    _refresh_text(board, tid, force_live=False)
-                    st.rerun()
-                if _llm_closure() is not None and b.button(t("board.btn_regenerate", lang), key=f"regen_{tid}"):
-                    with st.spinner(t("board.analysing", lang)):
-                        _refresh_text(board, tid, force_live=True)
-                    st.rerun()
-        if state.status == "ready":
-            _decision_form(board, state)
-        elif state.status == "rejected":
-            if st.button(t("board.btn_reopen", lang), key=f"reopen_{tid}"):
-                _move(board, tid, "reopen")
-                st.rerun()
-        elif state.status == "approved":
-            st.success(t("board.final_note", lang))
-
-
+            st.info(t("board.lang_hint", lang))
+        if state.assignee == "agent":
+            if analysis.lang != lang and st.button(t("board.btn_refresh", lang), key=f"refresh_{tid}", width="stretch"):
+                _refresh_text(board, tid, force_live=False)
+                st.rerun(scope="fragment")                        # stay in the dialog
+            if _llm_closure() is not None and st.button(t("board.btn_regenerate", lang), key=f"regen_{tid}",
+                                                         width="stretch"):
+                with st.spinner(t("board.analysing", lang)):
+                    _refresh_text(board, tid, force_live=True)
+                st.rerun(scope="fragment")
+    if state.status == "ready":
+        _decision_form(board, state)
+    elif state.status == "rejected":
+        if st.button(t("board.btn_reopen", lang), key=f"reopen_{tid}", width="stretch"):
+            _move(board, tid, "reopen")
+            st.rerun()                                            # closes the dialog; the board changes
+    elif state.status == "approved":
+        st.success(t("board.final_note", lang))
+def _open_details(ticket_id: str) -> None:
+    """Open the ticket in a modal dialog over the board (nothing is drawn below the board)."""
+    board = _board()
+    title = _title(board["states"][ticket_id].ticket)
+    @st.dialog(title, width="large")
+    def _dialog() -> None:
+        current = board["states"].get(ticket_id)
+        if current is not None:
+            _detail(board, current)
+    _dialog()
 # --- Page ----------------------------------------------------------------------------------------------------
 def _page() -> None:
     if session_expired():
@@ -293,19 +313,13 @@ def _page() -> None:
             bar.progress(n / len(queue), text=f"{t('board.analysing', lang)} {n}/{len(queue)}")
         st.rerun()
     for col, status in zip(st.columns(3), COLUMNS):
-        items = [s for s in ordered if s.status == status]
+        items = _by_severity(s for s in ordered if s.status == status)
         with col:
             st.markdown(f"**{t(f'board.col_{status}', lang)} ({len(items)})**")
             with st.container(height=520):
                 if not items:
                     st.caption(t("board.col_empty", lang))
-                for s in items:
-                    _card(board, s, status)
-    selected = board.get("selected")
-    if selected in states:
-        _detail(board, states[selected])
-    else:
-        st.caption(t("board.pick_one", lang))
+                _column(board, items, status)
     resolved = [s for s in ordered if s.status in ("approved", "rejected")]
     with st.expander(f"{t('board.resolved', lang)} ({len(resolved)})", expanded=bool(resolved)):
         tabs = st.tabs([f"{t('board.approved', lang)} ({totals['approved']})",
@@ -315,8 +329,7 @@ def _page() -> None:
                 mine = [s for s in resolved if s.status == status]
                 if not mine:
                     st.caption(t("board.col_empty", lang))
-                for s in mine:
-                    _card(board, s, status)
+                _column(board, _by_severity(mine), status)
     st.subheader(t("board.log_title", lang))
     log = [d for d in board["log"] if scope == "All" or states[d.ticket_id].ticket.project_id == scope]
     if log:

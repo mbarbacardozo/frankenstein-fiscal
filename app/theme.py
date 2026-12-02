@@ -39,6 +39,7 @@ CARD_RADIUS_PX = 16
 CARD_PADDING_PX = 20
 CARD_GAP_PX = 16
 METRIC_LABEL_REM = 0.78      # metric card label: smaller than the default so it fits, and it wraps instead of clipping
+TOPBAR_TOP_REM = 0          # Streamlit's header scrolls away (position: absolute), so the bar pins to the very top
 METRIC_VALUE_REM = 1.4       # metric card value (the number): unchanged
 def _luminance(color: str) -> float:
     h = color.lstrip("#")
@@ -177,6 +178,34 @@ div[class*="st-key-ffcard-module-"] {{ min-height: 11rem; }}
 .ff-stats {{ display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; }}
 .ff-stat-label {{ color: {p["muted"]}; font-size: 0.8rem; }}
 .ff-stat-value {{ font-weight: 700; }}
+/* Block 6 (Req 62): top bar, wrapping text, board cards, footer, narrow screens */
+[data-testid="stElementContainer"]:has(.ff-topbar) {{ position: sticky; top: {TOPBAR_TOP_REM}rem; z-index: 990; background: {p["background"]};
+  padding: 0.35rem 0 0.5rem 0; margin-bottom: 0.5rem; }}
+.ff-topbar {{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.35rem 1rem;
+  background: {p["surface"]}; border: 1px solid {border}; border-radius: 12px; padding: 0.45rem 0.9rem; }}
+.ff-topbar-page {{ font-weight: 700; font-size: 1.05rem; overflow-wrap: anywhere; }}
+.ff-topbar-meta {{ display: flex; flex-wrap: wrap; gap: 0.35rem 0.5rem; }}
+.ff-pill {{ border: 1px solid {border}; border-radius: 999px; padding: 1px 10px; font-size: 0.8rem;
+  color: {p["muted"]}; overflow-wrap: anywhere; }}
+.ff-pill-on {{ border-color: {p["alive"]}; color: {p["alive"]}; }}
+.ff-pill-off {{ border-color: {p["zombie"]}; color: {p["zombie"]}; }}
+.stButton > button, .stDownloadButton > button, [data-testid="stPageLink"] a {{ height: auto; min-height: 2.5rem;
+  white-space: normal; }}
+.stButton > button p, .stDownloadButton > button p, [data-testid="stPageLink"] a p {{ white-space: normal;
+  overflow: visible; text-overflow: clip; overflow-wrap: anywhere; text-align: center; }}
+.ff-ticket-title {{ font-weight: 700; line-height: 1.3; margin-top: 4px; overflow-wrap: anywhere; }}
+.ff-card-title, .ff-card-type, .ff-stat-value, .ff-stat-label {{ overflow-wrap: anywhere; }}
+.ff-stats {{ flex-wrap: wrap; margin-bottom: 1rem; }}
+.ff-stats > div {{ min-width: 3.2rem; }}
+.st-key-fffooter {{ align-items: center; }}
+.ff-footer a {{ white-space: nowrap; }}
+@media (max-width: 640px) {{
+  .block-container {{ padding-left: 1rem; padding-right: 1rem; }}
+  .ff-topbar {{ padding: 0.4rem 0.7rem; }}
+  .ff-topbar-page {{ font-size: 0.95rem; width: 100%; }}
+  div[class*="st-key-ffcard-"] {{ padding: 14px; }}
+  [data-testid="stMetricValue"] {{ font-size: 1.15rem; }}
+}}
 </style>
 """
 def apply() -> None:

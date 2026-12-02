@@ -20,6 +20,7 @@ PAGE_FILES = {
     "site_report": APP / "pages" / "6_Site_Report.py",
     "evm_guide": APP / "pages" / "7_EVM_Guide.py",
     "stitches": APP / "pages" / "8_The_Stitches.py",
+    "user_guide": APP / "pages" / "10_User_Guide.py",
 }
 
 

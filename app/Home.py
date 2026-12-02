@@ -17,7 +17,8 @@ import streamlit as st  # noqa: E402
 from app import chrome  # noqa: E402
 from app.mascot import mascot_svg  # noqa: E402
 from app.session import current_store  # noqa: E402
-from src import demo  # noqa: E402
+from app.session import clear_session_expired  # noqa: E402
+from src import db, demo, ux  # noqa: E402
 from src.i18n import t  # noqa: E402
 
 lang = chrome.page_setup("welcome", show_title=False)
@@ -49,10 +50,21 @@ def _page() -> None:
         with st.container(key="ffcard-enter"):
             st.subheader(t("welcome.enter_title", lang))
             st.write(t("welcome.enter_text", lang))
-            # One button per row at full width, so no label is ever cut ("Watch demo · ≈ 60 s" in EN and ES)
-            if st.button(t("welcome.start_demo", lang), type="primary", key="start_demo", width="stretch"):
+            status = ux.portfolio_status(db.list_projects(store))
+            if status.demo:
+                st.success(ux.welcome_status_text(status, lang), icon=":material/check_circle:")
+            elif st.button(t("common.load_demo", lang), key="welcome_load_demo", width="stretch"):
                 result = demo.load_demo_portfolio(store)
                 if result.ok:
+                    clear_session_expired()
+                    st.rerun()                                  # the top bar and this card show the new state
+                else:
+                    st.error(result.error)
+            # One button per row at full width, so no label is ever cut ("Watch demo · ≈ 60 s" in EN and ES)
+            if st.button(t("welcome.start_demo", lang), type="primary", key="start_demo", width="stretch"):
+                result = demo.load_demo_portfolio(store) if not status.demo else None   # load only when missing
+                if result is None or result.ok:
+                    clear_session_expired()
                     st.switch_page(chrome.PAGE_PATHS["dashboard"])
                 else:
                     st.error(result.error)

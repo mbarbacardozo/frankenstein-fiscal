@@ -15,7 +15,7 @@ LANGS: tuple[str, ...] = ("en", "es")
 PAGE_KEYS: tuple[str, ...] = (
     "welcome", "dashboard", "project_upload", "semantic_match", "evm_control",
     "visual_inspection", "progress_report", "site_report", "evm_guide", "stitches",
-    "deviation_board",
+    "deviation_board", "user_guide",
 )
 # Each entry: key -> {"en": ..., "es": ...}. Page-specific groups are added by the
 # `_add` calls below, one block per area, so every key has both languages.
@@ -385,7 +385,7 @@ _add({
 })
 # --- Footer ---------------------------------------------------------------------------------------------------
 _add({
-    "footer.built_with": ("Built with Kiro", "Hecho con Kiro"),
+    "footer.built_with": ("Built with Kiro by Montserrat Barba Cardozo", "Hecho con Kiro por Montserrat Barba Cardozo"),
     "footer.license": ("License: {name}", "Licencia: {name}"),
 })
 # --- Metric tooltips: plain-words explanations (thresholds are filled from the Threshold_Config) -----------
@@ -1423,10 +1423,10 @@ _add({
     "board.btn_details": ("Details", "Detalle"),
     "board.btn_run": ("Run agent", "Ejecutar agente"),
     "board.btn_all": ("Analyse all ({n})", "Analizar todos ({n})"),
-    "board.btn_take": ("Take over", "Tomar el ticket"),
-    "board.btn_hand": ("Hand to agent", "Pasar al agente"),
-    "board.btn_forward": ("Move forward", "Avanzar"),
-    "board.btn_back": ("Move back", "Retroceder"),
+    "board.btn_take": ("Take over", "Tomar"),
+    "board.btn_hand": ("To agent", "Al agente"),
+    "board.btn_forward": ("Forward", "Avanzar"),
+    "board.btn_back": ("Back", "Atrás"),
     "board.btn_approve": ("Approve", "Aprobar"),
     "board.btn_reject": ("Reject", "Rechazar"),
     "board.btn_reopen": ("Send back to Detected", "Devolver a Detectados"),
@@ -1541,4 +1541,30 @@ _add({
     "board.tpl.no_data": ("{project}, package {code}: there is no data to explain.",
                           "{project}, paquete {code}: no hay datos que explicar."),
     "board.tpl.action": ("Proposed action: {action}.", "Acción propuesta: {action}."),
+})
+# --- Block 6: UX polish (Req 62) ------------------------------------------------------------------------------
+_add({
+    "nav.user_guide": ("User Guide", "Guía de usuario"),
+    "tip.user_guide": (
+        "Step by step: load the demo, read the crypt, review the stitches and decide.",
+        "Paso a paso: carga la demo, lee la cripta, revisa las costuras y decide."),
+    "mascot.tip.user_guide": (
+        "Pick a step and follow it on its page. Formulas live in the EVM Guide.",
+        "Elige un paso y síguelo en su página. Las fórmulas están en la Guía EVM."),
+    "guide.go_evm": ("Open the EVM Guide for the formulas", "Abrir la Guía EVM para ver las fórmulas"),
+    "guide.go_page": ("Open {page}", "Abrir {page}"),
+    "topbar.loaded": ("Portfolio loaded · {n} projects", "Portafolio cargado · {n} proyectos"),
+    "topbar.not_loaded": ("No portfolio loaded", "Sin portafolio cargado"),
+    "topbar.date": ("Data date {date}", "Fecha de datos {date}"),
+    "welcome.demo_loaded": (
+        "Demo portfolio loaded ({n} projects, data date {date})",
+        "Portafolio demo cargado ({n} proyectos, fecha de datos {date})"),
+    "welcome.portfolio_loaded": (
+        "Portfolio loaded ({n} projects, data date {date})",
+        "Portafolio cargado ({n} proyectos, fecha de datos {date})"),
+    "board.btn_more": ("Show more ({n})", "Ver más ({n})"),
+    "board.showing": ("Showing {shown} of {total}, most severe first", "Mostrando {shown} de {total}, los más graves primero"),
+    "board.dialog_close": ("Close", "Cerrar"),
+    "footer.guide": ("User Guide", "Guía de usuario"),
+    "footer.github": ("GitHub repository", "Repositorio en GitHub"),
 })
