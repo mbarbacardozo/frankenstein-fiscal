@@ -95,6 +95,7 @@ lives only in your browser session and is never stored or sent to the language m
 4. `requirements.txt` installs the CPU-only PyTorch build through the PyTorch CPU wheel index. The theme comes from
    the committed `.streamlit/config.toml`.
 5. Keep the app online until the end of judging (2027-01-29). Open it once before the deadline so it is awake.
+6. A scheduled GitHub Action (.github/workflows/keep-awake.yml) opens the app every 5 hours and wakes it if Streamlit Cloud put it to sleep.
 
 ### Choosing the language model provider
 `LLM_PROVIDER` selects the provider; the code behind `src/llm.py` is the same for both.
