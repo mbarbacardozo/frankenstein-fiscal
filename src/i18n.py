@@ -179,7 +179,7 @@ _add({
                    "Snapshots semanales guardados: {rows} en {n} proyecto(s)."),
     "up.matching": ("Matching cost items to work packages...",
                     "Asignando partidas a paquetes de trabajo..."),
-    "up.matching_key": ("Matching project {key}...", "Asignando el proyecto {key}..."),
+    "up.matching_key": ("Matching project {item}...", "Asignando el proyecto {item}..."),
     "up.matching_done": ("Done.", "Listo."),
     "up.pending": (
         "The language model could not load, so matching is pending. "

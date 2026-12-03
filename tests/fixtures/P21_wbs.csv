@@ -1,0 +1,5 @@
+project_id,wbs_code,wbs_name,scope_description,budget,planned_start,planned_finish,percent_complete
+P21,1.1,Movilización de equipos,Movilización y desmovilización de equipo pesado a la planchada.,40000,2026-02-01,2026-02-20,100
+P21,2.1,Mantenimiento de camino,Mantenimiento de camino de acceso y planchada con motoniveladora.,90000,2026-02-15,2026-04-30,60
+P21,3.1,Movimiento de tierras,Excavación de zanja y relleno compactado del derecho de vía.,150000,2026-03-01,2026-06-30,35
+P21,4.1,Tendido y soldadura de línea,Tendido y soldadura y ensayos no destructivos de la línea de flujo 6 in.,220000,2026-05-01,2026-09-30,10

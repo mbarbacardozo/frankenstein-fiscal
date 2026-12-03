@@ -93,7 +93,7 @@ with chrome.page_guard(lang):
             run = upload.match_projects(
                 store, stored_for_matching,
                 lambda frac, key: bar.progress(
-                    frac, text=t("up.matching_key", lang, key=key) if key else t("up.matching_done", lang)),
+                    frac, text=t("up.matching_key", lang, item=key) if key else t("up.matching_done", lang)),
             )
             bar.empty()
             if run.pending:

@@ -1,0 +1,16 @@
+project_id,code,description,unit,quantity,unit_price,total
+P21,1.,Actividades preliminares,,,,40000
+P21,1.1,Movilizacion,,,,40000
+P21,1.1.1,Movilizacion de equipos pesados,gl,1,40000,40000
+P21,2.,Mantenimiento de camino,,,,90000
+P21,2.1,Equipos,,,,90000
+P21,2.1.1,Motoniveladora 140 HP,h,500,100,50000
+P21,2.1.2,Camion cisterna,h,400,100,40000
+P21,3.,Obras civiles,,,,150000
+P21,3.1,Zanja,,,,150000
+P21,3.1.1,Excavadora 155 HP,h,800,100,80000
+P21,3.1.2,Material de relleno m3,m3,7000,10,70000
+P21,4.,Tendido de linea,,,,220000
+P21,4.1,Soldadura,,,,220000
+P21,4.1.1,Soldadura de tuberia 6 in API 5L,u,400,400,160000
+P21,4.1.2,Ensayos END radiografia,u,300,200,60000
