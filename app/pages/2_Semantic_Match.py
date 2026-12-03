@@ -7,6 +7,7 @@ AUTHOR: Frankenstein Fiscal team
 VERSION: 1.1
 """
 import sys
+from dataclasses import replace
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import streamlit as st  # noqa: E402
@@ -49,47 +50,122 @@ with chrome.page_guard(lang):
     focus = st.session_state.pop("match_focus_project", None)      # set by the Deviation Board link
     if focus in [p.project_id for p in projects]:
         st.session_state["match_project"] = focus
-    col_p, col_b = st.columns(2)
-    project_key = col_p.selectbox(t("common.project", lang),
-                                  ["All"] + [p.project_id for p in projects], key="match_project",
-                                  format_func=lambda k: t("common.all", lang) if k == "All" else k)
-    bands = col_b.multiselect(t("mt.band_filter", lang), list(BAND_LABELS),
-                              default=list(BAND_LABELS), format_func=BAND_LABELS.get,
-                              key="match_bands")
+    project_ids = [p.project_id for p in projects]
+    if st.session_state.get("match_project") not in ["All", *project_ids]:
+        st.session_state["match_project"] = project_ids[0]          # default: the first project, not all of them
+    if "match_bands" not in st.session_state:
+        st.session_state["match_bands"] = list(BAND_LABELS)
+    scope_now = None if st.session_state["match_project"] == "All" else st.session_state["match_project"]
+    chapters = ["All", *match_view.chapter_options(all_rows, scope_now)]
+    if st.session_state.get("match_chapter") not in chapters:
+        st.session_state["match_chapter"] = "All"
+    manual_options = {"any": t("mt.f_any", lang), "yes": t("mt.f_yes", lang), "no": t("mt.f_no", lang)}
+
+    FILTER_DEFAULTS = {"match_bands": list(BAND_LABELS), "match_chapter": "All", "match_score": (0.0, 1.0),
+                       "match_amount": 0.0, "match_manual": "any", "match_query": ""}
+
+    def clear_filters() -> None:
+        for key, value in FILTER_DEFAULTS.items():
+            st.session_state[key] = value
+        st.session_state["match_project"] = project_ids[0]
+
+    with st.container(key="ffgrid"):
+        c1, c2, c3 = st.columns(3)
+        project_key = c1.selectbox(t("common.project", lang), ["All", *project_ids], key="match_project",
+                                   format_func=lambda k: t("common.all", lang) if k == "All" else k)
+        bands = c2.multiselect(t("mt.band_filter", lang), list(BAND_LABELS), format_func=BAND_LABELS.get,
+                               key="match_bands")
+        chapter = c3.selectbox(t("mt.f_chapter", lang), chapters, key="match_chapter",
+                               format_func=lambda c: t("mt.f_all_chapters", lang) if c == "All" else c)
+        c4, c5, c6 = st.columns(3)
+        score_range = c4.slider(t("mt.f_score", lang), 0.0, 1.0, FILTER_DEFAULTS["match_score"], 0.01,
+                                key="match_score")
+        min_amount = c5.number_input(t("mt.f_amount", lang), min_value=0.0, step=1000.0, key="match_amount")
+        manual = c6.selectbox(t("mt.f_manual", lang), list(manual_options), key="match_manual",
+                              format_func=manual_options.get)
+        c7, c8 = st.columns([2, 1], vertical_alignment="bottom")
+        query = c7.text_input(t("mt.f_search", lang), key="match_query", placeholder=t("mt.f_search_ph", lang))
+        c8.button(t("mt.f_clear", lang), key="match_clear", on_click=clear_filters, width="stretch")
     scope = None if project_key == "All" else project_key
-    rows = match_view.filter_rows(all_rows, bands, scope)
+    filters = match_view.MatchFilters(
+        project=scope, bands=tuple(bands), chapter=None if chapter == "All" else chapter,
+        score_min=score_range[0], score_max=score_range[1], min_amount=float(min_amount),
+        manual={"any": None, "yes": True, "no": False}[manual], query=query)
+    rows = match_view.apply_filters(all_rows, filters)
     counts = {b: sum(1 for r in match_view.filter_rows(all_rows, None, scope) if r.band == b)
               for b in BAND_LABELS}
     m1, m2, m3 = st.columns(3)
     m1.metric(t("band.high", lang), counts["high"], help=ui.metric_help("band_high", lang))
     m2.metric(t("band.review", lang), counts["review"], help=ui.metric_help("band_review", lang))
     m3.metric(t("band.unmatched", lang), counts["unmatched"], help=ui.metric_help("band_unmatched", lang))
+
+    @st.dialog(t("mt.view_cand", lang), width="large")
+    def candidates_dialog(item_id: int) -> None:
+        """Top-3 candidates of one cost item with their scores, and the reassign action."""
+        row = next((r for r in match_view.match_rows(store) if r.cost_item_id == item_id), None)
+        if row is None:
+            st.info(t("mt.no_rows", lang))
+            return
+        st.markdown(f"**{t('mt.cand_title', lang, code=row.code)}**")
+        st.caption(f"{row.project_id} · {row.description}")
+        st.caption(t("mt.cand_current", lang, assigned=row.assigned or t("common.none", lang),
+                     score=f"{row.score:.2f}", band=BAND_LABELS[row.band]))
+        cands = match_view.candidate_rows(row)
+        chrome.wide_table([{
+            t("mt.cand_col_rank", lang): c["rank"], t("mt.cand_col_code", lang): c["code"],
+            t("mt.cand_col_name", lang): c["name"], t("mt.cand_col_score", lang): f"{c['score']:.2f}",
+            t("mt.cand_col_band", lang): BAND_LABELS[c["band"]]} for c in cands],
+            wrap=[t("mt.cand_col_name", lang)])
+        options = match_view.reassign_options(store, item_id)
+        names = dict(options)
+        pick = st.selectbox(t("mt.cand_reassign_pkg", lang), [c for c, _ in options], key=f"cand_pkg_{item_id}",
+                            format_func=lambda c: f"{c} {names[c]}")
+        if st.button(t("mt.reassign_btn", lang), key=f"cand_confirm_{item_id}", type="primary"):
+            try:
+                matching.reassign_match(store, item_id, pick)
+                st.rerun()
+            except matching.ReassignError as exc:
+                st.error(str(exc))
+
+    def candidate_table(table_rows, key: str, columns, wrap) -> None:
+        """One page of rows with a "View candidates" button per row (a hidden Streamlit button per row)."""
+        info = chrome.pager(key, len(table_rows), lang, filters)
+        page_rows = table_rows[info.start:info.end]
+        targets = [f"ffhidden-{key}-{r.cost_item_id}" for r in page_rows]
+        chrome.large_table([columns(r) for r in page_rows], lang, wrap=wrap, action_targets=targets,
+                           action_header=t("mt.col_cand", lang), action_label=t("mt.view_cand", lang))
+        with st.container(key=f"ffhidden-{key}"):
+            for r, target in zip(page_rows, targets):
+                if st.button(t("mt.view_cand", lang), key=target):
+                    candidates_dialog(r.cost_item_id)
+
+    def project_col(r) -> dict:
+        return {t("mt.col_project", lang): r.project_id} if scope is None else {}
+
     st.subheader(t("mt.cost_items", lang))
     if rows:
-        chrome.wide_table([{
-            t("mt.col_project", lang): r.project_id, t("mt.col_code", lang): r.code,
+        candidate_table(rows, "match_items", lambda r: {
+            t("mt.col_code", lang): r.code, **project_col(r),
             t("mt.col_description", lang): r.description,
             t("mt.col_assigned", lang): r.assigned or t("common.none", lang),
             t("mt.col_score", lang): f"{r.score:.2f}",
             t("mt.col_band", lang): BAND_LABELS[r.band],
+            t("mt.col_amount", lang): f"{r.amount:,.0f}",
             t("mt.col_manual", lang): t("mt.manual", lang) if r.manual else "",
-            t("mt.col_top3", lang): r.candidates_text,
-        } for r in rows], wrap=[t("mt.col_description", lang), t("mt.col_top3", lang)], help={
-            t("mt.col_score", lang): ui.metric_help("score_column", lang),
-            t("mt.col_band", lang): ui.metric_help("band_column", lang),
-            t("mt.col_top3", lang): ui.metric_help("top3_column", lang)})
+        }, [t("mt.col_description", lang), t("mt.col_assigned", lang)])
     else:
         st.info(t("mt.no_rows", lang))
     st.subheader(t("mt.unmatched_header", lang))
-    unmatched = match_view.unmatched_rows(match_view.filter_rows(all_rows, None, scope))
+    unmatched = match_view.unmatched_rows(match_view.apply_filters(
+        all_rows, replace(filters, bands=(), manual=None)))
     if unmatched:
         st.caption(t("mt.unmatched_help", lang))
-        chrome.wide_table([{
-            t("mt.col_project", lang): r.project_id, t("mt.col_code", lang): r.code,
+        candidate_table(unmatched, "match_unmatched", lambda r: {
+            t("mt.col_code", lang): r.code, **project_col(r),
             t("mt.col_description", lang): r.description,
             t("mt.col_score", lang): f"{r.score:.2f}",
-            t("mt.col_top3", lang): r.candidates_text} for r in unmatched],
-            wrap=[t("mt.col_description", lang), t("mt.col_top3", lang)])
+            t("mt.col_amount", lang): f"{r.amount:,.0f}",
+        }, [t("mt.col_description", lang)])
     else:
         st.success(t("mt.unmatched_none", lang))
     st.subheader(t("mt.reassign_header", lang))

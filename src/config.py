@@ -37,6 +37,11 @@ DISCREPANCY_MARGIN: float = 15.0
 # --- Live LLM call protection ---
 SESSION_RATE_LIMIT: int = 10       # max live LLM calls per session
 
+# --- Fiscal Fantasma chat (spec task 20) ---
+CHAT_ENABLED: bool = True          # False hides every chat entry point; nothing else changes
+CHAT_MAX_QUESTION_CHARS: int = 300
+CHAT_MAX_HISTORY_PAIRS: int = 6    # question/answer pairs kept in the session and sent to the LLM
+CHAT_MAX_TOKENS: int = 350
 # --- Footer: license name shown on every page (must match the LICENSE file) ---
 LICENSE_NAME: str = "AGPL-3.0"
 # --- Session store ---

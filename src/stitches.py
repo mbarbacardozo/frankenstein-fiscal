@@ -58,6 +58,7 @@ FLOWS: tuple[Flow, ...] = (
 # Nav key of a page -> technology keys of its badge (Req 37.5).
 PAGE_TECH: dict[str, tuple[str, ...]] = {
     "welcome": ("streamlit", "sqlite"),
+    "judges": ("evm", "llm"),
     "dashboard": ("evm", "streamlit"),
     "project_upload": ("files", "sqlite"),
     "semantic_match": ("nlp",),

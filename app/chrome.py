@@ -15,9 +15,9 @@ from pathlib import Path
 from typing import Iterator, NamedTuple, Optional
 import streamlit as st
 from streamlit.errors import StreamlitAPIException
-from app import theme
+from app import chat_ui, theme
 from app.mascot import mascot_svg, render_floating
-from src import config, db, glossary, profile as profile_rules, ux
+from src import config, db, glossary, profile as profile_rules, table_view, ux
 from src.i18n import DEFAULT_LANG, LANGS, PAGE_KEYS, normalize_lang, t
 log = logging.getLogger(__name__)
 APP_DIR = Path(__file__).resolve().parent
@@ -30,6 +30,7 @@ class NavItem(NamedTuple):
     icon: str          # Streamlit Material icon
 NAV_ITEMS: tuple[NavItem, ...] = (
     NavItem("welcome", "Home.py", ":material/home:"),
+    NavItem("judges", "pages/11_For_Judges.py", ":material/gavel:"),
     NavItem("dashboard", "pages/0_Dashboard.py", ":material/dashboard:"),
     NavItem("project_upload", "pages/1_Project_Upload.py", ":material/upload_file:"),
     NavItem("semantic_match", "pages/2_Semantic_Match.py", ":material/hub:"),
@@ -78,6 +79,7 @@ def help_panel(lang: str) -> None:
         entries = dict(glossary.glossary_entries(lang))     # expanders cannot nest: pick a term instead
         term = st.selectbox(t("help.panel_term", lang), list(entries), key="help_term")
         st.write(entries[term])
+        chat_ui.chat_button("chat_open_sidebar", lang)
         from src import guide
         target = guide.guide_term_for(glossary.GLOSSARY_TERMS[list(entries).index(term)])
         if target and st.button(t("guide.read_more", lang), key="help_read_more", width="stretch"):
@@ -236,7 +238,7 @@ def page_setup(page_key: str, show_title: bool = True) -> str:
     lang = get_lang()
     st.set_page_config(page_title=f"{t(f'nav.{page_key}', lang)} · {t('app.name', lang)}",
                        page_icon="🧟", layout="wide")
-    theme.apply()
+    theme.apply(welcome=page_key == "welcome")
     sidebar(lang)
     top_bar(page_key, lang)
     header(lang, page_key)
@@ -247,6 +249,7 @@ def page_setup(page_key: str, show_title: bool = True) -> str:
     else:
         tech_badge(page_key, lang)
     tour_banner(page_key, lang)
+    st.session_state[WT_SEQ_KEY] = 0                  # numbers the large tables of this run
     st.session_state[PAGE_KEY_STATE] = page_key      # the floating mascot is drawn last, in `footer`
     return lang
 def top_bar(page_key: str, lang: str) -> None:
@@ -269,6 +272,7 @@ def footer(lang: str) -> None:
     page_key = st.session_state.get(PAGE_KEY_STATE)
     if page_key:
         render_floating(page_key, lang)
+    chat_ui.maybe_open(lang)
     st.markdown(
         f"<div class='ff-footer'>{_escape(t('footer.built_with', lang))} · "
         f"{_escape(t('footer.license', lang, name=config.LICENSE_NAME))}<br>"
@@ -280,6 +284,10 @@ def footer(lang: str) -> None:
             st.page_link(PAGE_PATHS["user_guide"], label=t("footer.guide", lang), icon=":material/help:")
         except Exception:  # page not resolvable from this entry point
             st.caption(t("footer.guide", lang))
+        try:
+            st.page_link(PAGE_PATHS["judges"], label=t("footer.judges", lang), icon=":material/gavel:")
+        except Exception:  # page not resolvable from this entry point
+            st.caption(t("footer.judges", lang))
 def friendly_error(exc: BaseException, lang: str) -> None:
     """Log the exception internally and show a light-humor message with a next step (Req 15.9, 15.10).
     The user never sees a stack trace."""
@@ -346,10 +354,77 @@ def progress_chart(data, status_date, lang: str, key: str) -> None:
     st.plotly_chart(curve.figure, width="stretch", key=f"{key}_fig_{view}")
     if view == VIEW_PHYSICAL:
         st.caption(t("chart.physical_caption", lang))
+# Page script of the large tables: a scrollbar above each table (mirrors the one below) and the click bridge
+# from the in-table "View candidates" buttons to the hidden Streamlit buttons. Installed once per browser page.
+TABLE_SCRIPT = """<script>
+(function () {
+  if (window.__ffTables) { window.__ffTables.scan(); return; }
+  function setup(box) {
+    if (box.__ffTop) { box.__ffTop.firstChild.style.width = box.scrollWidth + 'px'; return; }
+    var top = document.createElement('div'), pad = document.createElement('div');
+    top.className = 'ff-top-scroll'; top.appendChild(pad);
+    box.parentNode.insertBefore(top, box);
+    top.addEventListener('scroll', function () { if (box.scrollLeft !== top.scrollLeft) { box.scrollLeft = top.scrollLeft; } });
+    box.addEventListener('scroll', function () { if (top.scrollLeft !== box.scrollLeft) { top.scrollLeft = box.scrollLeft; } });
+    box.__ffTop = top; pad.style.width = box.scrollWidth + 'px';
+  }
+  function scan() { document.querySelectorAll('.ff-table-large[data-ff-top]').forEach(setup); }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button.ff-cand') : null;
+    if (!b) { return; }
+    var host = document.querySelector('.st-key-' + b.getAttribute('data-ff-target'));
+    var real = host ? host.querySelector('button') : null;
+    if (real) { real.click(); }
+  });
+  new MutationObserver(scan).observe(document.body, {childList: true, subtree: true});
+  window.addEventListener('resize', scan);
+  window.__ffTables = {scan: scan}; scan();
+})();
+</script>"""
+WT_SEQ_KEY = "_wt_seq"
+def _set_page(key: str, page: int) -> None:
+    st.session_state[f"{key}__page"] = max(1, int(page))
+def pager(key: str, total: int, lang: str, signature) -> "table_view.PageInfo":
+    """Previous / next buttons and "Rows X-Y of N". A new `signature` (filters, search) goes back to page 1."""
+    page = table_view.page_after_change(st.session_state, key, signature)
+    info = table_view.paginate(total, page)
+    left, mid, right = st.columns([1, 2, 1], vertical_alignment="center")
+    left.button(t("tbl.prev", lang), key=f"{key}_prev", disabled=not info.has_prev, width="stretch",
+                on_click=_set_page, args=(key, info.page - 1))
+    mid.markdown(f"<div class='ff-pager-label'>{_escape(t('tbl.rows_of', lang, **table_view.range_label_values(info)))}"
+                 f" · {_escape(t('tbl.page_of', lang, page=info.page, pages=info.pages))}</div>",
+                 unsafe_allow_html=True)
+    right.button(t("tbl.next", lang), key=f"{key}_next", disabled=not info.has_next, width="stretch",
+                 on_click=_set_page, args=(key, info.page + 1))
+    return info
+def large_table(rows, lang: str, wrap=None, help=None, action_targets=None, action_header: str = "",
+                action_label: str = "") -> None:
+    """One page of a large table: fixed-height scroll container, sticky header and first column."""
+    from app import ui_helpers as ui
+    markup = ui.wide_table_html(rows, wrap, help, large=True, action_targets=action_targets,
+                                action_header=action_header, action_label=action_label)
+    if markup:
+        st.markdown(markup, unsafe_allow_html=True)
+        st.html(TABLE_SCRIPT, unsafe_allow_javascript=True)
+def paged_table(rows, key: str, lang: str, wrap=None, help=None) -> None:
+    """Any table with more than 25 rows: search box over every cell, 25 rows per page, scroll container."""
+    query = st.text_input(t("tbl.search", lang), key=f"{key}_q", placeholder=t("tbl.search_ph", lang))
+    found = table_view.search_dict_rows(rows, query)
+    if not found:
+        st.info(t("tbl.no_match", lang))
+        return
+    info = pager(key, len(found), lang, table_view.normalize_query(query))
+    large_table(found[info.start:info.end], lang, wrap, help)
 def wide_table(rows, wrap=None, help=None) -> None:
     """Draw a read-only table whose long text wraps and that scrolls sideways when it is wider than the page
-    (Req 35). Use it for every table except the sortable Portfolio Table_View."""
+    (Req 35). Use it for every table except the sortable Portfolio Table_View. A table with more than 25 rows is
+    drawn as a large table: search, 25 rows per page and a fixed-height scroll container (sticky header and column)."""
     from app import ui_helpers as ui
+    if table_view.is_large(len(rows)):
+        seq = int(st.session_state.get(WT_SEQ_KEY, 0))
+        st.session_state[WT_SEQ_KEY] = seq + 1
+        paged_table(rows, f"wt{seq}_{abs(hash(tuple(rows[0].keys()))) % 10_000}", get_lang(), wrap, help)
+        return
     markup = ui.wide_table_html(rows, wrap, help)
     if markup:
         st.markdown(markup, unsafe_allow_html=True)

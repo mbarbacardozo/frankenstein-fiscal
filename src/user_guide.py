@@ -32,7 +32,8 @@ _EN: tuple[Section, ...] = (
     )),
     Section("semantic_match", "4. Review the matches", (
         "Open **Semantic Match**. Every cost item is assigned to one work package with a score and a band: high, review or unmatched.",
-        "Open the top-3 candidates of an item and pick another package when the first one is wrong.",
+        "The table opens on the first project. Use the filters (project, band, chapter, score range, minimum amount, manually reassigned) and the search box; **Clear filters** resets them. Tables show 25 rows per page, with the code column and the header fixed while you scroll.",
+        "Press **View candidates** on a row to open its top-3 candidates and scores, and pick another package when the first one is wrong.",
         "Unmatched items still count in the project actual cost. Reassign them to see the effect on EVM.",
     )),
     Section("evm_control", "5. Read EVM and alerts", (
@@ -62,6 +63,11 @@ _EN: tuple[Section, ...] = (
         "Open **Site Report**, choose a project and generate the weekly report. Every number comes from computed data.",
         "Download it as Markdown, HTML, Word or Excel. The file carries a traceability block with the data date and the text source.",
     )),
+    Section("evm_guide", "10. Ask Fiscal Fantasma", (
+        "Press **Chat with Fiscal Fantasma** in the sidebar entry *Ask Fiscal Fantasma* or in the floating ghost at the bottom right.",
+        "Ask in English or Spanish about the loaded portfolio, one project or an EVM term, for example *How is P03?*, *Which projects are Flatline?* or *What is CPI?*.",
+        "Answers use only computed data. A tag shows the source: **AI live** (written by the AI from that data) or **Template** (built by the app when the AI is not available). If the data does not cover a question, the ghost says it does not know; questions outside the portfolio get a short refusal.",
+    )),
 )
 _ES: tuple[Section, ...] = (
     Section("welcome", "1. Cargar la demo", (
@@ -81,7 +87,8 @@ _ES: tuple[Section, ...] = (
     )),
     Section("semantic_match", "4. Revisar los matches", (
         "Abre **Match semántico**. Cada partida de costo se asigna a un paquete de trabajo con un puntaje y una banda: alta, revisión o sin asignar.",
-        "Abre los 3 mejores candidatos de una partida y elige otro paquete cuando el primero sea incorrecto.",
+        "La tabla abre en el primer proyecto. Usa los filtros (proyecto, banda, capítulo, rango de score, monto mínimo, reasignada manualmente) y el buscador; **Limpiar filtros** los reinicia. Las tablas muestran 25 filas por página, con la columna de código y el encabezado fijos al desplazarte.",
+        "Pulsa **Ver candidatos** en una fila para abrir sus 3 mejores candidatos con sus scores, y elige otro paquete cuando el primero sea incorrecto.",
         "Las partidas sin asignar igual cuentan en el costo real del proyecto. Reasígnalas para ver el efecto en el EVM.",
     )),
     Section("evm_control", "5. Leer el EVM y las alertas", (
@@ -110,6 +117,11 @@ _ES: tuple[Section, ...] = (
     Section("site_report", "9. Exportar reportes", (
         "Abre **Reporte de obra**, elige un proyecto y genera el reporte semanal. Cada número viene de datos calculados.",
         "Descárgalo en Markdown, HTML, Word o Excel. El archivo lleva un bloque de trazabilidad con la fecha de datos y el origen del texto.",
+    )),
+    Section("evm_guide", "10. Preguntar a Fiscal Fantasma", (
+        "Pulsa **Chatear con Fiscal Fantasma** en la entrada *Pregunta a Fiscal Fantasma* de la barra lateral o en el fantasma flotante abajo a la derecha.",
+        "Pregunta en inglés o en español por el portafolio cargado, un proyecto o un término EVM, por ejemplo *¿Cómo va P03?*, *¿Qué proyectos están en Flatline?* o *¿Qué es el CPI?*.",
+        "Las respuestas usan solo datos calculados. Una etiqueta indica el origen: **IA en vivo** (escrita por la IA con esos datos) o **Plantilla** (armada por la app cuando la IA no está disponible). Si los datos no cubren una pregunta, el fantasma dice que no sabe; las preguntas ajenas al portafolio reciben una negativa breve.",
     )),
 )
 _TEXT = {

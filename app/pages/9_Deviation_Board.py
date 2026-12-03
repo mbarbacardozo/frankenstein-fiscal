@@ -18,7 +18,7 @@ import streamlit as st  # noqa: E402
 from app import chrome, ui_helpers as ui  # noqa: E402
 from app.session import current_store, session_expired  # noqa: E402
 from app.theme import PALETTE  # noqa: E402
-from src import board_data, db, deviation_board as dvb, export, llm, ux  # noqa: E402
+from src import board_data, db, deviation_board as dvb, export, judges, llm, ux  # noqa: E402
 from src.i18n import t  # noqa: E402
 
 lang = chrome.page_setup("deviation_board")
@@ -294,6 +294,11 @@ def _page() -> None:
         st.success(t("board.no_tickets", lang))
         return
     st.caption(t("board.intro", lang))
+    focus = st.session_state.pop(judges.BOARD_FOCUS_KEY, None)         # set by the For Judges page
+    if focus in states:
+        st.session_state["board_project"] = states[focus].ticket.project_id
+        if states[focus].status == "detected" and states[focus].assignee == "agent":
+            _run_agent(board, focus, board_data.build_inputs(store))    # evidence ready, so it can be approved
     keys = sorted({s.ticket.project_id for s in states.values()})
     scope = st.selectbox(t("common.project", lang), ["All"] + keys, key="board_project",
                          format_func=lambda k: t("common.all", lang) if k == "All" else k)
@@ -344,6 +349,8 @@ def _page() -> None:
             wrap=[t("board.log_ticket", lang), t("board.comment", lang)])
     else:
         st.caption(t("board.log_empty", lang))
+    if focus in states:                                       # opened from the For Judges page
+        _open_details(focus)
 
 
 with chrome.page_guard(lang):

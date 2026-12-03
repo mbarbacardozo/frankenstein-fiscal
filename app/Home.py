@@ -74,6 +74,7 @@ def _page() -> None:
                     st.switch_page(chrome.PAGE_PATHS["dashboard"])
                 else:
                     st.error(t("tour.no_demo", lang))
+            st.page_link(chrome.PAGE_PATHS["judges"], label=t("welcome.judges", lang), icon=":material/gavel:")
             st.caption(t("welcome.note", lang))
     st.subheader(t("welcome.modules_title", lang))
     for start in range(0, len(MODULES), 3):

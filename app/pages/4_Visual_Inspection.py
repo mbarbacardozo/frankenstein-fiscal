@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import streamlit as st  # noqa: E402
 from app import chrome, ui_helpers as ui  # noqa: E402
 from app.session import current_store  # noqa: E402
-from src import config, db, inspection, llm, vision  # noqa: E402
+from src import config, db, inspection, judges, llm, vision  # noqa: E402
 from src.i18n import t  # noqa: E402
 UPLOAD_PAGE = "pages/1_Project_Upload.py"
 lang = chrome.page_setup("visual_inspection")
@@ -54,6 +54,8 @@ def _page() -> None:
     keys = [p.project_id for p in projects]
     by_key = {p.project_id: p for p in projects}
     wanted = st.session_state.get("selected_project")
+    if st.session_state.get(judges.INSPECTION_FOCUS_KEY) is not None:
+        st.session_state.pop("vi_project", None)                       # open the project chosen by the For Judges page
     col_p, col_w = st.columns(2)
     choice = col_p.selectbox(t("common.project", lang), keys,
                              index=keys.index(wanted) if wanted in keys else 0,
@@ -64,8 +66,12 @@ def _page() -> None:
         st.info(t("vi.no_packages", lang))
         chrome.stop_page(lang)
     with_photo = {p.wbs_code for p in inspection.demo_photos(project.project_id)} if project.is_demo else set()
+    focus_code = st.session_state.pop(judges.INSPECTION_FOCUS_KEY, None)    # set by the For Judges page
+    if focus_code is not None:
+        st.session_state.pop("vi_package", None)
     package = col_w.selectbox(
         t("vi.package", lang), packages, key="vi_package",
+        index=next((i for i, w in enumerate(packages) if w.wbs_code == focus_code), 0),
         format_func=lambda w: f"{'📷 ' if w.wbs_code in with_photo else ''}{w.wbs_code} {w.wbs_name} "
                               f"({ui.format_metric(w.percent_complete, 'percent')})")
     demo_photo = inspection.photo_for_package(project.project_id, package.wbs_code) if project.is_demo else None

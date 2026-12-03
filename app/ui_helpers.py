@@ -165,26 +165,34 @@ def _cell(value: Any) -> str:
 
 
 def wide_table_html(rows: Sequence[Mapping[str, Any]], wrap: Optional[Sequence[str]] = None,
-                    help: Optional[Mapping[str, str]] = None) -> str:
+                    help: Optional[Mapping[str, str]] = None, *, large: bool = False,
+                    action_targets: Optional[Sequence[str]] = None, action_header: str = "",
+                    action_label: str = "") -> str:
     """Read-only HTML table inside a horizontally scrollable container (Req 35). Pure and escaped.
-
     `rows` are already formatted (no value or unit is changed here). `wrap` names the columns whose text wraps;
     by default every column whose longest cell has more than WRAP_AFTER_CHARS characters wraps. `help` maps a
-    column name to the tooltip of its header. Returns "" for no rows."""
+    column name to the tooltip of its header. Returns "" for no rows.
+    `large=True` adds the large-table treatment (CSS only: fixed height, sticky header and sticky first column;
+    `data-ff-top` asks the page script for a scrollbar above the table). `action_targets` adds a last column with
+    one button per row; the button carries the widget key of the Streamlit button it triggers (escaped)."""
     if not rows:
         return ""
     columns = list(rows[0].keys())
     wrapped = set(wrap) if wrap is not None else {
         c for c in columns if max(len(str(r.get(c, ""))) for r in rows) > WRAP_AFTER_CHARS}
-    head = "".join(
-        f"<th class='ff-wrap'{_title(help, c)}>{_cell(c)}</th>" if c in wrapped else f"<th{_title(help, c)}>{_cell(c)}</th>"
-        for c in columns)
+    def cls(c: str) -> str:
+        names = (["ff-wrap"] if c in wrapped else []) + (["ff-sticky"] if large and c == columns[0] else [])
+        return f" class='{' '.join(names)}'" if names else ""
+    head = "".join(f"<th{cls(c)}{_title(help, c)}>{_cell(c)}</th>" for c in columns)
+    has_actions = bool(action_targets) and len(action_targets) == len(rows)
+    if has_actions:
+        head += f"<th>{_cell(action_header)}</th>"
     body = "".join(
-        "<tr>" + "".join(
-            f"<td class='ff-wrap'>{_cell(r.get(c, ''))}</td>" if c in wrapped else f"<td>{_cell(r.get(c, ''))}</td>"
-            for c in columns) + "</tr>" for r in rows)
-    return f"<div class='ff-table-scroll'><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>"
-
-
+        "<tr>" + "".join(f"<td{cls(c)}>{_cell(r.get(c, ''))}</td>" for c in columns)
+        + (f"<td><button type='button' class='ff-cand' data-ff-target='{_cell(action_targets[n])}'>"
+           f"{_cell(action_label)}</button></td>" if has_actions else "") + "</tr>"
+        for n, r in enumerate(rows))
+    attrs = "class='ff-table-scroll ff-table-large' data-ff-top='1'" if large else "class='ff-table-scroll'"
+    return f"<div {attrs}><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>"
 def _title(help: Optional[Mapping[str, str]], column: str) -> str:
     return f" title='{_cell(help[column])}'" if help and column in help else ""

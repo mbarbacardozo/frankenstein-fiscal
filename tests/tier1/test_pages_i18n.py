@@ -94,7 +94,8 @@ def test_match_page_in_spanish():
     assert "Cost items" not in [s.value for s in at.subheader]
     metrics = {m.label for m in at.metric}
     assert {"Confianza alta", "Revisar", "Sin asignar"} <= metrics
-    assert "Candidatos Top-3" in wide_tables(at)[0][0]
+    header = wide_tables(at)[0][0]
+    assert "Candidatos" in header and "Candidatos Top-3" not in header      # the Top-3 text moved to the dialog
 def test_evm_page_in_spanish_keeps_acronyms_and_translates_labels():
     at = _run("evm_control", "es")
     at.session_state["selected_project"] = "P03"

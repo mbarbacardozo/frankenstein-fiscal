@@ -44,7 +44,7 @@ def wide_tables(at) -> list[list[dict]]:
     """Every wide table of the page as a list of row dicts (column name -> text), in page order."""
     tables = []
     for m in at.markdown:
-        if not m.value.startswith("<div class='ff-table-scroll'>"):
+        if not m.value.startswith("<div class='ff-table-scroll"):
             continue
         parser = _TableParser()
         parser.feed(m.value)

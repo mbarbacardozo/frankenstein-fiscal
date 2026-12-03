@@ -121,6 +121,8 @@ def render_floating(page_key: str, lang: str) -> None:
             index = st.selectbox(t("help.panel_term", lang), range(len(names)),
                                  format_func=lambda i: entries[i][0], key="float_help_term")
             st.write(entries[index][1])
+            from app import chat_ui
+            chat_ui.chat_button("chat_open_float", lang)
             target = guide.guide_term_for(names[index])
             if target and page_key != "evm_guide" and st.button(t("mascot.read_more", lang), key="float_read_more"):
                 st.session_state[guide.FOCUS_KEY] = target

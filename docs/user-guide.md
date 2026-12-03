@@ -23,8 +23,9 @@ Frankenstein Fiscal reads your schedule (WBS) and budget (CBS), measures earned 
 ## 4. Review the matches
 
 1. Open **Semantic Match**. Every cost item is assigned to one work package with a score and a band: high, review or unmatched.
-2. Open the top-3 candidates of an item and pick another package when the first one is wrong.
-3. Unmatched items still count in the project actual cost. Reassign them to see the effect on EVM.
+2. The table opens on the first project. Use the filters (project, band, chapter, score range, minimum amount, manually reassigned) and the search box; **Clear filters** resets them. Tables show 25 rows per page, with the code column and the header fixed while you scroll.
+3. Press **View candidates** on a row to open its top-3 candidates and scores, and pick another package when the first one is wrong.
+4. Unmatched items still count in the project actual cost. Reassign them to see the effect on EVM.
 
 ## 5. Read EVM and alerts
 
@@ -58,6 +59,12 @@ Frankenstein Fiscal reads your schedule (WBS) and budget (CBS), measures earned 
 1. Open **Site Report**, choose a project and generate the weekly report. Every number comes from computed data.
 2. Download it as Markdown, HTML, Word or Excel. The file carries a traceability block with the data date and the text source.
 
+## 10. Ask Fiscal Fantasma
+
+1. Press **Chat with Fiscal Fantasma** in the sidebar entry *Ask Fiscal Fantasma* or in the floating ghost at the bottom right.
+2. Ask in English or Spanish about the loaded portfolio, one project or an EVM term, for example *How is P03?*, *Which projects are Flatline?* or *What is CPI?*.
+3. Answers use only computed data. A tag shows the source: **AI live** (written by the AI from that data) or **Template** (built by the app when the AI is not available). If the data does not cover a question, the ghost says it does not know; questions outside the portfolio get a short refusal.
+
 Formulas and definitions (CPI, SPI, EAC, TCPI): see the **EVM Guide** page in the app.
 
 Switch the language with the EN/ES toggle in the sidebar.
@@ -89,8 +96,9 @@ Frankenstein Fiscal lee tu cronograma (WBS) y tu presupuesto (CBS), mide el valo
 ## 4. Revisar los matches
 
 1. Abre **Match semántico**. Cada partida de costo se asigna a un paquete de trabajo con un puntaje y una banda: alta, revisión o sin asignar.
-2. Abre los 3 mejores candidatos de una partida y elige otro paquete cuando el primero sea incorrecto.
-3. Las partidas sin asignar igual cuentan en el costo real del proyecto. Reasígnalas para ver el efecto en el EVM.
+2. La tabla abre en el primer proyecto. Usa los filtros (proyecto, banda, capítulo, rango de score, monto mínimo, reasignada manualmente) y el buscador; **Limpiar filtros** los reinicia. Las tablas muestran 25 filas por página, con la columna de código y el encabezado fijos al desplazarte.
+3. Pulsa **Ver candidatos** en una fila para abrir sus 3 mejores candidatos con sus scores, y elige otro paquete cuando el primero sea incorrecto.
+4. Las partidas sin asignar igual cuentan en el costo real del proyecto. Reasígnalas para ver el efecto en el EVM.
 
 ## 5. Leer el EVM y las alertas
 
@@ -123,6 +131,12 @@ Frankenstein Fiscal lee tu cronograma (WBS) y tu presupuesto (CBS), mide el valo
 
 1. Abre **Reporte de obra**, elige un proyecto y genera el reporte semanal. Cada número viene de datos calculados.
 2. Descárgalo en Markdown, HTML, Word o Excel. El archivo lleva un bloque de trazabilidad con la fecha de datos y el origen del texto.
+
+## 10. Preguntar a Fiscal Fantasma
+
+1. Pulsa **Chatear con Fiscal Fantasma** en la entrada *Pregunta a Fiscal Fantasma* de la barra lateral o en el fantasma flotante abajo a la derecha.
+2. Pregunta en inglés o en español por el portafolio cargado, un proyecto o un término EVM, por ejemplo *¿Cómo va P03?*, *¿Qué proyectos están en Flatline?* o *¿Qué es el CPI?*.
+3. Las respuestas usan solo datos calculados. Una etiqueta indica el origen: **IA en vivo** (escrita por la IA con esos datos) o **Plantilla** (armada por la app cuando la IA no está disponible). Si los datos no cubren una pregunta, el fantasma dice que no sabe; las preguntas ajenas al portafolio reciben una negativa breve.
 
 Fórmulas y definiciones (CPI, SPI, EAC, TCPI): mira la página **Guía EVM** en la app.
 

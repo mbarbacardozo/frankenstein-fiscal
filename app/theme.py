@@ -32,7 +32,21 @@ PALETTE: Mapping[str, str] = MappingProxyType({
     "series_pv": "#B79CFF",     # lilac: planned value
     "series_bac": "#C9C2D8",    # light grey: BAC
     "hardhat": "#FFD21F",       # mascot: yellow construction hard hat
+    # Night scene (sky gradient, stars, moon, hill silhouettes, fog); see `sky_css` and `scene_svg`
+    "sky_top": "#1E0B45",       # deep purple
+    "sky_mid": "#150F36",
+    "sky_bottom": "#0A1636",    # midnight blue
+    "star": "#F4EFFA",
+    "moon": "#EDE7FA",
+    "hill": "#06040C",          # silhouettes: hill, pumpjack, drilling rig
+    "fog": "#8FA3D9",
 })
+# Night scene tuning. Alphas are kept low so text stays readable over the moon and the fog (a test composes them).
+MOON_ALPHA = 0.4             # the moon disc over the sky
+MOON_GLOW_ALPHA = 0.16       # centre of the halo
+FOG_ALPHA = 0.16             # strongest fog, at the bottom edge
+STARS_QUIET = (26, 0.42)     # (count, alpha) of the stars on every page: sparse and very subtle
+STARS_WELCOME = (46, 0.85)   # per star layer on the Welcome page (two layers, twinkling)
 FONT_STACK = '"Inter", "Segoe UI", system-ui, -apple-system, sans-serif'
 BASE_FONT_PX = 16
 CARD_RADIUS_PX = 16
@@ -40,6 +54,8 @@ CARD_PADDING_PX = 20
 CARD_GAP_PX = 16
 METRIC_LABEL_REM = 0.78      # metric card label: smaller than the default so it fits, and it wraps instead of clipping
 TOPBAR_TOP_REM = 0          # Streamlit's header scrolls away (position: absolute), so the bar pins to the very top
+TABLE_MAX_HEIGHT_REM = 28    # large tables: about 12 visible rows (header included), then the container scrolls
+TOOLBAR_CLEARANCE_REM = 4.25  # top padding of the page: the Streamlit toolbar (Share) sits above the top bar
 METRIC_VALUE_REM = 1.4       # metric card value (the number): unchanged
 def _luminance(color: str) -> float:
     h = color.lstrip("#")
@@ -83,6 +99,94 @@ def config_toml() -> str:
         "\n[browser]\n"
         "gatherUsageStats = false\n"
     )
+def _star_layers(count: int, alpha: float, seed: int) -> str:
+    """CSS background layers: `count` one-pixel stars at fixed pseudo-random places (the same on every render)."""
+    import random
+    rng = random.Random(seed)
+    color = rgba(PALETTE["star"], alpha)
+    return ", ".join(
+        f"radial-gradient(circle at {rng.uniform(1, 99):.1f}% {rng.uniform(1, 80):.1f}%, {color} 0, {color} 1px, "
+        f"transparent 1.7px)" for _ in range(count))
+def sky_css() -> str:
+    """Gradient sky and sparse stars fixed behind every page. Content, cards and charts keep their own surfaces."""
+    p = PALETTE
+    count, alpha = STARS_QUIET
+    return f"""
+html {{ background: {p["background"]} linear-gradient(180deg, {p["sky_top"]} 0%, {p["sky_mid"]} 55%, {p["sky_bottom"]} 100%) fixed;
+  min-height: 100%; }}
+body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"], [data-testid="stBottom"] {{
+  background: transparent !important; }}
+body::before {{ content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: {_star_layers(count, alpha, 7)}; }}"""
+def welcome_scene_css() -> str:
+    """Welcome page only: twinkling stars, a glowing moon, low fog and the silhouettes of a pumpjack and a drilling rig."""
+    from urllib.parse import quote
+    count, alpha = STARS_WELCOME
+    svg = quote(scene_svg(), safe="")
+    return f"""
+<style>
+body::before {{ background: {_star_layers(count, alpha, 7)}; animation: ff-twinkle 7s ease-in-out infinite; }}
+html::before {{ content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: {_star_layers(count, alpha, 23)}; animation: ff-twinkle 9s ease-in-out -4s infinite; }}
+body::after {{ content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: url("data:image/svg+xml;utf8,{svg}") center bottom / cover no-repeat; }}
+.ff-hero {{ background: radial-gradient(ellipse at center, {rgba(PALETTE["background"], 0.72)} 0%, {rgba(PALETTE["background"], 0.55)} 55%, transparent 80%); }}
+@keyframes ff-twinkle {{ 0%, 100% {{ opacity: 0.35; }} 50% {{ opacity: 1; }} }}
+@media (prefers-reduced-motion: reduce) {{
+  body::before, html::before {{ animation: none; opacity: 0.7; }}
+}}
+</style>
+"""
+def scene_svg() -> str:
+    """The Welcome scene as one SVG (1600 x 900, anchored to the bottom): moon, halo, hill, rig, pumpjack, fog.
+    Drawn from basic shapes; every color comes from the PALETTE. No external image or third-party design."""
+    p = PALETTE
+    hill = p["hill"]
+    stroke = f"stroke='{hill}' stroke-linecap='round' stroke-linejoin='round' fill='none'"
+    rungs = "".join(f"<path d='M{762 - (760 - y) * 0.1:.1f} {y} H{778 + (760 - y) * 0.1:.1f}' {stroke} stroke-width='3'/>"
+                    for y in range(540, 760, 36))
+    braces = "".join(
+        f"<path d='M{762 - (760 - y) * 0.1:.1f} {y} L{778 + (760 - y - 36) * 0.1:.1f} {y + 36}' {stroke} stroke-width='2.5'/>"
+        for y in range(540, 720, 36))
+    return (
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMax slice'>"
+        "<defs>"
+        f"<radialGradient id='halo'><stop offset='0' stop-color='{p['moon']}' stop-opacity='{MOON_GLOW_ALPHA}'/>"
+        f"<stop offset='1' stop-color='{p['moon']}' stop-opacity='0'/></radialGradient>"
+        f"<linearGradient id='fog' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='{p['fog']}' stop-opacity='0'/>"
+        f"<stop offset='1' stop-color='{p['fog']}' stop-opacity='{FOG_ALPHA}'/></linearGradient>"
+        "</defs>"
+        # moon: halo, disc, a few soft craters
+        "<circle cx='850' cy='520' r='330' fill='url(#halo)'/>"
+        f"<circle cx='850' cy='520' r='95' fill='{p['moon']}' fill-opacity='{MOON_ALPHA}'/>"
+        f"<circle cx='822' cy='498' r='15' fill='{p['sky_mid']}' fill-opacity='0.22'/>"
+        f"<circle cx='880' cy='550' r='22' fill='{p['sky_mid']}' fill-opacity='0.18'/>"
+        f"<circle cx='868' cy='482' r='8' fill='{p['sky_mid']}' fill-opacity='0.2'/>"
+        # hill
+        f"<path d='M0 842 C260 806 480 772 760 762 C1010 754 1270 792 1600 826 L1600 900 L0 900 Z' fill='{hill}'/>"
+        # drilling rig: lattice derrick, crown block, substructure, guy lines
+        f"<path d='M730 760 L762 520 H778 L810 760' {stroke} stroke-width='4'/>"
+        f"{rungs}{braces}"
+        f"<rect x='752' y='504' width='36' height='16' rx='2' fill='{hill}'/>"
+        f"<rect x='722' y='752' width='96' height='14' fill='{hill}'/>"
+        f"<rect x='700' y='738' width='40' height='16' fill='{hill}'/>"
+        f"<path d='M770 504 L640 770 M770 504 L910 770' {stroke} stroke-width='1.6'/>"
+        # pumpjack: samson post, rocking beam with horse head, counterweight, crank, rod, wellhead
+        "<g transform='translate(-100 0)'>"
+        f"<path d='M1030 776 L1062 692 L1094 776' {stroke} stroke-width='6'/>"
+        f"<path d='M980 700 Q996 676 1024 684 L1150 706 L1152 724 L1028 704 Q1000 712 980 700 Z' fill='{hill}'/>"
+        f"<circle cx='1062' cy='692' r='9' fill='{hill}'/>"
+        f"<path d='M1150 716 L1132 764' {stroke} stroke-width='5'/>"
+        f"<circle cx='1128' cy='772' r='26' fill='{hill}'/>"
+        f"<rect x='1152' y='700' width='26' height='34' rx='3' fill='{hill}'/>"
+        f"<path d='M992 706 V770' {stroke} stroke-width='3'/>"
+        f"<rect x='978' y='768' width='28' height='10' fill='{hill}'/>"
+        "</g>"
+        # low fog over the foot of the hill
+        "<rect x='0' y='690' width='1600' height='210' fill='url(#fog)'/>"
+        f"<ellipse cx='500' cy='820' rx='520' ry='34' fill='{p['fog']}' fill-opacity='{FOG_ALPHA / 2:.3f}'/>"
+        f"<ellipse cx='1250' cy='840' rx='480' ry='30' fill='{p['fog']}' fill-opacity='{FOG_ALPHA / 2:.3f}'/>"
+        "</svg>")
 def css() -> str:
     p = PALETTE
     glow = rgba(p["glow"], 0.25)
@@ -97,10 +201,11 @@ html, body, .stApp, .stApp p, .stApp label, .stApp li, .stApp h1, .stApp h2, .st
   font-family: "Material Symbols Rounded", "Material Icons" !important; }}
 [data-testid="stMetricValue"] {{ font-size: {METRIC_VALUE_REM}rem; }}
 [data-testid="stMetricValue"] > div {{ overflow: visible; text-overflow: clip; }}
-.stApp {{ background: {p["background"]}; color: {p["text"]}; font-size: {BASE_FONT_PX}px; }}
+.stApp {{ color: {p["text"]}; font-size: {BASE_FONT_PX}px; }}
+{sky_css()}
 [data-testid="stSidebar"] {{ background: {p["sidebar"]}; border-right: 1px solid {border}; }}
 [data-testid="stHeader"] {{ background: transparent; }}
-.block-container {{ padding-top: 2rem; padding-bottom: 3rem; max-width: 1280px; }}
+.block-container {{ padding-top: {TOOLBAR_CLEARANCE_REM}rem; padding-bottom: 3rem; max-width: 1280px; }}
 h1, h2, h3, h4 {{ color: {p["text"]}; letter-spacing: -0.01em; }}
 a {{ color: {p["accent"]}; }}
 [data-testid="stCaptionContainer"], .stCaption {{ color: {p["muted"]}; }}
@@ -125,6 +230,35 @@ div[class*="st-key-ffcard-"] {{ margin-bottom: {CARD_GAP_PX}px; gap: 0.6rem; }}
 .ff-table-scroll td.ff-wrap, .ff-table-scroll th.ff-wrap {{ white-space: normal; word-break: break-word;
   min-width: 16rem; }}
 .ff-table-scroll tr:last-child td {{ border-bottom: 0; }}
+/* Large tables (more than 25 rows): fixed height, sticky header row and first column, scrollbar above and below */
+.ff-table-large {{ max-height: {TABLE_MAX_HEIGHT_REM}rem; overflow: auto; margin-bottom: 0.5rem; }}
+.ff-table-large th {{ position: sticky; top: 0; z-index: 3; background-color: {p["surface"]};
+  background-image: linear-gradient({rgba(p["glow"], 0.18)}, {rgba(p["glow"], 0.18)}); }}
+.ff-table-large td.ff-sticky {{ position: sticky; left: 0; z-index: 2; background: {p["surface"]};
+  box-shadow: 1px 0 0 {border}; font-weight: 600; }}
+.ff-table-large th.ff-sticky {{ left: 0; z-index: 4; }}
+.ff-top-scroll {{ overflow-x: auto; overflow-y: hidden; height: 14px; border: 1px solid {border};
+  border-bottom: 0; border-radius: {CARD_RADIUS_PX}px {CARD_RADIUS_PX}px 0 0; background: {p["surface"]}; }}
+.ff-top-scroll > div {{ height: 1px; }}
+.ff-table-large .ff-cand {{ background: transparent; color: {p["accent"]}; border: 1px solid {border};
+  border-radius: 999px; padding: 2px 12px; cursor: pointer; white-space: nowrap; font-size: 0.82rem; }}
+.ff-table-large .ff-cand:hover {{ border-color: {p["accent"]}; }}
+.ff-pager-label {{ text-align: center; color: {p["muted"]}; font-size: 0.9rem; }}
+div[class*="st-key-ffhidden"] {{ display: none; }}
+/* Fiscal Fantasma chat */
+.st-key-ffchatlog {{ max-height: 22rem; overflow-y: auto; padding-right: 0.25rem; }}
+.ff-chat-row {{ display: flex; gap: 10px; margin: 0 0 0.7rem 0; align-items: flex-start; }}
+.ff-chat-user {{ flex-direction: row-reverse; }}
+.ff-chat-avatar {{ flex: 0 0 auto; }}
+.ff-chat-you {{ flex: 0 0 auto; color: {p["muted"]}; font-size: 0.75rem; padding-top: 6px; }}
+.ff-chat-msg {{ background: {p["surface"]}; border: 1px solid {border}; border-radius: 14px; padding: 8px 12px;
+  max-width: 85%; overflow-wrap: anywhere; line-height: 1.4; }}
+.ff-chat-user .ff-chat-msg {{ background: {rgba(p["glow"], 0.18)}; }}
+.ff-chat-badge {{ display: inline-block; margin-top: 6px; border: 1px solid {border}; border-radius: 999px;
+  padding: 0 8px; font-size: 0.72rem; color: {p["muted"]}; }}
+/* Filter grid: three per row on a laptop, one column on a narrow screen */
+div[class*="st-key-ffgrid"] [data-testid="stHorizontalBlock"] {{ flex-wrap: wrap; }}
+div[class*="st-key-ffgrid"] [data-testid="stColumn"] {{ min-width: min(100%, 14rem); }}
 [data-testid="stDataFrame"] {{ border-radius: {CARD_RADIUS_PX}px; overflow: hidden;
   border: 1px solid {border}; }}
 [data-testid="stExpander"] {{ background: {p["surface"]}; border: 1px solid {border};
@@ -179,12 +313,13 @@ div[class*="st-key-ffcard-module-"] {{ min-height: 11rem; }}
 .ff-stat-label {{ color: {p["muted"]}; font-size: 0.8rem; }}
 .ff-stat-value {{ font-weight: 700; }}
 /* Block 6 (Req 62): top bar, wrapping text, board cards, footer, narrow screens */
-[data-testid="stElementContainer"]:has(.ff-topbar) {{ position: sticky; top: {TOPBAR_TOP_REM}rem; z-index: 990; background: {p["background"]};
+[data-testid="stElementContainer"]:has(.ff-topbar) {{ position: sticky; top: {TOPBAR_TOP_REM}rem; z-index: 990; background: transparent;
   padding: 0.35rem 0 0.5rem 0; margin-bottom: 0.5rem; }}
 .ff-topbar {{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.35rem 1rem;
   background: {p["surface"]}; border: 1px solid {border}; border-radius: 12px; padding: 0.45rem 0.9rem; }}
 .ff-topbar-page {{ font-weight: 700; font-size: 1.05rem; overflow-wrap: anywhere; }}
-.ff-topbar-meta {{ display: flex; flex-wrap: wrap; gap: 0.35rem 0.5rem; }}
+.ff-topbar-page {{ flex: 1 1 100%; }}
+.ff-topbar-meta {{ display: flex; flex-wrap: wrap; flex: 1 1 100%; gap: 0.35rem 0.5rem; }}
 .ff-pill {{ border: 1px solid {border}; border-radius: 999px; padding: 1px 10px; font-size: 0.8rem;
   color: {p["muted"]}; overflow-wrap: anywhere; }}
 .ff-pill-on {{ border-color: {p["alive"]}; color: {p["alive"]}; }}
@@ -208,9 +343,12 @@ div[class*="st-key-ffcard-module-"] {{ min-height: 11rem; }}
 }}
 </style>
 """
-def apply() -> None:
-    """Inject the CSS and register the Plotly template as the default (call once per render)."""
+def apply(welcome: bool = False) -> None:
+    """Inject the CSS and register the Plotly template as the default (call once per render).
+    `welcome=True` adds the night scene of the Welcome page."""
     import streamlit as st
     st.markdown(css(), unsafe_allow_html=True)
+    if welcome:
+        st.markdown(welcome_scene_css(), unsafe_allow_html=True)
     pio.templates["fiscal_fantasma"] = plotly_template()
     pio.templates.default = "fiscal_fantasma"

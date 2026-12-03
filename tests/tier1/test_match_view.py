@@ -116,7 +116,7 @@ def test_page_empty_state():
     assert any("No matches yet" in i.value for i in at.info)
 
 
-def test_page_shows_top3_column_and_accuracy_panel():
+def test_page_shows_accuracy_panel_and_no_top3_column():
     at = _page_with_demo()
     assert not at.exception
     acc = demo.demo_accuracy()
@@ -133,7 +133,8 @@ def test_page_shows_top3_column_and_accuracy_panel():
     assert (acc["top3"] < 0.85) == ("Top-3 is below the 85% target." in captions)
     assert captions.count("Top-3 meets the 85% target.") + captions.count("Top-3 is below the 85% target.") == 1
     assert "Baseline (comparison)." in captions and "NOT met" not in captions
-    assert "Top-3 candidates" in wide_tables(at)[0][0]
+    first = wide_tables(at)[0][0]
+    assert "Top-3 candidates" not in first and first["Candidates"] == "View candidates"
 
 
 def test_baseline_label_is_translated():
@@ -162,6 +163,7 @@ def test_page_shows_table_filters_and_reassign_control():
     assert len(wide_tables(at)) >= 1
     assert [s.label for s in at.selectbox if s.key == "match_project"]
     assert at.multiselect(key="match_bands").value == ["high", "review", "unmatched"]
+    assert at.selectbox(key="match_project").value == "P01"            # opens on the first project
     at.selectbox(key="match_project").select("P01").run()
     assert not at.exception
     store, _ = db.get_store(at.session_state["session_id"])

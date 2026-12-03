@@ -27,6 +27,8 @@ class MatchRow:
     band: Band
     manual: bool
     candidates: tuple[tuple[str, str, float], ...] = ()   # (wbs_code, wbs_name, score)
+    chapter: str = ""                     # top-level BOQ chapter, e.g. "3. Obras civiles"
+    amount: float = 0.0                   # Cost_Item total in USD
 
     @property
     def assigned(self) -> str:
@@ -46,7 +48,10 @@ def match_rows(store: db.SessionStore, project_key: Optional[str] = None) -> lis
         if project_key is not None and p.project_id != project_key:
             continue
         names = {w.wbs_code: w.wbs_name for w in db.get_work_packages(store, p.id)}
-        items = {r.id: r for r in db.get_cbs_rows(store, p.id) if r.row_type == "item"}
+        cbs = db.get_cbs_rows(store, p.id)
+        items = {r.id: r for r in cbs if r.row_type == "item"}
+        chapters = {r.code.rstrip("."): f"{r.code.rstrip('.')}. {r.description}"
+                    for r in cbs if r.row_type == "chapter" and "." not in r.code.rstrip(".")}
         for m in db.get_matches(store, p.id):
             item = items.get(m.cost_item_id)
             if item is None:
@@ -56,6 +61,8 @@ def match_rows(store: db.SessionStore, project_key: Optional[str] = None) -> lis
                 description=item.description, wbs_code=m.work_package_code,
                 wbs_name=names.get(m.work_package_code or "", ""),
                 score=m.score, band=m.band, manual=m.manual,
+                chapter=chapters.get(item.code.split(".")[0], item.code.split(".")[0]),
+                amount=float(item.total),
                 candidates=tuple((c.work_package_code, names.get(c.work_package_code, ""), c.score)
                                  for c in m.candidates)))
     return out
@@ -69,6 +76,42 @@ def filter_rows(rows: list[MatchRow], bands: Optional[list[str]] = None,
             and (project_key is None or r.project_id == project_key)]
 
 
+@dataclass(frozen=True)
+class MatchFilters:
+    """Every filter of the Cost items tables. Empty values mean "no filter"."""
+    project: Optional[str] = None             # None = all projects
+    bands: tuple[str, ...] = ()
+    chapter: Optional[str] = None             # None = all chapters
+    score_min: float = 0.0
+    score_max: float = 1.0
+    min_amount: float = 0.0                   # USD
+    manual: Optional[bool] = None             # None = either, True = only reassigned by hand, False = only automatic
+    query: str = ""                           # code or description, case-insensitive
+def apply_filters(rows: list[MatchRow], f: MatchFilters) -> list[MatchRow]:
+    """Rows that pass every filter. The input order is kept."""
+    from src import table_view
+    out = []
+    for r in rows:
+        if f.project is not None and r.project_id != f.project:
+            continue
+        if f.bands and r.band not in f.bands:
+            continue
+        if f.chapter is not None and r.chapter != f.chapter:
+            continue
+        if not (f.score_min <= round(r.score, 4) <= f.score_max):
+            continue
+        if r.amount < f.min_amount:
+            continue
+        if f.manual is not None and r.manual != f.manual:
+            continue
+        if not table_view.matches_query((r.code, r.description), f.query):
+            continue
+        out.append(r)
+    return out
+def chapter_options(rows: list[MatchRow], project_key: Optional[str] = None) -> list[str]:
+    """Distinct chapter labels of the rows in scope, in code order."""
+    seen = {r.chapter for r in rows if project_key is None or r.project_id == project_key}
+    return sorted(seen, key=lambda c: (int(c.split(".")[0]) if c.split(".")[0].isdigit() else 10**6, c))
 def unmatched_rows(rows: list[MatchRow]) -> list[MatchRow]:
     """Unmatched list: band Unmatched and not manually assigned (Req 6.5)."""
     return [r for r in rows if r.band == "unmatched" and not r.manual]
@@ -135,3 +178,8 @@ def retry_matching(store: db.SessionStore, project_key: str) -> matching.MatchOu
     Manual matches are kept (Req 6.4)."""
     project = next(p for p in db.list_projects(store) if p.project_id == project_key)
     return matching.run_matching(store, project.id, use_cache=project.is_demo)
+def candidate_rows(row: MatchRow) -> list[dict]:
+    """Top-3 candidates of one item for the candidates dialog: rank, package code, name, score and band.
+    The score is the stored model score; the band follows the same limits as the main table."""
+    return [{"rank": n, "code": c, "name": name, "score": s, "band": matching.band_for_score(s)}
+            for n, (c, name, s) in enumerate(row.candidates, start=1)]
