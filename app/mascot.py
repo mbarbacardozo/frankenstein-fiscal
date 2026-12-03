@@ -113,6 +113,11 @@ def render_floating(page_key: str, lang: str) -> None:
     st.markdown(floating_css(), unsafe_allow_html=True)
     with st.container(key=FLOAT_KEY):
         st.markdown(bubble_html(t(f"mascot.tip.{page_key}", lang)), unsafe_allow_html=True)
+        from app import chat_ui
+        if st.session_state.get(chat_ui.OPEN_KEY):
+            # The chat dialog opens in this run. A popover cannot be closed from Python, so it is left out of
+            # this run: the browser drops its open state and it comes back closed on the next full run.
+            return
         with st.popover("\U0001F47B", help=t("mascot.open", lang)):
             st.markdown(f"**{t('help.panel_title', lang)}**")
             st.caption(t("help.panel_intro", lang))

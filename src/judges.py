@@ -37,6 +37,17 @@ def flagged_package(store: db.SessionStore, project_id: str = TARGET_PROJECT) ->
         if not check.pending and check.discrepancy_flagged and check.work_package_id in codes:
             return codes[check.work_package_id]
     return None
+def shipped_flagged_package(project_id: str = TARGET_PROJECT) -> Optional[str]:
+    """Code of the flagged-photo package from the shipped photo-check cache (works before the portfolio is loaded)."""
+    try:
+        checks = db.load_demo_bundle().caches.get("photo_checks") or {}
+        entries = checks.get(project_id) or {}
+        return next((str(code) for code, e in entries.items() if e.get("discrepancy_flagged")), None)
+    except (db.DemoDataMissingError, OSError, ValueError, KeyError, AttributeError):
+        return None
+def display_package(store: db.SessionStore, project_id: str = TARGET_PROJECT) -> str:
+    """Package code to show in the step text: the stored check when loaded, else the shipped cache, else ""."""
+    return flagged_package(store, project_id) or shipped_flagged_package(project_id) or ""
 def verify_ticket(store: db.SessionStore, project_id: str = TARGET_PROJECT) -> Optional[str]:
     """Id of the project's ticket whose proposed action is "verify reported progress" (a flagged photo), or None."""
     inputs, tickets = board_data.build_board(store)

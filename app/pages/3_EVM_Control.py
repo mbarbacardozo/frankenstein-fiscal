@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import streamlit as st  # noqa: E402
 from app import charts, chrome, ui_helpers as ui  # noqa: E402
 from app.session import current_store  # noqa: E402
-from src import alerts, db, detail, diagnosis, llm, portfolio  # noqa: E402
+from src import alerts, db, detail, diagnosis, evm, llm, portfolio  # noqa: E402
 from src.i18n import t  # noqa: E402
 UPLOAD_PAGE = "pages/1_Project_Upload.py"
 lang = chrome.page_setup("evm_control")
@@ -56,9 +56,15 @@ def _page() -> None:
                  ("EV", m.ev, "money", "ev"), ("AC", m.ac, "money", "ac")])
     _metric_row([("CV", m.cv, "money", "cv"), ("SV", m.sv, "money", "sv"),
                  ("CPI", m.cpi, "index", "cpi"), ("SPI", m.spi, "index", "spi")])
-    _metric_row([("EAC", m.eac, "money", "eac"), ("ETC", m.etc, "money", "etc"),
-                 ("VAC", m.vac, "money", "vac"), ("TCPI", m.tcpi, "index", "tcpi")])
-
+    row3 = [("EAC", m.eac, "money", "eac"), ("ETC", m.etc, "money", "etc"), ("VAC", m.vac, "money", "vac")]
+    if evm.within_bac_achievable(m.bac, m.ac):
+        _metric_row(row3 + [("TCPI", m.tcpi, "index", "tcpi")])
+    else:   # AC >= BAC: the BAC-based TCPI is meaningless; show the EAC-based one
+        _metric_row(row3)
+        tc1, tc2, _tc3, _tc4 = st.columns(4)
+        tc1.metric("TCPI", t("ev.tcpi_not_achievable", lang), help=ui.metric_help("tcpi_not_achievable", lang))
+        tc2.metric(t("ev.tcpi_eac_label", lang), ui.format_metric(m.tcpi_eac, "index"),
+                   help=ui.metric_help("tcpi_eac", lang))
     # --- Budget split --------------------------------------------------------------
     st.subheader(t("ev.split_header", lang))
     sp = view.split
@@ -122,7 +128,7 @@ def _page() -> None:
         st.write(result.text)
         photo = context["percent"]
         if context.get("photo_discrepancy") and "photo_visible" in photo:
-            st.caption(t("ev.photo_evidence", lang,
+            st.caption(t("ev.photo_evidence", lang, code=(context.get("photo") or {}).get("code", ""),
                          reported=ui.format_metric(photo["photo_reported"], "percent"),
                          visible=ui.format_metric(photo["photo_visible"], "percent")))
         if result.source == "cache":

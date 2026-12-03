@@ -3,7 +3,7 @@
     "en": {
       "model_id": "gemini-3.1-flash-lite",
       "provider": "gemini",
-      "text": "This project remains alive, currently trending under budget with an EAC of USD 6,705,299 against a BAC of USD 6,839,405. Performance metrics are stable, showing a CPI of 1.02 and an SPI of 0.99. However, we have identified a significant discrepancy in the main package, which shows a cost variance of USD 94,602 driven by package 3.2 Pruebas hidrostáticas y arranque. Furthermore, a site audit reveals a 20% gap between the 60% reported progress and the 40% visible in the photo. I recommend conducting an immediate field verification audit of package 3.2 to reconcile the reported progress with actual physical installation."
+      "text": "The project remains alive, currently trending under budget with an EAC of USD 6,705,299 against a BAC of USD 6,839,405. Performance metrics are stable, showing a CPI of 1.02 and an SPI of 0.99. However, the main package cost variance of USD 94,602 is primarily driven by package 3.2 Pruebas hidrostáticas y arranque. Regarding package 2.2, the reported progress of 60% conflicts with the AI-estimated 40% visible in the photo, representing a gap of 20 percentage points. I recommend conducting an immediate field verification audit for package 2.2 to reconcile the reported progress against actual site conditions."
     },
     "es": {
       "model_id": "gemini-3.1-flash-lite",
@@ -27,12 +27,12 @@
     "en": {
       "model_id": "gemini-3.1-flash-lite",
       "provider": "gemini",
-      "text": "The project is currently in a flatline state, characterized by significant cost inefficiency with a CPI of 0.78, despite an SPI of 1.01. The EAC of USD 10,820,688 significantly exceeds the BAC of USD 8,440,136, which includes approved change orders totaling USD 90,600. The primary variance driver is package 3.1 Excavación de zanja de línea, which shows a cost variance of -USD 631,654. Furthermore, there is a critical discrepancy between the reported progress of 98% and the visible progress of 80%, resulting in a gap of 80% compared to the 0% visible progress in the photo. Conduct an immediate on-site physical audit of package 3.1 to reconcile the reported progress."
+      "text": "The project is currently in a flatline state, characterized by a CPI of 0.78 and an SPI of 1.01. With an EAC of USD 10,820,688 against a BAC of USD 8,440,136, which includes approved change orders totaling USD 90,600, the project faces significant cost overruns. The primary variance driver is package 3.1 Excavación de zanja de línea, which shows a cost variance of -USD 631,654 despite the main package reaching 98% completion. Furthermore, package 3.2 reports 80% progress while the photo evidence shows 0%, indicating a gap of 80 percentage points. Conduct an immediate field audit of package 3.2 to reconcile the reported progress with actual site conditions."
     },
     "es": {
       "model_id": "gemini-3.1-flash-lite",
       "provider": "gemini",
-      "text": "El proyecto se encuentra en estado flatline, exhibiendo una gestión deficiente con un CPI de 0,78 y un SPI de 1,01. La situación financiera es crítica, pues el EAC de USD 10.820.688 supera significativamente al BAC de USD 8.440.136, el cual incluye una suma de USD 90.600 en órdenes de cambio aprobadas. El paquete 3.1 Excavación de zanja de línea es el principal impulsor de la desviación, con un costo de USD 631.654. Existe una discrepancia alarmante entre el progreso reportado del 98% y el 0% visible en la fotografía, generando un desfase del 80%. Se debe realizar una auditoría de campo inmediata para validar el avance real."
+      "text": "El proyecto se encuentra en estado flatline, con un desempeño financiero ineficiente reflejado en un CPI de 0,78 frente a un SPI de 1,01. El EAC de USD 10.820.688 supera significativamente el BAC de USD 8.440.136, considerando un total de órdenes de cambio aprobadas de USD 90.600. La desviación es impulsada principalmente por el paquete 3.1 Excavación de zanja de línea, con una variación de costo de -USD 631.654 y un avance del 98%. Respecto al paquete 3.2, existe una brecha de 80 puntos porcentuales en la evidencia fotográfica. Se recomienda realizar una inspección de campo inmediata en el paquete 3.2 para validar el progreso real."
     }
   },
   "P04": {

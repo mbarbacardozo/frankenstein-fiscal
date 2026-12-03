@@ -78,7 +78,7 @@ def test_step_one_loads_the_demo_and_the_other_steps_name_the_targets():
     assert any("Demo portfolio loaded (10 projects)" in s.value for s in at.success)
     labels = {b.key: b.label for b in at.button}
     assert labels["judge_step_evm"] == "Open P03 in EVM Control"
-    assert labels["judge_step_ticket"] == "Open ticket FF-8 on the Deviation Board"
+    assert labels["judge_step_ticket"] == "Open ticket FF-11 on the Deviation Board"
     assert "judge_step_load" not in labels
 def test_step_two_selects_p03_even_when_the_demo_was_not_loaded():
     at = _app(JUDGES, loaded=False)
@@ -91,7 +91,7 @@ def test_step_three_and_four_leave_the_focus_for_their_pages():
     assert at.session_state[judges.INSPECTION_FOCUS_KEY] == "3.2" and at.session_state["selected_project"] == "P03"
     at = _app(JUDGES)
     at.button(key="judge_step_ticket").click().run()
-    assert at.session_state[judges.BOARD_FOCUS_KEY] == "FF-8" and at.session_state["selected_project"] == "P03"
+    assert at.session_state[judges.BOARD_FOCUS_KEY] == "FF-11" and at.session_state["selected_project"] == "P03"
 def test_every_step_button_targets_an_existing_page():
     for step in judges.STEPS[1:]:
         assert (APP / chrome.PAGE_PATHS[step.page_key]).is_file()
@@ -119,25 +119,25 @@ def test_board_opens_the_ticket_ready_to_approve_and_approving_records_it():
     at.session_state["lang"] = "en"
     at.run()
     demo.load_demo_portfolio(_store(at))
-    at.session_state[judges.BOARD_FOCUS_KEY] = "FF-8"
+    at.session_state[judges.BOARD_FOCUS_KEY] = "FF-11"
     at.run()
     assert not at.exception
     assert at.selectbox(key="board_project").value == "P03"
     board = at.session_state["deviation_board"]
-    assert board["states"]["FF-8"].status == "ready"
-    assert board["states"]["FF-8"].analysis.action == "verify_progress"
-    assert any(b.key == "approve_FF-8" for b in at.button)                     # the dialog is open
-    at.session_state[judges.BOARD_FOCUS_KEY] = "FF-8"
-    at.button(key="approve_FF-8").click()
+    assert board["states"]["FF-11"].status == "ready"
+    assert board["states"]["FF-11"].analysis.action == "verify_progress"
+    assert any(b.key == "approve_FF-11" for b in at.button)                     # the dialog is open
+    at.session_state[judges.BOARD_FOCUS_KEY] = "FF-11"
+    at.button(key="approve_FF-11").click()
     at.run()
-    assert at.session_state["deviation_board"]["states"]["FF-8"].status == "approved"
+    assert at.session_state["deviation_board"]["states"]["FF-11"].status == "approved"
 def test_board_without_a_focus_is_unchanged():
     at = AppTest.from_file(BOARD, default_timeout=120)
     at.run()
     demo.load_demo_portfolio(_store(at))
     at.run()
     assert not at.exception and at.selectbox(key="board_project").value == "All"
-    assert not any(b.key == "approve_FF-8" for b in at.button)
+    assert not any(b.key == "approve_FF-11" for b in at.button)
 # --- links ---------------------------------------------------------------------------------------------------------
 def test_welcome_and_footer_link_to_the_page():
     assert 'chrome.PAGE_PATHS["judges"]' in (APP / "Home.py").read_text(encoding="utf-8")
@@ -164,6 +164,6 @@ def test_spanish_page_has_no_english_left():
     texts = [re.sub(r"<[^>]+>", " ", m.value) for m in at.markdown if not m.value.lstrip().startswith("<style")] \
         + [b.label for b in at.button] + [c.value for c in at.caption]
     left = [x for x in texts if i18n_audit.find_untranslated(re.sub(r"[*]", "", x), "es",
-                                                              ignore=("FF", "Fiscal Fantasma", "Kiro", "P03", "FF-8", "Top-3",
+                                                              ignore=("FF", "Fiscal Fantasma", "Kiro", "P03", "FF-11", "Top-3",
                                                                       "CPI", "SPI", "EAC", "BAC", "Flatline"))]
     assert left == [], left

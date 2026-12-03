@@ -448,6 +448,19 @@ _add({
         "TCPI = (BAC - EV) / (BAC - AC): el CPI que debes lograr de ahora en adelante para terminar dentro del "
         "BAC. Mayor que 1.00 exige ser más eficiente que hasta ahora; muy por encima de 1.10 rara vez es "
         "realista."),
+    "help.tcpi_not_achievable": (
+        "AC has reached BAC, so no efficiency can bring the project in within the current budget: the BAC-based "
+        "TCPI (BAC - EV) / (BAC - AC) would be negative or meaningless. The EAC-based TCPI next to it is shown instead.",
+        "El AC ya alcanzó al BAC, así que ninguna eficiencia permite terminar dentro del presupuesto actual: el "
+        "TCPI basado en BAC (BAC - EV) / (BAC - AC) sería negativo o sin sentido. Se muestra al lado el TCPI "
+        "basado en EAC."),
+    "help.tcpi_eac": (
+        "TCPI (EAC) = (BAC - EV) / (EAC - AC): the CPI the remaining work must reach to finish at the "
+        "estimate at completion (EAC) instead of the BAC. Compare it with the current CPI.",
+        "TCPI (EAC) = (BAC - EV) / (EAC - AC): el CPI que debe lograr el trabajo restante para terminar en el "
+        "estimado al cierre (EAC) en lugar del BAC. Compáralo con el CPI actual."),
+    "ev.tcpi_not_achievable": ("Not achievable within BAC", "No alcanzable dentro del BAC"),
+    "ev.tcpi_eac_label": ("TCPI (EAC)", "TCPI (EAC)"),
     "help.bac_original": (
         "BAC original = the WBS budget total before any change order.",
         "BAC original = el total del presupuesto WBS antes de cualquier orden de cambio."),
@@ -593,8 +606,8 @@ _add({
 })
 _add({
     "ev.photo_evidence": (
-        "Photo evidence: reported {reported}, visible in the photo {visible}. The diagnosis cites this gap.",
-        "Evidencia fotográfica: reportado {reported}, visible en la foto {visible}. El diagnóstico cita esta brecha."),
+        "Photo evidence, package {code}: reported {reported}, visible in the photo {visible}. The diagnosis cites this gap.",
+        "Evidencia fotográfica, paquete {code}: reportado {reported}, visible en la foto {visible}. El diagnóstico cita esta brecha."),
 })
 # --- Page 5: progress report ------------------------------------------------------------------------------
 _add({
@@ -762,11 +775,11 @@ _add({
         "Actual is {gap} pts behind plan (Watch from {limit} pts).",
         "El real va {gap} pts por debajo del plan (Vigilar desde {limit} pts)."),
     "alert.reason_index_critical": (
-        "CPI {cpi} or SPI {spi} is below {limit} (Critical).",
-        "CPI {cpi} o SPI {spi} está por debajo de {limit} (Crítico)."),
+        "{metric} {value} is below {limit} (Critical).",
+        "{metric} {value} está por debajo de {limit} (Crítico)."),
     "alert.reason_index_watch": (
-        "CPI {cpi} or SPI {spi} is below {limit} (Watch).",
-        "CPI {cpi} o SPI {spi} está por debajo de {limit} (Vigilar)."),
+        "{metric} {value} is below {limit} (Watch).",
+        "{metric} {value} está por debajo de {limit} (Vigilar)."),
     "alert.reason_eac_critical": (
         "EAC is {ratio}x BAC, above the {limit}x limit.",
         "El EAC es {ratio}x el BAC, por encima del límite de {limit}x."),
@@ -1085,9 +1098,13 @@ _add({
     "guide.tcpi.formula": ("TCPI = (BAC - EV) / (BAC - AC)", "TCPI = (BAC - EV) / (BAC - AC)"),
     "guide.tcpi.read": (
         "Above 1.00 the team must do better than it has so far. A value far above the current CPI is a sign "
-        "that the budget is unlikely to hold.",
+        "that the budget is unlikely to hold. When AC is equal to or above BAC the BAC-based TCPI is negative "
+        "or meaningless, so the app shows \"Not achievable within BAC\" and the EAC-based TCPI = (BAC - EV) / "
+        "(EAC - AC): the efficiency needed to finish at the EAC.",
         "Sobre 1.00 el equipo debe rendir más que hasta ahora. Un valor muy superior al CPI actual indica "
-        "que el presupuesto difícilmente se sostendrá."),
+        "que el presupuesto difícilmente se sostendrá. Cuando el AC es igual o mayor que el BAC, el TCPI "
+        "basado en BAC es negativo o sin sentido, así que la app muestra \"No alcanzable dentro del BAC\" y "
+        "el TCPI basado en EAC = (BAC - EV) / (EAC - AC): la eficiencia necesaria para terminar en el EAC."),
     "guide.tcpi.example": (
         "TCPI = ({bac} - {ev}) / ({bac} - {ac}) = {tcpi}, compared with a current CPI of {cpi}.",
         "TCPI = ({bac} - {ev}) / ({bac} - {ac}) = {tcpi}, frente a un CPI actual de {cpi}."),
@@ -1203,6 +1220,11 @@ _add({
     "fact.photo_reported": ("Reported progress (photo check)", "Avance reportado (revisión de foto)"),
     "fact.photo_visible": ("Visible progress in the photo", "Avance visible en la foto"),
     "fact.photo_gap": ("Gap between reported and visible", "Brecha entre lo reportado y lo visible"),
+    "fact.photo_evidence": (
+        "- Photo evidence, package {code} only: reported {reported}, visible in the photo (AI estimate) {visible}, "
+        "gap {gap} percentage points",
+        "- Evidencia fotográfica, solo del paquete {code}: reportado {reported}, visible en la foto (estimación de IA) "
+        "{visible}, brecha {gap} puntos porcentuales"),
     "fact.driver": ("Main variance driver: package", "Paquete que más explica la variación:"),
     "fact.top_packages": ("Packages with the largest cost variance", "Paquetes con mayor variación de costo"),
     "fact.complete": ("complete", "de avance"),
@@ -1647,6 +1669,15 @@ _add({
                        "{id} {name}: estado {state}. CPI {cpi}, SPI {spi}, EAC {eac} frente a BAC {bac}. Alerta: {alert}, brecha {gap} puntos."),
     "chat.t_why": ("{id} is {state}: CPI {cpi}, SPI {spi}, EAC {eac} against BAC {bac}. {reasons}",
                    "{id} está en {state}: CPI {cpi}, SPI {spi}, EAC {eac} frente a BAC {bac}. {reasons}"),
+    "chat.t_action": ("{id} ({state}) recommended action: {action}",
+                      "{id} ({state}) acción recomendada: {action}"),
+    "chat.t_no_action": ("No corrective action is needed now; keep the current control cadence.",
+                         "No hace falta una acción correctiva ahora; mantén el ritmo de control actual."),
+    "chat.t_no_action_any": ("No project has a recommended action right now.",
+                             "Ningún proyecto tiene una acción recomendada ahora."),
+    "chat.f_action": ("Recommended action: {action}", "Acción recomendada: {action}"),
+    "chat.f_photo": ("Photo discrepancy in package {code}: reported {reported}%, AI-visible {visible}%, gap {gap} points.",
+                     "Discrepancia de foto en el paquete {code}: reportado {reported}%, visible según la IA {visible}%, brecha {gap} puntos."),
     "chat.t_no_reasons": ("No alert reasons fired for this project.", "Ninguna razón de alerta se activó para este proyecto."),
     "chat.t_tickets": ("Open tickets: {tickets}.", "Tickets abiertos: {tickets}."),
     "chat.t_state_list": ("{state} ({n}): {items}.", "{state} ({n}): {items}."),

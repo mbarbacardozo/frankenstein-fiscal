@@ -112,7 +112,8 @@ def _is_valid_entry(data: Any, key: str, language: str, context: dict, store=Non
     if not isinstance(entry, dict) or db.entries_missing_provenance(entry):
         return False
     text = entry.get("text")
-    if not (isinstance(text, str) and text.strip() and diagnosis.validate_numbers(text, context)):
+    if not (isinstance(text, str) and text.strip() and diagnosis.validate_numbers(text, context)
+            and diagnosis.validate_photo_package(text, context)):
         return False
     return project is None or not audit_problems(text, language, store, project)
 def _demo_projects(store) -> list:

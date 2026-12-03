@@ -50,9 +50,8 @@ def _go(step: judges.Step) -> None:
     st.switch_page(chrome.PAGE_PATHS[step.page_key])
 def _values(step: judges.Step) -> dict[str, str]:
     """Placeholders of a step text; the package and the ticket come from the data when the demo is loaded."""
-    values = {"project": PROJECT, "code": "", "ticket": ""}
+    values = {"project": PROJECT, "code": judges.display_package(store), "ticket": ""}
     if ux.portfolio_status(db.list_projects(store)).demo:
-        values["code"] = judges.flagged_package(store) or ""
         values["ticket"] = judges.verify_ticket(store) or ""
     return values
 def _page() -> None:

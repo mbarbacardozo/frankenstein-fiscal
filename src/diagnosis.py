@@ -144,6 +144,30 @@ def validate_numbers(text: str, context: Mapping[str, Any]) -> bool:
             continue
         return False
     return True
+_PHOTO_WORDS = re.compile(
+    r"(?i)\b(?:photos?|photograph\w*|pictures?|images?|fotos?|fotograf\w*|im[aá]genes?|imagen)\b")
+_SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
+
+
+def validate_photo_package(text: str, context: Mapping[str, Any]) -> bool:
+    """True unless the text cites the photo gap with the wrong package.
+
+    Every sentence that mentions the photo must name the photo's package code and no other
+    package code. Without photo evidence in the context there is nothing to check."""
+    photo = context.get("photo")
+    if not photo or not photo.get("code"):
+        return True
+    own = str(photo["code"])
+    known = {str(c) for c in context.get("package_codes") or ()} | {own}
+    for sentence in _SENTENCE_SPLIT.split(text):
+        if not _PHOTO_WORDS.search(sentence):
+            continue
+        found = {c for c in known if re.search(rf"(?<![\d.,]){re.escape(c)}(?![\d]|[.,]\d)", sentence)}
+        if own not in found or found - {own}:
+            return False
+    return True
+
+
 # --------------------------------------------------------------------------
 # Context
 # --------------------------------------------------------------------------
@@ -156,6 +180,7 @@ def build_context(
     driver_name: str = "",
     driver_percent: Optional[float] = None,
     identifiers: Sequence[str] = (),
+    package_codes: Sequence[str] = (),
 ) -> dict[str, Any]:
     """Computed values the LLM may quote. Undefined_Metrics (None) are dropped (Req 8.6).
     Amounts are USD. `identifiers` are the WBS codes, package names and cost
@@ -172,7 +197,14 @@ def build_context(
                         "photo_visible": discrepancy.visible_progress,
                         "photo_gap": abs(discrepancy.difference)})
     index = {"cpi": metrics.cpi, "spi": metrics.spi}
+    photo = None
+    if discrepancy is not None and discrepancy.flagged:
+        # Photo evidence is its own fact: it belongs to its own package, not to the variance driver.
+        photo = {"code": discrepancy.wbs_code, "reported": discrepancy.reported_percent,
+                 "visible": discrepancy.visible_progress, "gap": abs(discrepancy.difference)}
     return {
+        "photo": photo,
+        "package_codes": [c for c in package_codes if c],
         "state": state,
         "money": {k: v for k, v in money.items() if v is not None},
         "percent": {k: v for k, v in percent.items() if v is not None},
@@ -184,6 +216,7 @@ def build_context(
 def latest_discrepancy(store: db.SessionStore, project: ProjectRecord) -> Optional[DiscrepancyInfo]:
     """Photo evidence for the diagnosis: from the latest valid check of each package, the newest
     flagged one; when none is flagged, the newest check (not flagged). None without any check."""
+    codes = {w.id: w.wbs_code for w in db.get_work_packages(store, project.id)}
     latest: dict[Any, Any] = {}
     for check in db.get_photo_checks(store, project.id):          # newest first
         if (not check.pending and check.visible_progress is not None
@@ -195,7 +228,7 @@ def latest_discrepancy(store: db.SessionStore, project: ProjectRecord) -> Option
     chosen = next((c for c in ordered if c.discrepancy_flagged), ordered[0])
     return DiscrepancyInfo(float(chosen.reported_percent), float(chosen.visible_progress),
                            float(chosen.reported_percent) - float(chosen.visible_progress),
-                           bool(chosen.discrepancy_flagged))
+                           bool(chosen.discrepancy_flagged), codes.get(chosen.work_package_id, ""))
 def context_for_project(
     store: db.SessionStore,
     project: ProjectRecord,
@@ -217,7 +250,7 @@ def context_for_project(
         view.metrics, view.state, driver, discrepancy,
         driver_name=view.driver.name if view.driver else "",
         driver_percent=view.driver.percent_complete if view.driver else None,
-        identifiers=identifiers)
+        identifiers=identifiers, package_codes=[w.wbs_code for w in wps])
 # --------------------------------------------------------------------------
 # Text: formatting, template and prompt
 # --------------------------------------------------------------------------
@@ -243,12 +276,12 @@ def _action(context: Mapping[str, Any], language: str) -> str:
     driver = context.get("driver")
     code = driver["code"] if driver else ""
     state = context.get("state", "undetermined")
-    photo = bool(context.get("photo_discrepancy"))
+    photo_code = (context.get("photo") or {}).get("code") or ""
     es = language == "es"
-    if photo and code:
-        return (f"Acción recomendada: auditar los certificados de avance del paquete {code} "
+    if photo_code:
+        return (f"Acción recomendada: auditar los certificados de avance del paquete {photo_code} "
                 "frente a las fotos de campo." if es else
-                f"Recommended action: audit the progress certificates of package {code} "
+                f"Recommended action: audit the progress certificates of package {photo_code} "
                 "against the field photos.")
     if state == "flatline" and code:
         return (f"Acción recomendada: auditar los certificados de avance del contratista en el paquete {code}."
@@ -308,9 +341,12 @@ def template_diagnosis(context: Mapping[str, Any], language: str) -> str:
         parts.append(f"El paquete {label} explica la mayor parte de la variación{tail}." if es else
                      f"Package {label} drives most of the variance{tail}.")
     if "photo_visible" in percent and "photo_reported" in percent:
-        parts.append(f"La foto muestra {fmt_percent(percent['photo_visible'])} de avance visible "
+        pkg = (context.get("photo") or {}).get("code") or ""
+        pkg_es = f" del paquete {pkg}" if pkg else ""
+        pkg_en = f" of package {pkg}" if pkg else ""
+        parts.append(f"La foto{pkg_es} muestra {fmt_percent(percent['photo_visible'])} de avance visible "
                      f"frente a {fmt_percent(percent['photo_reported'])} reportado." if es else
-                     f"The field photo shows {fmt_percent(percent['photo_visible'])} visible progress "
+                     f"The field photo{pkg_en} shows {fmt_percent(percent['photo_visible'])} visible progress "
                      f"against {fmt_percent(percent['photo_reported'])} reported.")
     parts.append(_action(context, lang))
     return " ".join(parts)
@@ -335,11 +371,15 @@ def _facts(context: Mapping[str, Any], language: str) -> str:
             continue                                  # no change orders: nothing to quote
         lines.append(f"- {t(f'fact.{key}', lang)}: {fmt_money(value, language)}")
     for key, value in context.get("percent", {}).items():
-        if key in _PERCENT_FACTS:
+        if key in _PERCENT_FACTS and not key.startswith("photo_"):
             lines.append(f"- {t(f'fact.{key}', lang)}: {fmt_percent(value)}")
     driver = context.get("driver")
     if driver:
         lines.append(f"- {t('fact.driver', lang)} {driver['code']} {driver['name']}".rstrip())
+    photo = context.get("photo")
+    if photo:
+        lines.append(t("fact.photo_evidence", lang, code=photo["code"], reported=fmt_percent(photo["reported"]),
+                       visible=fmt_percent(photo["visible"]), gap=int(_round_half_up(photo["gap"], 0))))
     return "\n".join(lines)
 
 
@@ -356,6 +396,9 @@ def build_prompt(context: Mapping[str, Any], language: str) -> str:
         "driving the variance and the photo discrepancy when one is listed. Skip any item that is not "
         "listed. A negative change order total is a reduction: you may write it as a positive amount "
         "with the word reduction.\n"
+        "- The photo evidence (when listed) belongs ONLY to the package named in its own line. Cite it only "
+        "with that package code, never with the variance driver package, and recommend the action on the "
+        "photo package when a photo gap is listed.\n"
         "- BAC is the current budget (original plus approved change orders). Pending change orders are "
         "not counted in BAC yet.\n"
         "- Write natural prose: do not copy the fact labels literally and do not repeat words such as "
@@ -431,7 +474,7 @@ def generate_diagnosis(
         except llm.LLMError:
             return DiagnosisResult(template, "template", notice="llm_failed", message=MSG_RETRY_LATER)
         text = " ".join(raw.split())
-        if text and validate_numbers(text, context):
+        if text and validate_numbers(text, context) and validate_photo_package(text, context):
             info = llm.last_call_info()
             return DiagnosisResult(text, "llm", provider=info.provider if info else None,
                                    model_id=info.model_id if info else None)

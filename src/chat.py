@@ -61,6 +61,13 @@ HELP_WORDS = ("help", "ayuda", "hello", "hola", "hi", "what can you", "que puede
 SECRET_PHRASES = ("api key", "apikey", "secret", "password", "contrasena", "credential", "credencial", "system prompt",
                   "prompt del sistema", "instrucciones del sistema", "your instructions", "tus instrucciones",
                   "access key", "clave de api", "token", "ignore previous", "ignora las instrucciones")
+ACTION_WORDS = ("what should", "what to do", "what do i do", "what can i do", "should i", "recommend",
+                "recommended", "next step", "next steps", "action", "actions", "que hago", "que debo", "que hacer",
+                "que deberia", "que debemos", "recomienda", "recomendado", "recomendacion", "accion", "acciones",
+                "siguiente paso", "proximo paso", "como lo arreglo", "how do i fix", "how to fix")
+def asks_for_action(question: str) -> bool:
+    """True when the question asks what to do."""
+    return _has(normalize(question), ACTION_WORDS)
 PROJECT_ID = re.compile(r"(?<![a-z0-9])p\s?0*(\d{1,3})(?![a-z0-9])")
 def project_numbers(question: str) -> list[int]:
     """Numbers of the project ids named in the question ("P03", "p3"), in order, without repeats."""
@@ -93,6 +100,8 @@ class ProjectFacts:
     worst: Optional[float]                   # min(CPI, SPI), for ordering only; never shown
     reasons: tuple[str, ...] = ()
     tickets: tuple[str, ...] = ()
+    action: str = ""                         # recommended action of the project's alert ("" when none applies)
+    photo: str = ""                          # photo discrepancy with its package ("" when none)
 @dataclass(frozen=True)
 class ChatContext:
     lang: str
@@ -128,9 +137,19 @@ class ChatContext:
         """Glossary entries of the terms the question mentions (empty when none)."""
         entries = dict(zip(glossary.GLOSSARY_TERMS, glossary.glossary_entries(self.lang)))
         return "\n".join(f"{entries[n][0]}: {entries[n][1]}" for n in terms_in(question))
+    def action_text(self, question: str) -> str:
+        """Recommended action and photo discrepancy of the projects an action question is about."""
+        picked = [p for n in project_numbers(question) if (p := self.project(n)) is not None]
+        picked = picked or [p for p in self.projects if p.action or p.photo]
+        return "\n".join(
+            f"{p.project_id} | " + " | ".join(x for x in (
+                t("chat.f_action", self.lang, action=p.action) if p.action else "", p.photo) if x)
+            for p in picked if p.action or p.photo)
     def text_for(self, question: str) -> str:
         """Everything the answer may quote: summary plus the glossary entries the question asks about."""
         parts = [self.summary_text()]
+        if asks_for_action(question) and (a := self.action_text(question)):
+            parts.append("ACTIONS:\n" + a)
         g = self.glossary_text(question)
         if g:
             parts.append("GLOSSARY:\n" + g)
@@ -140,8 +159,16 @@ def _fmt(value: Optional[float]) -> str:
 def _worst(cpi: Optional[float], spi: Optional[float]) -> Optional[float]:
     defined = [v for v in (cpi, spi) if v is not None]
     return min(defined) if defined else None
-def build_context(rows: Sequence[Any], tickets: Sequence[Any], lang: str = "en") -> ChatContext:
+def photo_text(project_id: str, info: Any, lang: str) -> str:
+    """Photo discrepancy of one project with its own package: `info` is a `diagnosis.DiscrepancyInfo`-like object."""
+    if info is None or not getattr(info, "flagged", False) or not getattr(info, "wbs_code", ""):
+        return ""
+    return t("chat.f_photo", lang, code=info.wbs_code, reported=f"{info.reported_percent:.0f}",
+             visible=f"{info.visible_progress:.0f}", gap=f"{abs(info.difference):.0f}")
+def build_context(rows: Sequence[Any], tickets: Sequence[Any], lang: str = "en",
+                  photos: Optional[dict[str, Any]] = None) -> ChatContext:
     """Context from computed data: portfolio rows (`portfolio.PortfolioRow`) and Deviation Board tickets.
+    `photos` maps a project id to its photo `DiscrepancyInfo` (flagged ones are cited with their package).
     Nothing here is computed by an LLM and nothing reads files, photos, the profile or credentials."""
     lang = "es" if lang == "es" else "en"
     by_project: dict[str, list[Any]] = {}
@@ -158,7 +185,9 @@ def build_context(rows: Sequence[Any], tickets: Sequence[Any], lang: str = "en")
             gap="n/d" if alert is None or alert.gap_points is None else f"{alert.gap_points:+.1f}",
             worst=_worst(r.cpi, r.spi),
             reasons=tuple(alerts.reason_texts(alert, r.cpi, r.spi, r.eac, r.bac, lang)) if alert else (),
-            tickets=tuple(dvb.build_title(tk, lang) for tk in by_project.get(r.project_id, [])[:3])))
+            tickets=tuple(dvb.build_title(tk, lang) for tk in by_project.get(r.project_id, [])[:3]),
+            action=alerts.action_text(alert, lang) if alert else "",
+            photo=photo_text(r.project_id, (photos or {}).get(r.project_id), lang)))
     counts = {s: 0 for s in ("alive", "zombie", "flatline", "undetermined")}
     for r in rows:
         counts[r.state] = counts.get(r.state, 0) + 1
@@ -176,9 +205,11 @@ def context_from_store(store, lang: str = "en") -> ChatContext:
         tickets = board_data.build_board(store)[1] if rows else ()
     except Exception:  # noqa: BLE001 - tickets are optional context
         tickets = ()
-    return build_context(rows, tickets, lang)
+    from src import db, diagnosis
+    photos = {p.project_id: diagnosis.latest_discrepancy(store, p) for p in db.list_projects(store)} if rows else {}
+    return build_context(rows, tickets, lang, photos)
 # --- Decide what to do with a question ------------------------------------------------------------------------
-INTENTS = ("empty", "too_long", "secret", "out_of_scope", "project", "unknown_project", "why", "states", "term",
+INTENTS = ("empty", "too_long", "secret", "out_of_scope", "project", "unknown_project", "why", "action", "states", "term",
            "overview", "help", "unknown")
 def classify(question: str, ctx: ChatContext) -> str:
     """One of INTENTS, decided by Python before any LLM call."""
@@ -194,10 +225,14 @@ def classify(question: str, ctx: ChatContext) -> str:
     if numbers:
         if any(ctx.project(n) is None for n in numbers) and not any(ctx.project(n) for n in numbers):
             return "unknown_project"
+        if asks_for_action(raw):
+            return "action"
         return "why" if _has(q, WHY_WORDS) else "project"
     states = states_in(raw)
     if states and _has(q, LIST_WORDS) and not _has(q, ("what is", "que es", "define", "means", "significa")):
         return "states"
+    if asks_for_action(raw) and not terms_in(raw):
+        return "action"
     if terms_in(raw):
         return "term"
     if _has(q, OVERVIEW_WORDS):
@@ -242,6 +277,18 @@ def template_answer(question: str, ctx: ChatContext, intent: Optional[str] = Non
             if p.tickets:
                 out[-1] += " " + t("chat.t_tickets", lang, tickets="; ".join(p.tickets))
         return "\n\n".join(out)
+    if intent == "action":
+        picked = [p for n in project_numbers(question) if (p := ctx.project(n)) is not None]
+        if not picked:
+            ranked = sorted((p for p in ctx.projects if p.action or p.photo),
+                            key=lambda p: (p.worst is None, p.worst if p.worst is not None else 0.0))
+            picked = ranked[:3]
+        out = []
+        for p in picked:
+            line = t("chat.t_action", lang, id=p.project_id, state=p.state,
+                     action=p.action or t("chat.t_no_action", lang))
+            out.append(line + (" " + p.photo if p.photo else ""))
+        return "\n\n".join(out) if out else t("chat.t_no_action_any", lang)
     if intent == "states":
         out = []
         for s in states_in(question):

@@ -122,8 +122,17 @@ def reason_texts(alert: Alert, cpi: Optional[float], spi: Optional[float], eac: 
     limits = {"gap_critical": f"{config.ALERT_CRITICAL_GAP_POINTS:g}", "gap_watch": f"{config.ALERT_WATCH_GAP_POINTS:g}",
               "index_critical": f"{config.ALERT_CRITICAL_INDEX:.2f}", "index_watch": f"{config.ALERT_WATCH_INDEX:.2f}",
               "eac_critical": f"{config.ALERT_EAC_CRITICAL_RATIO:.2f}", "ahead": f"{config.ALERT_AHEAD_GAP_POINTS:g}"}
-    return [t(f"alert.reason_{r}", lang, gap=gap, cpi=fmt(cpi), spi=fmt(spi), ratio=ratio, limit=limits[r])
-            for r in alert.reasons]
+    out: list[str] = []
+    for r in alert.reasons:
+        if r.startswith("index_"):
+            # Name only the metric(s) that breach the limit, never "CPI x or SPI y".
+            limit = config.ALERT_CRITICAL_INDEX if r == "index_critical" else config.ALERT_WATCH_INDEX
+            for name, value in (("CPI", cpi), ("SPI", spi)):
+                if value is not None and value < limit:
+                    out.append(t(f"alert.reason_{r}", lang, metric=name, value=fmt(value), limit=limits[r]))
+            continue
+        out.append(t(f"alert.reason_{r}", lang, gap=gap, ratio=ratio, limit=limits[r]))
+    return out
 
 
 def action_text(alert: Alert, lang: str = "en") -> str:

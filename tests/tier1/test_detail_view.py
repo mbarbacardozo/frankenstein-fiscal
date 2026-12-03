@@ -173,3 +173,13 @@ def test_regenerate_makes_one_live_call_for_a_demo_project(monkeypatch):
     assert not at.exception
     assert calls == [1]
     assert any("Fresh text" in m.value for m in at.markdown)
+def test_demo_package_pv_sums_to_project_pv():
+    """Every demo project: sum(package PV) == project PV within 0.01 USD, and states are unchanged."""
+    from src import db, demo, portfolio
+    store, _ = db.get_store("pv-sum-check")
+    demo.load_demo_portfolio(store)
+    for p in db.list_projects(store):
+        m = portfolio.metrics_for_project(store, p)
+        assert sum(x.pv for x in m.packages) == pytest.approx(m.pv, abs=0.01), p.project_id
+        assert sum(x.ev for x in m.packages) == pytest.approx(m.ev, abs=0.01)
+        assert sum(x.ac for x in m.packages) == pytest.approx(m.ac, abs=0.01)

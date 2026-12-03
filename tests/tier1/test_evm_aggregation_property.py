@@ -26,3 +26,12 @@ def test_ev_equals_bac_when_all_packages_complete(scenario):
     m = compute_project_metrics(done, items, third, orders, [], status_date, dist)
     assert m.ev == pytest.approx(sum(p.ev for p in m.packages))
     assert m.ev == pytest.approx(m.bac)
+# Feature: package PV aggregation
+@given(evm_scenario())
+def test_package_sums_equal_project_values(scenario):
+    """Sum of package PV, EV and AC equals the project value (within 0.01 USD)."""
+    m = compute_project_metrics(*scenario)
+    if m.packages:
+        assert sum(p.pv for p in m.packages) == pytest.approx(m.pv, abs=0.01)
+        assert sum(p.ev for p in m.packages) == pytest.approx(m.ev, abs=0.01)
+        assert sum(p.ac for p in m.packages) == pytest.approx(m.ac, abs=0.01)

@@ -109,6 +109,7 @@ class PackageMetrics:
     etc: Optional[float] = None
     vac: Optional[float] = None
     tcpi: Optional[float] = None
+    tcpi_eac: Optional[float] = None   # (BAC - EV) / (EAC - AC)
 
 
 @dataclass
@@ -127,6 +128,7 @@ class ProjectMetrics:
     etc: Optional[float] = None
     vac: Optional[float] = None
     tcpi: Optional[float] = None
+    tcpi_eac: Optional[float] = None   # (BAC - EV) / (EAC - AC)
     packages: list[PackageMetrics] = field(default_factory=list)
     bac_original: float = 0.0
     approved_total: float = 0.0     # may be negative
@@ -156,6 +158,7 @@ class DiscrepancyInfo:
     visible_progress: float
     difference: float
     flagged: bool
+    wbs_code: str = ""          # package the photo belongs to
 @dataclass
 class PhotoCheckRecord:
     """A stored photo check: linked to a Progress_Report, or to a Work_Package directly

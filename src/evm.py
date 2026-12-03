@@ -5,6 +5,7 @@ naming the offending field; zero denominators never raise.
 """
 from __future__ import annotations
 
+import dataclasses
 from dataclasses import dataclass
 from datetime import date
 from typing import Mapping, Optional, Sequence
@@ -83,6 +84,18 @@ def _ratios(
     return cpi, spi, eac, etc, vac, tcpi
 
 
+def tcpi_eac(bac: float, ev: float, ac: float, eac: Optional[float]) -> Optional[float]:
+    """EAC-based TCPI = (BAC - EV) / (EAC - AC); None when EAC is undefined or EAC equals AC."""
+    if eac is None or eac == ac:
+        return None
+    return (bac - ev) / (eac - ac)
+
+
+def within_bac_achievable(bac: float, ac: float) -> bool:
+    """False once AC has reached BAC: the BAC-based TCPI is then negative or meaningless."""
+    return ac < bac
+
+
 def latest_snapshot_on_or_before(
     snapshots: Sequence[SnapshotInput], code: str, on: date
 ) -> Optional[SnapshotInput]:
@@ -122,7 +135,7 @@ def _package_metrics(
     cpi, spi, eac, etc, vac, tcpi = _ratios(bac, pv, ev, ac)
     return PackageMetrics(
         code=package.code, bac=bac, pv=pv, ev=ev, ac=ac, cv=ev - ac, sv=ev - pv,
-        cpi=cpi, spi=spi, eac=eac, etc=etc, vac=vac, tcpi=tcpi,
+        cpi=cpi, spi=spi, eac=eac, etc=etc, vac=vac, tcpi=tcpi, tcpi_eac=tcpi_eac(bac, ev, ac, eac),
     )
 
 
@@ -167,6 +180,27 @@ def _matched_totals(
     return totals, unmatched
 
 
+def _allocate_unassigned_pv(
+    metrics: list[PackageMetrics], packages: Sequence[WorkPackageInput], extra_pv: float
+) -> list[PackageMetrics]:
+    """Spread the project PV that no package owns over the packages, so package PV sums to project PV.
+
+    `extra_pv` is the Unmatched PV plus approved Change_Orders without a known package. It is
+    shared pro rata to the package budget (equally when all budgets are 0). EV and AC are untouched.
+    """
+    if not metrics or extra_pv == 0:
+        return metrics
+    total_budget = sum(p.budget for p in packages)
+    n = len(metrics)
+    out = []
+    for m, p in zip(metrics, packages):
+        share = p.budget / total_budget if total_budget > 0 else 1 / n
+        pv = m.pv + extra_pv * share
+        spi = m.ev / pv if pv != 0 else None
+        out.append(dataclasses.replace(m, pv=pv, sv=m.ev - pv, spi=spi))
+    return out
+
+
 def compute_project_metrics(
     packages: list[WorkPackageInput],
     cost_items: list[CostItemInput],
@@ -196,6 +230,10 @@ def compute_project_metrics(
         unmatched_total, project_dates, change_orders, dist,
     )
     pv = breakdown.total
+    known = {p.code for p in packages}
+    unassigned_co = sum(c.amount for c in change_orders if c.status == "approved"
+                        and c.date <= status_date and c.wbs_code not in known)
+    pkg_metrics = _allocate_unassigned_pv(pkg_metrics, packages, breakdown.unmatched + unassigned_co)
     ev = sum(m.ev for m in pkg_metrics)
     ac = sum(m.ac for m in pkg_metrics)
     cpi, spi, eac, etc, vac, tcpi = _ratios(bac, pv, ev, ac)
@@ -203,7 +241,7 @@ def compute_project_metrics(
         bac=bac, pv=pv, ev=ev, ac=ac,
         ac_matched=ac, ac_unmatched=0.0,
         cv=ev - ac, sv=ev - pv,
-        cpi=cpi, spi=spi, eac=eac, etc=etc, vac=vac, tcpi=tcpi,
+        cpi=cpi, spi=spi, eac=eac, etc=etc, vac=vac, tcpi=tcpi, tcpi_eac=tcpi_eac(bac, ev, ac, eac),
         packages=pkg_metrics,
         bac_original=bac_original,
         approved_total=_approved_sum(change_orders, status_date),

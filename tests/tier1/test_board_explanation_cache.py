@@ -63,7 +63,7 @@ def test_it_writes_one_valid_entry_per_ticket_and_language(tmp_path, rows):
     fake = Fake()
     path = run(tmp_path, fake, languages=("en",))
     data = json.loads(path.read_text(encoding="utf-8"))
-    assert fake.calls == len(rows) == 67
+    assert fake.calls == len(rows) == 64
     assert db.entries_missing_provenance(data) == []
     for ticket, ev, action in rows:
         entry = data[dvb.cache_key(ticket)]["en"]
@@ -96,7 +96,7 @@ def test_force_regenerates_everything(tmp_path):
     run(tmp_path, Fake(), languages=("en",))
     fake = Fake()
     run(tmp_path, fake, languages=("en",), force=True)
-    assert fake.calls == 67
+    assert fake.calls == 64
 
 
 def test_a_quota_error_stops_cleanly_and_keeps_the_progress(tmp_path):
@@ -107,7 +107,7 @@ def test_a_quota_error_stops_cleanly_and_keeps_the_progress(tmp_path):
     assert sum(len(v) for v in data.values()) == 3
     fake = Fake()
     run(tmp_path, fake, languages=("en",))                                  # the next run only does the rest
-    assert fake.calls == 64
+    assert fake.calls == 61
 
 
 def test_a_text_with_a_number_that_is_not_in_the_evidence_is_never_cached(tmp_path):

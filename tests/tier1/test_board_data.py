@@ -21,12 +21,12 @@ def demo_board():
     db.close_store("board-data-module")
 
 
-def test_the_demo_gives_57_package_tickets_and_10_match_tickets(demo_board):
+def test_the_demo_gives_54_package_tickets_and_10_match_tickets(demo_board):
     _, _, tickets = demo_board
-    assert sum(t.kind == "package" for t in tickets) == 57
+    assert sum(t.kind == "package" for t in tickets) == 54
     assert sum(t.kind == "match" for t in tickets) == 10                # one per project, not 289
-    assert len(tickets) == 67
-    assert [t.ticket_id for t in tickets] == [f"FF-{n}" for n in range(1, 68)]
+    assert len(tickets) == 64
+    assert [t.ticket_id for t in tickets] == [f"FF-{n}" for n in range(1, 65)]
 
 
 def test_the_demo_gives_the_same_tickets_and_ids_on_every_load(demo_board):
