@@ -93,31 +93,31 @@ def card_keys(at: AppTest, scope: str) -> list[str]:
     return [b.key for b in at.button if b.key and b.key.startswith(f"details_{scope}_")]
 def test_each_column_shows_at_most_eight_cards_most_severe_first_and_keeps_the_count():
     at = board()
-    assert [m.value for m in at.metric][:1] == ["64"]
+    assert [m.value for m in at.metric][:1] == ["56"]
     keys = card_keys(at, "detected")
     assert len(keys) == 8
     states = at.session_state["deviation_board"]["states"]
     order = [states[k.rsplit("_", 1)[1]].ticket.severity for k in keys]
     sev = ("critical", "watch", "verify", "match")
     assert order == sorted(order, key=sev.index)
-    assert any(c.value == "Showing 8 of 64, most severe first" for c in at.caption)
+    assert any(c.value == "Showing 8 of 56, most severe first" for c in at.caption)
     more = next(b for b in at.button if b.key == "more_detected")
-    assert more.label == "Show more (56)"
+    assert more.label == "Show more (48)"
     more.click()
     at.run()
     assert len(card_keys(at, "detected")) == 16
-    assert [m.value for m in at.metric][:1] == ["64"]
+    assert [m.value for m in at.metric][:1] == ["56"]
 def test_details_open_in_a_dialog_with_evidence_source_and_decision_buttons():
     at = board()
     next(b for b in at.button if b.key == "analyse_all").click()
     at.run()
-    while not any(b.key == "details_ready_FF-11" for b in at.button):     # beyond the 8 most severe cards
+    while not any(b.key == "details_ready_FF-10" for b in at.button):     # beyond the 8 most severe cards
         next(b for b in at.button if b.key == "more_ready").click()
         at.run()
-    next(b for b in at.button if b.key == "details_ready_FF-11").click()
+    next(b for b in at.button if b.key == "details_ready_FF-10").click()
     at.run()
     assert not at.exception
-    assert any(b.key == "approve_FF-11" for b in at.button) and any(b.key == "reject_FF-11" for b in at.button)
+    assert any(b.key == "approve_FF-10" for b in at.button) and any(b.key == "reject_FF-10" for b in at.button)
     assert any("Proposed action" in m.value for m in at.markdown)
     assert any(c.value.startswith("Source: AI (cached)") for c in at.caption)
     source = (APP / "pages" / "9_Deviation_Board.py").read_text(encoding="utf-8")

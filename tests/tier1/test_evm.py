@@ -115,13 +115,13 @@ def test_project_metrics_hand_computed():
     assert m.bac == pytest.approx(1300)
     assert m.approved_total == pytest.approx(-200)
     assert m.pending_total == pytest.approx(50)
-    assert m.pv_unmatched == pytest.approx(100)
-    assert m.pv == pytest.approx(500 + 250 + 100 - 200)
+    assert m.pv_unmatched == 0.0               # PV comes from package budgets, not cost items
+    assert m.pv == pytest.approx(500 + 250 - 200)
     assert m.ev == pytest.approx(320 + 250)
     assert m.ac == pytest.approx(700)          # latest snapshot on or before the Status_Date
-    assert (m.cv, m.sv) == pytest.approx((570 - 700, 570 - 650))
+    assert (m.cv, m.sv) == pytest.approx((570 - 700, 570 - 550))
     assert m.cpi == pytest.approx(570 / 700)
-    assert m.spi == pytest.approx(570 / 650)
+    assert m.spi == pytest.approx(570 / 550)
     assert m.eac == pytest.approx(1300 * 700 / 570)
     assert m.etc == pytest.approx(m.eac - 700)
     assert m.vac == pytest.approx(1300 - m.eac)
@@ -138,9 +138,9 @@ def test_project_ev_is_sum_of_package_ev():
 def test_project_matches_mapping_overrides_item_code_and_unknown_is_unmatched():
     items = [CostItemInput(100.0, "A", "x"), CostItemInput(200.0, "Z")]
     m = compute_project_metrics(PACKAGES, items, {"x": "B"}, [], [], STATUS, "linear")
-    # 100 matched to B (fraction 0.5) + 200 unmatched (fraction 0.5)
-    assert m.pv == pytest.approx(50 + 100)
-    assert m.pv_unmatched == pytest.approx(100)
+    # PV follows package budgets (1000 and 500, fraction 0.5), whatever the cost items match to
+    assert m.pv == pytest.approx(500 + 250)
+    assert m.pv_unmatched == 0.0
 
 
 def test_project_without_snapshots_has_zero_ac_and_undefined_ratios():

@@ -61,7 +61,7 @@ hand. The full account, including what was hard, is in [docs/kiro-journey.md](do
   - `product.md`: scope, the cut rule and the non-negotiables: synthetic data only, every screen works end to end
   - `structure.md`: logic in `src/`, UI only in `app/`, English by default, colors only in `app/theme.py`
   - `tech.md`: stack, the 1 GB memory limit, one in-memory database per session, the LLM provider and conventions
-- **Tests**: 1345 collected by pytest. Run them with `python -m pytest -q` (no network and no credentials needed).
+- **Tests**: 1348 collected by pytest. Run them with `python -m pytest -q` (no network and no credentials needed).
 <!-- KIRO:END -->
 
 ## Run locally

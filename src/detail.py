@@ -11,7 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Optional
-from src import db, evm, portfolio, pv
+from src import db, evm, portfolio
 from src.progress_series import PlannedPoint
 from src.models import (ChangeOrderRecord, PackageMetrics, ProjectMetrics, ProjectRecord,
                         ProjectState)
@@ -87,25 +87,14 @@ def build_series_data(store: db.SessionStore, project: ProjectRecord) -> SeriesD
     pv_daily: list[tuple[date, float]] = []
     planned_daily: list[PlannedPoint] = []
     if len(weekly) >= 2:
-        known = {p.code for p in packages}
-        totals = {code: 0.0 for code in known}
-        unmatched = 0.0
-        for item in cost_inputs:
-            code = matches.get(item.item_id)
-            if code in known:
-                totals[code] += item.amount
-            else:
-                unmatched += item.amount
-        ranges = {p.code: (p.planned_start, p.planned_finish) for p in packages}
         project_dates = (min(p.planned_start for p in packages), max(p.planned_finish for p in packages))
-        pv_daily = pv.pv_series(weekly[0].date, max(weekly[-1].date, project.status_date),
-                                totals, ranges, unmatched, project_dates, order_inputs)
+        pv_daily = evm.planned_series(packages, order_inputs, weekly[0].date,
+                                      max(weekly[-1].date, project.status_date))
         bac_original = sum(p.budget for p in packages)
         planned_end = max(project_dates[1], weekly[-1].date, project.status_date)
         planned_daily = [
             PlannedPoint(d, v, evm.bac_current(bac_original, order_inputs, d))
-            for d, v in pv.pv_series(project_dates[0], planned_end, totals, ranges, unmatched,
-                                     project_dates, order_inputs)]
+            for d, v in evm.planned_series(packages, order_inputs, project_dates[0], planned_end)]
     return SeriesData(weekly=weekly, pv_daily=pv_daily, orders=orders,
                       change_order_inputs=order_inputs,
                       bac_original=sum(p.budget for p in packages), planned_daily=planned_daily)

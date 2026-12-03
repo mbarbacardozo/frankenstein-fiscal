@@ -1,82 +1,66 @@
 {
-  "P01/1.1": {
-    "en": {
-      "action": "verify_progress",
-      "fingerprint": "22074701d0867f6c80cb6f9b",
-      "model_id": "gemini-3.1-flash-lite",
-      "provider": "gemini",
-      "text": "The project is currently ahead of plan by 23 pts, with package 1.1 showing an SPI 1.30 and a CPI 1.02. Given the EAC USD 983,596 against a BAC of USD 999,887, we must verify reported progress (field inspection) to ensure data integrity. Validating these metrics is essential to confirm that the reported acceleration is genuine and not a result of premature progress booking or misaligned baseline logic."
-    },
-    "es": {
-      "action": "verify_progress",
-      "fingerprint": "22074701d0867f6c80cb6f9b",
-      "model_id": "gemini-3.1-flash-lite",
-      "provider": "gemini",
-      "text": "El adelanto de 23 pts sobre el plan en el paquete 1.1, reflejado en un SPI 1,30 y un CPI 1,02 con un EAC de USD 983.596 frente a un BAC de USD 999.887, requiere validar la integridad de los datos reportados. Es imperativo verificar el avance reportado (inspección en campo) para asegurar que el progreso físico sea real y no un error de medición que distorsione el control del proyecto."
-    }
-  },
   "P01/2.1": {
     "en": {
       "action": "verify_progress",
-      "fingerprint": "391bbbceccf5ccbfa7da0d41",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "ef291fadca7f0fe432a01d17",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The project is currently ahead of plan by 37 pts, yet package 2.1 shows a CPI 0.99 and SPI 1.60, with an EAC USD 1,700,565 against a BAC of USD 1,690,183. This discrepancy between cost performance and schedule progress indicates a potential overstatement of work completed. Therefore, we must verify reported progress through a field inspection to ensure data integrity and align project reporting with actual site conditions."
+      "text": "Although P01, package 2.1 Movimiento de tierras y zanja is ahead of plan by 17 pts with an SPI of 1.20 and a CPI of 0.99, the EAC of USD 1,700,565 exceeds the BAC of USD 1,690,183. Therefore, to ensure baseline integrity, we must verify reported progress (field inspection) to reconcile apparent schedule gains with cost growth."
     },
     "es": {
       "action": "verify_progress",
-      "fingerprint": "391bbbceccf5ccbfa7da0d41",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "ef291fadca7f0fe432a01d17",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El adelanto de 37 pts sobre el plan en el paquete 2.1, evidenciado por un SPI 1,60 y un CPI 0,99, genera una desviación en el EAC USD 1.700.565 respecto al BAC de USD 1.690.183. Ante esta inconsistencia entre el progreso físico y el costo, es imperativo verificar el avance reportado (inspección en campo) para asegurar la integridad de los datos y ajustar la proyección financiera del proyecto."
+      "text": "El adelanto de 17 pts sobre el plan en P01, paquete 2.1 Movimiento de tierras y zanja, genera un SPI 1,20 con un CPI 0,99 y un EAC de USD 1.700.565 frente a un presupuesto vigente (BAC) de USD 1.690.183. Esta desconexión entre el rendimiento de costos y el avance temporal justifica la acción propuesta de verificar el avance reportado (inspección en campo) para mitigar riesgos de sobrestimación y proteger la línea base financiera."
     }
   },
   "P01/2.2": {
     "en": {
       "action": "verify_progress",
-      "fingerprint": "64d50c88784029cff0724575",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "4a76410e75cfa8add7891bee",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current schedule slip of 42 pts, combined with an SPI of 0.59 and a significant discrepancy between the 40% visible progress and 60% reported progress, indicates unreliable performance data. Given the EAC of USD 1,392,696 against a BAC of USD 1,380,016 and a CPI of 0.99, we must execute a field inspection to verify reported progress and ensure accurate project controls reporting for package 2.2 Instalación de tubería."
+      "text": "Package 2.2 exhibits a schedule slip 16 pts with an SPI of 0.79 and an unfavorable EAC of USD 1,392,696 against a BAC of USD 1,380,016, driven by a CPI of 0.99. Furthermore, latest photo check estimates 40% visible progress against 60% reported. Therefore, to ensure data integrity and rebaseline our earned value metrics accurately, we must verify reported progress (field inspection) immediately."
     },
     "es": {
       "action": "verify_progress",
-      "fingerprint": "64d50c88784029cff0724575",
+      "fingerprint": "4a76410e75cfa8add7891bee",
       "model_id": "gemini-3.1-flash-lite",
       "provider": "gemini",
-      "text": "El proyecto presenta un atraso de 42 pts, evidenciado por un SPI 0,59 y una discrepancia crítica entre el avance reportado de 60% y el real de 40%. Dado que el EAC USD 1.392.696 ya supera el BAC de USD 1.380.016 con un CPI 0,99, es imperativo ejecutar la acción propuesta: verificar el avance reportado (inspección en campo) para mitigar riesgos financieros y operativos."
+      "text": "El proyecto presenta un atraso de 16 pts, evidenciado por un SPI 0,79 y una discrepancia crítica entre el avance reportado del 60% y el 40% verificado. Dado que el EAC USD 1.392.696 supera el BAC de USD 1.380.016 con un CPI 0,99, es imperativo ejecutar la acción propuesta de verificar el avance reportado (inspección en campo) para asegurar la integridad de los datos y mitigar riesgos financieros."
     }
   },
   "P01/3.1": {
     "en": {
-      "action": "recovery_plan",
-      "fingerprint": "5735c8a3f2127dc29657c389",
+      "action": "cr_rebaseline",
+      "fingerprint": "699e67d73b9bcd64db1666f5",
       "model_id": "gemini-3.1-flash-lite",
       "provider": "gemini",
-      "text": "The current project performance for package 3.1 shows an SPI 0.86, indicating a schedule slip 9 pts behind the baseline. Despite a favorable CPI 1.14 and an EAC USD 464,512 against a BAC USD 529,947, this critical delay threatens overall project milestones. Therefore, implementing the proposed recovery plan is essential to realign progress with the schedule and mitigate further slippage while maintaining cost efficiency."
+      "text": "The current schedule slip of 14 pts, evidenced by an SPI of 0.80 for package 3.1, necessitates a formal re-baseline. Despite a favorable CPI of 1.14 and an EAC of USD 464,512 against a BAC of USD 529,947, the project trajectory no longer aligns with the original execution plan. A change request is required to realign performance metrics and ensure realistic delivery expectations moving forward."
     },
     "es": {
-      "action": "recovery_plan",
-      "fingerprint": "5735c8a3f2127dc29657c389",
+      "action": "cr_rebaseline",
+      "fingerprint": "699e67d73b9bcd64db1666f5",
       "model_id": "gemini-3.1-flash-lite",
       "provider": "gemini",
-      "text": "El proyecto presenta un atraso de 9 pts en el cronograma, reflejado en un SPI 0,86 para el paquete 3.1. Aunque el CPI 1,14 y el EAC USD 464.512 frente al BAC de USD 529.947 muestran eficiencia financiera, es imperativo implementar un plan de recuperación (acción correctiva) para mitigar el impacto en la ruta crítica y asegurar el cumplimiento de los hitos contractuales establecidos."
+      "text": "El atraso de 14 pts en el paquete 3.1 Soldadura y ensayos no destructivos, evidenciado por un SPI 0,80 y un CPI 1,14, compromete la viabilidad del cronograma actual. Dado que el EAC es USD 464.512 frente a un presupuesto vigente (BAC) de USD 529.947, resulta imperativo formalizar una solicitud de cambio (nueva línea base) para ajustar las expectativas de ejecución y reflejar la realidad operativa del proyecto."
     }
   },
   "P01/3.2": {
     "en": {
-      "action": "cr_rebaseline",
-      "fingerprint": "be2e0abe89dc2c10d1062687",
-      "model_id": "gemini-3.1-flash-lite",
+      "action": "recovery_plan",
+      "fingerprint": "c1cb0e67e8aa8d5140264ffa",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current schedule slip of 17 pts, compounded by an SPI of 0.77 for package 3.2, indicates significant performance degradation that renders the original baseline unattainable. Although the EAC of USD 1,425,331 remains below the BAC of USD 1,589,856, the project’s critical path is severely compromised. Consequently, a formal change request to re-baseline is necessary to align performance metrics with realistic execution targets and maintain effective project controls."
+      "text": "The schedule slip 7 pts on P01, package 3.2 Pruebas hidrostáticas y arranque, reflected by an SPI 0.89 despite a favorable CPI 1.12 and EAC USD 1,425,331 against a BAC of USD 1,589,856, threatens critical path delivery. Implementing a recovery plan (corrective action) is necessary to mitigate further time delays, realign productivity with the current budget, and protect overall project completion milestones."
     },
     "es": {
-      "action": "cr_rebaseline",
-      "fingerprint": "be2e0abe89dc2c10d1062687",
-      "model_id": "gemini-3.1-flash-lite",
+      "action": "recovery_plan",
+      "fingerprint": "c1cb0e67e8aa8d5140264ffa",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El atraso de 17 pts en el paquete 3.2, evidenciado por un SPI 0,77, compromete el cronograma a pesar de un CPI 1,12 y un EAC USD 1.425.331 frente a un BAC de USD 1.589.856. Para reflejar la realidad operativa actual y mantener la integridad del control de gestión, es imperativa la solicitud de cambio (nueva línea base) que permita realinear los objetivos del proyecto."
+      "text": "El paquete 3.2 Pruebas hidrostáticas y arranque registra un atraso de 7 pts y un SPI 0,89 frente a un CPI 1,12 y un EAC de USD 1.425.331 menor al BAC de USD 1.589.856. Esta desviación temporal pone en riesgo la ruta crítica del proyecto. Por lo tanto, se requiere implementar urgentemente el plan de recuperación (acción correctiva) para mitigar el rezago en el cronograma y asegurar la entrega oportuna sin comprometer la eficiencia de costos."
     }
   },
   "P01/match": {
@@ -98,97 +82,97 @@
   "P02/1.1": {
     "en": {
       "action": "cr_additional_budget",
-      "fingerprint": "2bf685bfb7e49435d9564655",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "28c8b0df68537c77ca107bb6",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current cost overrun of 25% for package 1.1, driven by a CPI of 0.80, necessitates a formal change request for additional budget. With an EAC of USD 1,224,776 against a BAC of USD 979,979, the project requires this adjustment to align financial resources with actual performance trends and ensure the continued execution of the compressor plant engineering scope, despite the current SPI of 3.31."
+      "text": "For P02, package 1.1 Ingeniería de planta compresora, a cost overrun 25% has materialized, resulting in an EAC USD 1,224,776 against a current budget (BAC) of USD 979,979 and a poor CPI 0.80. Although schedule performance remains stable with an SPI 1.00, the severe cost inefficiency demands immediate intervention. To restore financial alignment and prevent further project degradation, executing a Change request (additional budget) is critical to fund remaining scope execution."
     },
     "es": {
       "action": "cr_additional_budget",
-      "fingerprint": "2bf685bfb7e49435d9564655",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "28c8b0df68537c77ca107bb6",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El sobrecosto 25% detectado en el paquete 1.1 de ingeniería, reflejado en un EAC de USD 1.224.776 frente a un BAC de USD 979.979, evidencia una desviación financiera crítica. Considerando que el proyecto presenta un CPI 0,80 y un SPI 3,31, la solicitud de cambio (presupuesto adicional) es indispensable para mitigar el impacto presupuestario y garantizar la continuidad operativa del proyecto bajo los estándares de control establecidos."
+      "text": "Para mitigar el sobrecosto 25% registrado en P02, paquete 1.1 Ingeniería de planta compresora, el cual presenta un CPI 0,80 y SPI 1,00 con un EAC USD 1.224.776 frente a un presupuesto vigente (BAC) de USD 979.979, se requiere la Solicitud de cambio (presupuesto adicional). Esta acción correctiva es indispensable para alinear la línea base financiera, absorber la desviación actual y garantizar la continuidad operativa sin comprometer los estándares técnicos del proyecto."
     }
   },
   "P02/1.2": {
     "en": {
       "action": "recovery_plan",
-      "fingerprint": "2f2bbb76749de1acb8812b14",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "b8905372adae94d05f8de5cd",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current 10% cost overrun in P02, package 1.2, is driven by an unfavorable CPI 0.91, despite a strong SPI 1.11. With the EAC USD 1,927,026 exceeding the BAC USD 1,750,022, immediate implementation of the proposed recovery plan is essential. This corrective action is required to realign project expenditures with the budget and mitigate further financial slippage while maintaining the current schedule performance."
+      "text": "Package 1.2 Procura de compresores y equipos exhibits a cost overrun 10% driven by a CPI of 0.91 and an SPI of 0.99, elevating the EAC to USD 1,927,026 against a BAC of USD 1,750,022. This negative variance threatens overall portfolio cost performance and milestone delivery. Implementing the proposed recovery plan (corrective action) is necessary to realign productivity, mitigate further financial bleeding, and secure project cost control before budget depletion accelerates."
     },
     "es": {
       "action": "recovery_plan",
-      "fingerprint": "2f2bbb76749de1acb8812b14",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "b8905372adae94d05f8de5cd",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El sobrecosto 10% detectado en el paquete 1.2 Procura de compresores y equipos, evidenciado por un CPI 0,91 y un EAC USD 1.927.026 frente a un BAC de USD 1.750.022, compromete la rentabilidad del proyecto. A pesar de un SPI 1,11, la desviación financiera requiere la implementación inmediata de un Plan de recuperación (acción correctiva) para mitigar el impacto presupuestario y asegurar el cumplimiento de los objetivos financieros establecidos."
+      "text": "El sobrecosto 10% en P02, paquete 1.2 Procura de compresores y equipos, evidenciado por un CPI 0,91, SPI 0,99 y un EAC de USD 1.927.026 frente al BAC de USD 1.750.022, impacta negativamente la salud financiera del proyecto. Se requiere implementar el plan de recuperación (acción correctiva) de forma inmediata para mitigar la desviación presupuestaria, alinear el rendimiento de costos y garantizar el cumplimiento de los objetivos contractuales establecidos."
     }
   },
   "P02/2.1": {
     "en": {
       "action": "recovery_plan",
-      "fingerprint": "296e21209b333758904d1fa8",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "f13b6f6d760762750bc41197",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current cost overrun of 8% is driven by the performance gap in P02, package 2.1 Cimentaciones y obra civil, where the EAC of USD 1,838,775 exceeds the BAC of USD 1,694,804. Despite approved change orders of USD 125,500 and pending ones of USD 0, the CPI of 0.92 and SPI of 1.66 necessitate a recovery plan to realign project expenditures and mitigate further budget erosion."
+      "text": "Package P02 (Cimentaciones y obra civil) exhibits a cost overrun 8% with an EAC of USD 1,838,775 against a BAC of USD 1,694,804, driven by a CPI of 0.92 and SPI of 0.99, alongside approved change orders of USD 125,500 and pending ones of USD 0. To mitigate negative cost variance, arrest declining performance, and realign the forecast with project baselines, executing a recovery plan (corrective action) is essential."
     },
     "es": {
       "action": "recovery_plan",
-      "fingerprint": "296e21209b333758904d1fa8",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "f13b6f6d760762750bc41197",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El proyecto presenta un sobrecosto 8% derivado de un CPI 0,92, lo que refleja una ineficiencia en la ejecución del paquete 2.1 Cimentaciones y obra civil. Con un EAC USD 1.838.775 frente a un BAC de USD 1.694.804 y órdenes de cambio por USD 125.500, es imperativo implementar un plan de recuperación (acción correctiva) para mitigar el impacto financiero y alinear el desempeño con los objetivos presupuestarios establecidos."
+      "text": "El sobrecosto 8% en el paquete P02, paquete 2.1 Cimentaciones y obra civil, con un CPI de 0,92 y un EAC de USD 1.838.775 frente al BAC de USD 1.694.804 (respaldado por USD 125.500 en órdenes de cambio aprobadas y USD 0 pendientes), evidencia una ineficiencia crítica en el rendimiento de costos que requiere un plan de recuperación (acción correctiva) para mitigar la desviación presupuestaria y recuperar la línea base."
     }
   },
   "P02/2.2": {
     "en": {
-      "action": "cr_rebaseline",
-      "fingerprint": "2043f5acc4f8248c0cd3193c",
-      "model_id": "gemini-3.1-flash-lite",
+      "action": "verify_progress",
+      "fingerprint": "5f8fea2a760bd78e1f63de2d",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current performance metrics for package 2.2 Montaje mecánico, specifically an SPI 0.66 and a schedule slip 50 pts, indicate significant execution delays. With a CPI 0.96 and an EAC USD 1,525,925 exceeding the BAC of USD 1,470,081, the project baseline is no longer achievable. Therefore, a change request (re-baseline) is required to align the project schedule and budget with current site realities and maintain realistic performance tracking."
+      "text": "Although package P02, package 2.2 Montaje mecánico is ahead of plan by 13 pts with an SPI 1.15, its current cost efficiency yields a CPI 0.96 and an EAC USD 1,525,925 against a current budget (BAC) of USD 1,470,081. This cost overrun risk requires the proposed action to verify reported progress (field inspection) to ensure physical completion accurately validates productivity before further disbursements are approved."
     },
     "es": {
-      "action": "cr_rebaseline",
-      "fingerprint": "2043f5acc4f8248c0cd3193c",
-      "model_id": "gemini-3.1-flash-lite",
+      "action": "verify_progress",
+      "fingerprint": "5f8fea2a760bd78e1f63de2d",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El desempeño actual del paquete 2.2 Montaje mecánico, reflejado en un SPI 0,66 y un CPI 0,96, ha generado un atraso de 50 pts y un EAC USD 1.525.925 frente a un BAC de USD 1.470.081. Ante esta desviación crítica que compromete la viabilidad del cronograma original, la solicitud de cambio (nueva línea base) es indispensable para ajustar las expectativas de ejecución y garantizar el control presupuestario del proyecto."
+      "text": "Para mitigar el adelanto de 13 pts sobre el plan en P02, paquete 2.2 Montaje mecánico, el cual presenta un CPI 0,96, SPI 1,15 y un EAC de USD 1.525.925 frente a un presupuesto vigente (BAC) de USD 1.470.081, se requiere verificar el avance reportado (inspección en campo). Esta acción es crítica para validar la correspondencia entre los costos incurridos y el progreso físico real, asegurando la confiabilidad del pronóstico financiero."
     }
   },
   "P02/3.1": {
     "en": {
       "action": "cr_rebaseline",
-      "fingerprint": "50485f8304d807bc096c359b",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "3be7e3660243552e591c3bd8",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current schedule slip of 17 pts, evidenced by an SPI of 0.81 for package 3.1, necessitates a formal re-baseline. Despite a favorable CPI of 1.02 and an EAC of USD 639,876 against a BAC of USD 650,124, the project’s critical path is compromised. A change request is required to align performance metrics with current execution realities and ensure accurate progress reporting moving forward."
+      "text": "Package 3.1 Instrumentación y electricidad (P02) exhibits an SPI 0.88 and a schedule slip 10 pts, despite a favorable CPI 1.02 and an EAC USD 639,876 against a BAC of USD 650,124. This critical delay undermines the current performance baseline, invalidating existing milestone tracking. Therefore, a change request (re-baseline) is strictly required to realign the schedule metrics, preserve forecast integrity, and establish realistic project controls going forward."
     },
     "es": {
       "action": "cr_rebaseline",
-      "fingerprint": "50485f8304d807bc096c359b",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "3be7e3660243552e591c3bd8",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El atraso de 17 pts en el paquete 3.1 Instrumentación y electricidad, reflejado en un SPI 0,81, compromete el cronograma a pesar de un CPI 1,02 y un EAC USD 639.876 frente a un BAC de USD 650.124. Para alinear la ejecución con la realidad operativa y mantener la integridad del control de gestión, es imperativa la solicitud de cambio (nueva línea base) que permita reprogramar los hitos críticos."
+      "text": "Para mitigar el atraso de 10 pts en el paquete P02 (Instrumentación y electricidad), que registra un SPI 0,88 a pesar de un CPI 1,02 y un EAC de USD 639.876 frente a un BAC de USD 650.124, se requiere la Solicitud de cambio (nueva línea base). Esta acción alinea la programación con la realidad operativa, permitiendo un control de valor ganado efectivo y restableciendo la gestión del desempeño del proyecto."
     }
   },
   "P02/3.2": {
     "en": {
       "action": "cr_additional_budget",
-      "fingerprint": "3478117aac3f3ba9bd7e30a9",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "2569144fc54f1d98d71729e3",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current schedule slip of 26 pts, combined with a critical SPI of 0.63 and a CPI of 0.81, indicates significant performance degradation. With the EAC reaching USD 2,027,972 against a BAC of USD 1,643,865 and approved change orders of -USD 86,500, the project requires a change request (additional budget) to mitigate further cost overruns and align resources to recover the critical path for package 3.2."
+      "text": "The schedule slip 19 pts on P02, package 3.2 Pruebas y arranque de planta, driven by an SPI 0.70 and CPI 0.81, severely threatens baseline completion. With the EAC surging to USD 2,027,972 against a BAC of USD 1,643,865 and approved change orders at -USD 86,500, existing funds are exhausted. Implementing the proposed change request (additional budget) is critical to cover impending liabilities and successfully recover project momentum."
     },
     "es": {
       "action": "cr_additional_budget",
-      "fingerprint": "3478117aac3f3ba9bd7e30a9",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "2569144fc54f1d98d71729e3",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El desempeño actual del paquete 3.2, reflejado en un SPI 0,63 y un CPI 0,81, evidencia un atraso de 26 pts que compromete la viabilidad financiera del proyecto. Ante un EAC USD 2.027.972 frente a un presupuesto vigente (BAC) de USD 1.643.865 y considerando que las órdenes de cambio aprobadas suman -USD 86.500, la solicitud de cambio (presupuesto adicional) es indispensable para mitigar el impacto operativo y asegurar la culminación de las pruebas."
+      "text": "El P02, paquete 3.2 Pruebas y arranque de planta presenta un atraso de 19 pts, con un CPI 0,81, un SPI 0,70 y un EAC USD 2.027.972 frente a un presupuesto vigente (BAC) de USD 1.643.865, mientras que las órdenes de cambio aprobadas suman -USD 86.500 y las pendientes suman USD 0. Esta desviación crítica en el rendimiento y la estimación al término requiere una Solicitud de cambio (presupuesto adicional) para mitigar el impacto financiero y recuperar la línea base del proyecto."
     }
   },
   "P02/match": {
@@ -210,97 +194,97 @@
   "P03/1.1": {
     "en": {
       "action": "cr_additional_budget",
-      "fingerprint": "44d23d9bb917636d3b79dadd",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "3b2f926eacad73369e8ebc63",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current cost overrun of 29% in package 1.1, driven by a CPI of 0.78, necessitates a formal change request for additional budget. With an EAC of USD 1,391,230 against a BAC of USD 1,079,940, the project requires this financial adjustment to align the baseline with actual performance trends and ensure the continued execution of the flowline engineering scope despite the current efficiency deficit."
+      "text": "P03, package 1.1 Ingeniería de línea de flujo exhibits a cost overrun 29% driven by a poor CPI 0.78, despite an SPI 1.00. The current EAC USD 1,391,230 significantly exceeds the BAC of USD 1,079,940. Therefore, approving the change request (additional budget) is essential to absorb the forecasted deficit, sustain ongoing execution, and prevent schedule slippage given the current performance metrics."
     },
     "es": {
       "action": "cr_additional_budget",
-      "fingerprint": "44d23d9bb917636d3b79dadd",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "3b2f926eacad73369e8ebc63",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El sobrecosto 29% registrado en el paquete 1.1 Ingeniería de línea de flujo, evidenciado por un CPI 0,78 y un SPI 1,05, compromete la viabilidad financiera del proyecto. Ante un EAC USD 1.391.230 frente a un presupuesto vigente (BAC) de USD 1.079.940, resulta imperativo gestionar una solicitud de cambio (presupuesto adicional) para mitigar el déficit presupuestario y garantizar la continuidad operativa de las actividades críticas."
+      "text": "El sobrecosto 29% en P03, paquete 1.1 Ingeniería de línea de flujo (CPI 0,78, SPI 1,00, EAC USD 1.391.230 frente a un presupuesto vigente (BAC) de USD 1.079.940) evidencia una ineficiencia crítica en la ejecución que absorbe la contingencia. Por ello, la Solicitud de cambio (presupuesto adicional) es imperativa para alinear la línea base financiera con la realidad operativa, mitigar riesgos de paralización y garantizar la viabilidad del proyecto."
     }
   },
   "P03/1.2": {
     "en": {
       "action": "cr_additional_budget",
-      "fingerprint": "397255da51e46770c4f3500e",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "6c37396b8e18e01744fa0754",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current project performance for package 1.2, characterized by a cost overrun 41%, a CPI 0.71, and an SPI 0.82, necessitates immediate intervention. With an EAC USD 1,282,912 against a BAC of USD 909,993, the existing budget is insufficient to complete the scope. Therefore, a change request (additional budget) is required to align financial resources with current execution realities and ensure project continuity."
+      "text": "Package 1.2 Procura de materiales de línea exhibits a cost overrun 41% with a CPI 0.71 and SPI 0.99, resulting in an EAC USD 1,282,912 against a current budget (BAC) of USD 909,993. This unfavorable variance requires the proposed change request (additional budget) to align the financial baseline with current market realities, ensure vendor commitments are fully funded, and prevent further schedule slippage on the critical path."
     },
     "es": {
       "action": "cr_additional_budget",
-      "fingerprint": "397255da51e46770c4f3500e",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "6c37396b8e18e01744fa0754",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "La desviación detectada en el paquete 1.2, con un sobrecosto 41%, refleja una ineficiencia operativa crítica evidenciada por un CPI 0,71 y un SPI 0,82. Ante un EAC USD 1.282.912 frente a un presupuesto vigente (BAC) de USD 909.993, la solicitud de cambio (presupuesto adicional) es indispensable para mitigar el riesgo financiero y asegurar la continuidad operativa del proyecto."
+      "text": "El sobrecosto 41% en el P03, paquete 1.2 Procura de materiales de línea, impulsado por un ineficiente CPI 0,71 (con un SPI 0,99), eleva el EAC a USD 1.282.912 frente a un BAC de USD 909.993. Esta desviación requiere una Solicitud de cambio (presupuesto adicional) para mitigar el impacto financiero, asegurar la continuidad operativa y alinear la línea base con la proyección actual de costos."
     }
   },
   "P03/2.1": {
     "en": {
       "action": "recovery_plan",
-      "fingerprint": "1ecf801b6226d7f77fff8506",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "30a9266a9ae96de1010f4bdd",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current cost overrun of 14% is driven by a CPI of 0.88, resulting in an EAC of USD 1,827,370 against a BAC of USD 1,600,382. Despite an SPI of 1.18 and approved change orders of USD 90,600, the project’s financial performance remains unsustainable. Therefore, implementing a recovery plan is essential to realign expenditures with the budget and mitigate further fiscal slippage on package 2.1 Soldadura y END de línea."
+      "text": "The cost overrun 14% on P03, package 2.1 Soldadura y END de línea, driven by a current budget (BAC) of USD 1,600,382 resulting in an EAC USD 1,827,370 with a CPI 0.88 and SPI 0.98, alongside approved change orders total USD 90,600 and pending ones total USD 0, threatens project margin. Implementing the proposed action, recovery plan (corrective action), is critical to realign schedule performance, mitigate further labor and material cost escalation, and stabilize the forecast at completion."
     },
     "es": {
       "action": "recovery_plan",
-      "fingerprint": "1ecf801b6226d7f77fff8506",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "30a9266a9ae96de1010f4bdd",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El sobrecosto 14% en el paquete 2.1, evidenciado por un EAC de USD 1.827.370 frente a un BAC de USD 1.600.382, refleja una ineficiencia operativa con un CPI 0,88, a pesar del SPI 1,18. Considerando que las órdenes de cambio aprobadas suman USD 90.600 y las pendientes USD 0, es imperativo implementar un plan de recuperación (acción correctiva) para mitigar la desviación presupuestaria y estabilizar el desempeño financiero del proyecto."
+      "text": "El sobrecosto 14% en el P03, paquete 2.1 Soldadura y END de línea, evidenciado por un CPI 0,88, un SPI 0,98 y un EAC USD 1.827.370 frente a un presupuesto vigente (BAC) de USD 1.600.382, sumado a órdenes de cambio aprobadas por USD 90.600 y pendientes de USD 0, requiere implementar el Plan de recuperación (acción correctiva) para mitigar la desviación presupuestaria y recuperar los márgenes de rentabilidad proyectados."
     }
   },
   "P03/2.2": {
     "en": {
       "action": "cr_additional_budget",
-      "fingerprint": "a415fde7ceb0a2d311b1bd87",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "ced014c2b46474443bc216d3",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The project is experiencing a cost overrun of 27% within package 2.2, driven by a CPI of 0.79. With an EAC of USD 2,099,452 against a BAC of USD 1,650,474, the current budget is insufficient to complete the remaining scope. Therefore, a change request for additional budget is required to align the financial baseline with current performance trends and ensure the successful completion of the hydrostatic testing."
+      "text": "The cost overrun 27% on P03, package 2.2 Pruebas hidrostáticas de línea, demonstrated by a CPI 0.79 and an EAC USD 2,099,452 against a BAC of USD 1,650,474, threatens project baseline integrity despite a favorable SPI 1.05. To absorb this severe variance and maintain cost control without sacrificing technical scope or schedule performance, executing a change request (additional budget) is operationally mandatory to realign financial commitments with current forecasting."
     },
     "es": {
       "action": "cr_additional_budget",
-      "fingerprint": "a415fde7ceb0a2d311b1bd87",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "ced014c2b46474443bc216d3",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El proyecto presenta un sobrecosto 27% derivado de una eficiencia operativa deficiente, reflejada en un CPI 0,79 y un SPI 0,98. Ante un EAC USD 2.099.452 frente a un presupuesto vigente (BAC) de USD 1.650.474 en el paquete 2.2, la desviación compromete la viabilidad financiera de la ejecución. Por tanto, resulta indispensable gestionar la Solicitud de cambio (presupuesto adicional) para garantizar la continuidad y culminación de las pruebas hidrostáticas."
+      "text": "Para mitigar el sobrecosto 27% en el P03, paquete 2.2 Pruebas hidrostáticas de línea, evidenciado por un CPI 0,79 y un SPI 1,05 que eleva el EAC a USD 2.099.452 frente a un presupuesto vigente (BAC) de USD 1.650.474, se requiere una solicitud de cambio (presupuesto adicional). Esta acción es indispensable para alinear la línea base financiera con la realidad operativa, asegurar la continuidad y mitigar impactos mayores en el proyecto."
     }
   },
   "P03/3.1": {
     "en": {
       "action": "cr_additional_budget",
-      "fingerprint": "6ed10f202713a91ddf1ec7a9",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "a179dca0b937997aeccb7f25",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The project is currently experiencing a cost overrun of 42% within package 3.1, driven by a CPI of 0.70 despite an SPI of 1.32. With the EAC reaching USD 2,183,872 against a BAC of USD 1,539,327, the current budget is insufficient to cover the remaining scope. Therefore, a change request for additional budget is required to align financial authorization with actual performance and ensure project continuity."
+      "text": "Package 3.1 \"Excavación de zanja de línea\" exhibits a critical cost overrun of 42%, evidenced by a CPI of 0.70 and an EAC of USD 2,183,872 against a BAC of USD 1,539,327, while maintaining an SPI of 1.00. To mitigate this severe budget variance and ensure project continuation without compromising schedule execution, approving the change request for additional budget is essential to align financial baselines with current execution realities."
     },
     "es": {
       "action": "cr_additional_budget",
-      "fingerprint": "6ed10f202713a91ddf1ec7a9",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "a179dca0b937997aeccb7f25",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El sobrecosto 42% registrado en el paquete 3.1, derivado de un CPI 0,70 y un EAC USD 2.183.872 frente a un BAC de USD 1.539.327, evidencia una ineficiencia operativa crítica que compromete la viabilidad financiera del alcance. Ante este escenario, la solicitud de cambio (presupuesto adicional) es indispensable para mitigar el impacto presupuestario, asegurar la continuidad de la excavación de zanja de línea y alinear el proyecto con el SPI 1,32."
+      "text": "El sobrecosto 42% en el P03, paquete 3.1 Excavación de zanja de línea, evidenciado por un CPI 0,70 y un SPI 1,00, eleva el EAC a USD 2.183.872 frente a un presupuesto vigente (BAC) de USD 1.539.327. Para mitigar esta desviación crítica en el rendimiento de costos y garantizar la continuidad operativa sin comprometer los hitos del proyecto, se requiere la Solicitud de cambio (presupuesto adicional)."
     }
   },
   "P03/3.2": {
     "en": {
       "action": "verify_progress",
-      "fingerprint": "a0d8fab7c212d50ddcfe84ea",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "019d79b38aee967a1764fdfb",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current schedule slip of 19 pts, combined with a CPI of 0.85 and SPI of 0.81, indicates significant performance degradation. With an EAC of USD 1,955,933 against a BAC of USD 1,660,020, the project is facing substantial cost overruns. Given the discrepancy between 0% visible progress and 80% reported, we must verify reported progress (field inspection) to ensure data integrity and mitigate further financial exposure."
+      "text": "Package 3.2 Tendido y tapado de línea de flujo exhibits a cost overrun 18%, driven by a CPI 0.85, SPI 0.98, and an EAC of USD 1,955,933 against a BAC of USD 1,660,020. Because the latest photo check estimates 0% visible progress against 80% reported, this critical discrepancy distorts performance metrics. Therefore, we must verify reported progress (field inspection) to establish an accurate baseline and protect project margins."
     },
     "es": {
       "action": "verify_progress",
-      "fingerprint": "a0d8fab7c212d50ddcfe84ea",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "019d79b38aee967a1764fdfb",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El atraso de 19 pts en el P03, paquete 3.2 Tendido y tapado de línea de flujo, junto con un CPI 0,85, un SPI 0,81 y un EAC USD 1.955.933 frente a un BAC de USD 1.660.020, evidencian una desviación crítica. Dado que el avance visible es 0% frente a 80% reportado, es imperativo verificar el avance reportado (inspección en campo) para asegurar la integridad de los datos financieros."
+      "text": "El sobrecosto 18% en P03, paquete 3.2 Tendido y tapado de línea de flujo, refleja un CPI 0,85 y SPI 0,98, elevando el EAC a USD 1.955.933 frente al BAC de USD 1.660.020. Dado que la última revisión fotográfica estima un avance visible de 0% frente a 80% reportado, se requiere la acción propuesta para validar la realidad operativa y mitigar riesgos financieros en el proyecto."
     }
   },
   "P03/match": {
@@ -322,97 +306,81 @@
   "P04/1.1": {
     "en": {
       "action": "cr_additional_budget",
-      "fingerprint": "7a53106db90d29cc58e5ade9",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "858712d83e27d7978499c638",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current schedule slip of 49 pts, compounded by an SPI of 0.67 and a CPI of 0.85, indicates significant inefficiency and critical path delays for package 1.1 Ingeniería de batería de separación. To mitigate these performance gaps and address the projected cost overrun, where the EAC is USD 643,457 against a BAC of USD 550,115, a change request for additional budget is required to stabilize project delivery."
+      "text": "P04, package 1.1 Ingeniería de batería de separación exhibits a cost overrun 17%, driven by an unfavorable CPI of 0.85 despite a favorable SPI of 1.03, resulting in an EAC of USD 643,457 against a BAC of USD 550,115. To align project financials with current forecast requirements and prevent critical work stoppage, we must approve the change request (additional budget) immediately to secure baseline integrity and maintain target milestone completion."
     },
     "es": {
       "action": "cr_additional_budget",
-      "fingerprint": "7a53106db90d29cc58e5ade9",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "858712d83e27d7978499c638",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El desempeño actual del paquete 1.1 Ingeniería de batería de separación refleja un atraso de 49 pts, evidenciado por un SPI 0,67 y un CPI 0,85. Ante esta desviación, el EAC USD 643.457 supera el BAC de USD 550.115, comprometiendo la viabilidad financiera del proyecto. Por lo tanto, la solicitud de cambio (presupuesto adicional) es indispensable para mitigar el impacto operativo y asegurar la continuidad de los trabajos."
-    }
-  },
-  "P04/1.2": {
-    "en": {
-      "action": "verify_progress",
-      "fingerprint": "3520d1dd4820d841aacf9569",
-      "model_id": "gemini-3.1-flash-lite",
-      "provider": "gemini",
-      "text": "Package 1.2 is currently ahead of plan by 27 pts, yet the project exhibits a CPI 0.98 and an EAC USD 1,721,485 against a BAC of USD 1,680,011. Given the disconnect between the SPI 1.36 and the deteriorating cost performance, we must verify reported progress (field inspection) to ensure data integrity and validate that the recorded physical advancement accurately reflects actual work performed on-site."
-    },
-    "es": {
-      "action": "verify_progress",
-      "fingerprint": "3520d1dd4820d841aacf9569",
-      "model_id": "gemini-3.1-flash-lite",
-      "provider": "gemini",
-      "text": "El adelanto de 27 pts sobre el plan en el paquete 1.2 Procura de separadores y tanques, reflejado en un SPI 1,36 y un EAC USD 1.721.485 frente a un BAC de USD 1.680.011, presenta una inconsistencia crítica con el CPI 0,98. Por ello, es imperativo verificar el avance reportado (inspección en campo) para validar la ejecución real y mitigar riesgos de sobrecostos en el proyecto."
+      "text": "Para mitigar el sobrecosto 17% evidenciado en el P04, paquete 1.1 Ingeniería de batería de separación, el cual presenta un CPI 0,85 y SPI 1,03 con un EAC USD 643.457 frente a un presupuesto vigente (BAC) de USD 550.115, es imperativa la Solicitud de cambio (presupuesto adicional). Esta acción correctiva alinea la línea base financiera con la proyección actual, garantizando la continuidad operativa y el control presupuestario requerido en el proyecto."
     }
   },
   "P04/2.1": {
     "en": {
       "action": "cr_additional_budget",
-      "fingerprint": "90f54177894da2e62fccf3a5",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "c8e3dada5e72681710c0b282",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The project is experiencing a cost overrun 19% within P04, package 2.1 Obra civil y cimentaciones, driven by a CPI 0.84 despite a strong SPI 1.39. With the EAC USD 1,075,689 exceeding the current budget (BAC) of USD 900,211, the proposed change request (additional budget) is necessary to align the financial baseline with current performance trends and ensure the continued execution of critical civil works."
+      "text": "P04, package 2.1 Obra civil y cimentaciones, exhibits a cost overrun 19%, driven by poor cost efficiency with a CPI 0.84, despite a favorable schedule performance of SPI 1.07. With the current forecast indicating an EAC USD 1,075,689 against a BAC of USD 900,211, executing a change request (additional budget) is necessary to absorb these variances, re-baseline financial controls, and ensure project completion without compromising quality or safety standards."
     },
     "es": {
       "action": "cr_additional_budget",
-      "fingerprint": "90f54177894da2e62fccf3a5",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "c8e3dada5e72681710c0b282",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El sobrecosto 19% registrado en el paquete 2.1 de obra civil, evidenciado por un CPI 0,84 y un EAC USD 1.075.689 frente a un BAC de USD 900.211, compromete la viabilidad financiera del proyecto. A pesar del SPI 1,39, la desviación presupuestaria requiere la gestión inmediata de una solicitud de cambio (presupuesto adicional) para garantizar la continuidad operativa y el cumplimiento de los objetivos contractuales establecidos."
+      "text": "El sobrecosto 19% en P04, paquete 2.1 Obra civil y cimentaciones, con un CPI 0,84 y SPI 1,07, eleva el EAC a USD 1.075.689 frente a un BAC de USD 900.211. Esta desviación erosiona el margen y requiere la Solicitud de cambio (presupuesto adicional) para alinear la línea base financiera con la realidad operativa, mitigar riesgos de ejecución y garantizar la continuidad del proyecto bajo los estándares de control vigentes."
     }
   },
   "P04/2.2": {
     "en": {
       "action": "recovery_plan",
-      "fingerprint": "598c6b3087a3b92db575820b",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "6a9f9dcce677bf2a53ca74d0",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current cost overrun of 8% in package 2.2, driven by a CPI of 0.93, necessitates immediate implementation of a recovery plan. With an EAC of USD 1,658,957 against a BAC of USD 1,540,062, the project is trending over budget despite an SPI of 1.06. This corrective action is essential to realign expenditure with the baseline and mitigate further financial exposure on the remaining scope."
+      "text": "Package 2.2 Montaje de recipientes y tuberías (EAC USD 1,658,957 versus BAC USD 1,540,062) exhibits an efficiency deficit reflected in a CPI of 0.93, despite a favorable SPI of 1.03. This performance shortfall generates a cost overrun 8%. Consequently, implementing the recovery plan (corrective action) is necessary to realign cost performance, mitigate the variance, and control ongoing financial exposure before final project completion."
     },
     "es": {
       "action": "recovery_plan",
-      "fingerprint": "598c6b3087a3b92db575820b",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "6a9f9dcce677bf2a53ca74d0",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El sobrecosto 8% registrado en el paquete 2.2 Montaje de recipientes y tuberías, con un CPI 0,93 y un EAC USD 1.658.957 frente a un BAC de USD 1.540.062, evidencia una desviación presupuestaria crítica que compromete la rentabilidad del proyecto. Ante este escenario, es imperativo implementar un Plan de recuperación (acción correctiva) para mitigar las ineficiencias operativas y realinear el desempeño financiero con los objetivos establecidos."
+      "text": "El sobrecosto 8% en el P04, paquete 2.2 Montaje de recipientes y tuberías, reflejado en un CPI 0,93, SPI 1,03 y un EAC USD 1.658.957 frente a un presupuesto vigente (BAC) de USD 1.540.062, evidencia una ineficiencia crítica en la ejecución. Esta desviación negativa del rendimiento financiero requiere implementar el plan de recuperación (acción correctiva) para mitigar el impacto presupuestario y garantizar la alineación con los objetivos estratégicos del proyecto de hidrocarburos."
     }
   },
   "P04/3.1": {
     "en": {
       "action": "cr_rebaseline",
-      "fingerprint": "d0ea6d9aa50c8c7155267ea7",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "b296c5046ae7a98548dcc253",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current performance for P04, package 3.1 Instrumentación y control, shows a significant schedule slip 30 pts and an SPI 0.68, indicating critical delays. With a CPI 0.93 and an EAC USD 1,426,151 exceeding the BAC USD 1,320,355, the project baseline no longer reflects realistic execution parameters. Therefore, a change request (re-baseline) is required to align performance metrics with current site realities and maintain effective cost and schedule control."
+      "text": "Package 3.1 Instrumentación y control (P04) exhibits a schedule slip 12 pts, a cost performance index (CPI) of 0.93, a schedule performance index (SPI) of 0.84, and an estimate at completion (EAC) of USD 1,426,151 against a current budget (BAC) of USD 1,320,355. This critical variance undermines current baseline integrity. Therefore, approving the change request (re-baseline) is necessary to realign project controls, establish realistic performance measurement baselines, and effectively manage remaining cost and schedule contingencies."
     },
     "es": {
       "action": "cr_rebaseline",
-      "fingerprint": "d0ea6d9aa50c8c7155267ea7",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "b296c5046ae7a98548dcc253",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El desempeño actual del paquete 3.1 Instrumentación y control, reflejado en un CPI 0,93 y un SPI 0,68, evidencia un atraso de 30 pts y un EAC USD 1.426.151 frente a un BAC de USD 1.320.355. Dada la desviación presupuestaria y de cronograma, la solicitud de cambio (nueva línea base) es indispensable para realinear los objetivos del proyecto con la realidad operativa y garantizar un control financiero preciso."
+      "text": "El atraso de 12 pts en el paquete 3.1 Instrumentación y control (P04), reflejado en un SPI 0,84 y un CPI 0,93, evidencia un desvío crítico que proyecta un EAC de USD 1.426.151 frente al BAC de USD 1.320.355. Esta erosión del rendimiento presupuestario y de cronograma invalida los parámetros actuales, haciendo imperativa la solicitud de cambio (nueva línea base) para restablecer la integridad de los controles del proyecto y alinear la gestión con la realidad operativa actual."
     }
   },
   "P04/3.2": {
     "en": {
       "action": "cr_rebaseline",
-      "fingerprint": "3c72601d793bad20773dc3c3",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "0bc7180a5a2223ccd1c5d196",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current schedule slip of 28 pts, evidenced by an SPI of 0.58, indicates significant performance degradation in package 3.2. Despite a CPI of 1.10 and an EAC of USD 1,154,086 against a BAC of USD 1,268,988, the project trajectory is no longer aligned with the original plan. Therefore, a change request to re-baseline is essential to establish realistic performance metrics and maintain effective project control."
+      "text": "P04, package 3.2 Pruebas y puesta en marcha exhibits a schedule slip 29 pts, driven by an SPI 0.57 despite a favorable CPI 1.10 and an EAC USD 1,154,086 versus a BAC of USD 1,268,988. This critical temporal variance distorts earned value metrics and invalidates the current performance measurement baseline. Therefore, approving the change request (re-baseline) is essential to realign schedule parameters, establish realistic forecasting, and maintain reliable project controls integrity."
     },
     "es": {
       "action": "cr_rebaseline",
-      "fingerprint": "3c72601d793bad20773dc3c3",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "0bc7180a5a2223ccd1c5d196",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El paquete 3.2, Pruebas y puesta en marcha, presenta un atraso de 28 pts con un SPI 0,58, a pesar de mantener un CPI 1,10 y un EAC USD 1.154.086 frente a un BAC de USD 1.268.988. Dada la desviación crítica en el cronograma, la Solicitud de cambio (nueva línea base) es indispensable para realinear los objetivos operativos y reflejar la realidad actual del proyecto."
+      "text": "El paquete 3.2 Pruebas y puesta en marcha registra un atraso de 29 pts, evidenciando un SPI 0,57 y un CPI 1,10, con un EAC de USD 1.154.086 frente a un BAC de USD 1.268.988. Para mitigar esta desviación crítica en el rendimiento temporal y alinear la gestión con la realidad operativa actual, se requiere implementar la solicitud de cambio (nueva línea base)."
     }
   },
   "P04/match": {
@@ -434,97 +402,81 @@
   "P05/1.1": {
     "en": {
       "action": "recovery_plan",
-      "fingerprint": "67d510e3bdd20c70fd288851",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "6031311fac548e26699be6e8",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current cost overrun of 6% is driven by inefficiencies in package 1.1, where the CPI of 0.95 indicates a negative cost variance against the BAC of USD 1,189,816. With the EAC reaching USD 1,258,879, immediate implementation of the proposed recovery plan is essential to realign project expenditures with the budget and mitigate further financial exposure while leveraging the current SPI of 1.50 to regain cost control."
+      "text": "Package 1.1 Ingeniería y permisos exhibits a cost overrun 6%, driven by a CPI 0.95, bringing the EAC to USD 1,258,879 against a current budget (BAC) of USD 1,189,816, despite a favorable SPI 1.03 at P05. To reverse this negative cost variance, protect remaining margin, and realign financial performance with the baseline, executing the proposed recovery plan (corrective action) is critical for stringent cost containment and budget stabilization."
     },
     "es": {
       "action": "recovery_plan",
-      "fingerprint": "67d510e3bdd20c70fd288851",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "6031311fac548e26699be6e8",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El proyecto presenta un sobrecosto 6% en el paquete 1.1, donde el EAC de USD 1.258.879 supera el BAC de USD 1.189.816. A pesar de un SPI 1,50, el CPI 0,95 refleja una ineficiencia en el uso de recursos que impacta el margen. Por tanto, es imperativo implementar un plan de recuperación (acción correctiva) para mitigar la desviación presupuestaria y asegurar el cumplimiento de los objetivos financieros establecidos."
-    }
-  },
-  "P05/1.2": {
-    "en": {
-      "action": "verify_progress",
-      "fingerprint": "ab8a475b0c02b2fbe756866b",
-      "model_id": "gemini-3.1-flash-lite",
-      "provider": "gemini",
-      "text": "The project is currently ahead of plan by 23 pts; however, the performance metrics for package 1.2, showing a CPI 0.95 and SPI 1.31, indicate a misalignment between reported progress and actual cost efficiency. With an EAC USD 1,302,011 against a BAC of USD 1,239,164, we must verify reported progress through field inspection to ensure data integrity and validate the project’s true status before further commitment."
-    },
-    "es": {
-      "action": "verify_progress",
-      "fingerprint": "ab8a475b0c02b2fbe756866b",
-      "model_id": "gemini-3.1-flash-lite",
-      "provider": "gemini",
-      "text": "El adelanto de 23 pts sobre el plan, junto con un SPI 1,31 y un CPI 0,95, evidencia una inconsistencia crítica entre el progreso físico y el costo real. Dado que el EAC USD 1.302.011 supera el BAC de USD 1.239.164, es imperativo verificar el avance reportado (inspección en campo) para validar la integridad de los datos y mitigar riesgos financieros en el paquete 1.2 Procura de tubería y materiales."
+      "text": "El sobrecosto 6% en el P05, paquete 1.1 Ingeniería y permisos, evidenciado por un CPI 0,95, SPI 1,03 y un EAC USD 1.258.879 frente a un presupuesto vigente (BAC) de USD 1.189.816, requiere la implementación urgente de un Plan de recuperación (acción correctiva). Esta medida gerencial es indispensable para mitigar la desviación presupuestaria actual, optimizar el rendimiento y garantizar la alineación con los objetivos financieros y de cronograma establecidos para el proyecto."
     }
   },
   "P05/2.1": {
     "en": {
       "action": "recovery_plan",
-      "fingerprint": "3d171ca19b4b80f9f6d55e8f",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "cb1ed50554db022f2fe85275",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The project is currently experiencing a cost overrun 11%. With an EAC of USD 1,693,832 against a BAC of USD 1,519,290, and a CPI of 0.90, the current budget performance is unsustainable. Despite approved change orders of USD 99,400 and an SPI of 1.67, the financial variance necessitates immediate implementation of a recovery plan (corrective action) to realign project expenditures and mitigate further budget erosion."
+      "text": "Package 2.1 Movimiento de tierras y zanja exhibits a cost overrun 11%, driven by a CPI 0.90, yielding an EAC USD 1,693,832 against a BAC of USD 1,519,290, despite a favorable SPI 1.09 and approved change orders totaling USD 99,400 with pending ones at USD 0. Implementing a recovery plan (corrective action) is necessary to realign cost performance, mitigate adverse trends, and protect project margin."
     },
     "es": {
       "action": "recovery_plan",
-      "fingerprint": "3d171ca19b4b80f9f6d55e8f",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "cb1ed50554db022f2fe85275",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El sobrecosto 11% en el paquete 2.1, evidenciado por un EAC USD 1.693.832 frente a un BAC de USD 1.519.290, refleja una ineficiencia operativa con un CPI 0,90. A pesar de un SPI 1,67 y órdenes de cambio por USD 99.400, la desviación presupuestaria requiere implementar un plan de recuperación (acción correctiva) para mitigar riesgos financieros y asegurar el cumplimiento de los objetivos del proyecto."
+      "text": "El sobrecosto 11% evidenciado en el P05, paquete 2.1 Movimiento de tierras y zanja, con un CPI 0,90 y un EAC USD 1.693.832 frente al BAC de USD 1.519.290 (respaldado por órdenes de cambio aprobadas de USD 99.400 y pendientes de USD 0), compromete la rentabilidad del proyecto. Se requiere implementar la acción correctiva propuesta (Plan de recuperación) para mitigar la ineficiencia operativa y alinear el desempeño del costo con la línea base vigente."
     }
   },
   "P05/2.2": {
     "en": {
       "action": "cr_additional_budget",
-      "fingerprint": "e73193780b0f9cb0339ce694",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "357a2e117540100f41b90682",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current schedule slip of 48 pts, combined with a critical SPI of 0.42 and a CPI of 0.75, confirms significant performance degradation. With the EAC of USD 2,185,436 exceeding the BAC of USD 1,649,985 and verified progress discrepancies, the project is no longer sustainable under the current baseline. Therefore, a change request for additional budget is required to align funding with actual site conditions and recovery requirements."
+      "text": "Given the schedule slip 27 pts and poor performance with a CPI 0.75 and SPI 0.57 for package 2.2 Instalación de tubería, the forecast projects an EAC USD 2,185,436 against a current budget (BAC) of USD 1,649,985. Furthermore, site verification confirms a disparity where 35% reported aligns with only 20% visible. Therefore, a Change request (additional budget) is required immediately to cover the cost overrun and realign project execution."
     },
     "es": {
       "action": "cr_additional_budget",
-      "fingerprint": "e73193780b0f9cb0339ce694",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "357a2e117540100f41b90682",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El atraso de 48 pts y el SPI 0,42 evidencian una ejecución crítica en el paquete 2.2. Dado que el CPI 0,75 y el EAC USD 2.185.436 frente al BAC de USD 1.649.985 reflejan un sobrecosto inminente, sumado a la discrepancia entre el 35% reportado y el 20% visible, la solicitud de cambio (presupuesto adicional) es indispensable para mitigar el impacto financiero y recuperar el cronograma."
+      "text": "El atraso de 27 pts en el P05, paquete 2.2 Instalación de tubería, validado con un CPI 0,75, SPI 0,57 y un EAC USD 2.185.436 frente al BAC de USD 1.649.985, evidencia una desviación crítica de costos y cronograma. Ante la divergencia detectada en la revisión fotográfica, se requiere la solicitud de cambio (presupuesto adicional) para mitigar el riesgo operativo, recuperar la ruta crítica y garantizar la viabilidad financiera del proyecto."
     }
   },
   "P05/3.1": {
     "en": {
       "action": "cr_additional_budget",
-      "fingerprint": "5633f3be88dac8808de92fd1",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "069e1138e606b3866a53c793",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current schedule slip of 20 pts, compounded by an SPI of 0.63 and a CPI of 0.78, indicates significant performance degradation in package 3.1 Soldadura y ensayos no destructivos. With an EAC of USD 2,202,712 against a BAC of USD 1,710,158, the project requires a change request for additional budget to mitigate further delays and align financial resources with the revised execution requirements."
+      "text": "The schedule slip of 19 pts and poor performance on package 3.1 Soldadura y ensayos no destructives, evidenced by a CPI of 0.78 and SPI of 0.64, drive an EAC of USD 2,202,712 against the BAC of USD 1,710,158. To mitigate this critical variance and cover projected cost overruns, executing a change request (additional budget) is necessary to maintain project baseline integrity and complete remaining deliverables."
     },
     "es": {
       "action": "cr_additional_budget",
-      "fingerprint": "5633f3be88dac8808de92fd1",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "069e1138e606b3866a53c793",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El desempeño actual del paquete 3.1 Soldadura y ensayos no destructivos, reflejado en un CPI 0,78 y un SPI 0,63, evidencia una ineficiencia crítica que ha derivado en un atraso de 20 pts. Ante un EAC USD 2.202.712 frente a un presupuesto vigente (BAC) de USD 1.710.158, la solicitud de cambio (presupuesto adicional) es indispensable para mitigar el impacto financiero y asegurar la continuidad operativa del proyecto."
+      "text": "El atraso de 19 pts en el paquete 3.1 Soldadura y ensayos no destructivos genera un bajo rendimiento crítico con un CPI 0,78 y SPI 0,64, elevando el EAC a USD 2.202.712 frente al BAC de USD 1.710.158. Para mitigar esta desviación presupuestaria y recuperar la ruta crítica, la Solicitud de cambio (presupuesto adicional) es indispensable para asegurar los recursos necesarios y garantizar la viabilidad del proyecto."
     }
   },
   "P05/3.2": {
     "en": {
       "action": "cr_additional_budget",
-      "fingerprint": "99141889336b1ddbfb0aa780",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "7bea019eff08188063c4aa26",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The project is experiencing a schedule slip 24 pts, driven by poor performance in package 3.2 with a CPI 0.76 and SPI 0.57. Given the current EAC USD 733,954 against a BAC of USD 559,871, the existing budget is insufficient to cover the remaining scope. Therefore, a change request for additional budget is required to align financial resources with the current forecast and ensure project completion."
+      "text": "Given the cost overrun 31% on package 3.2 Pruebas hidrostáticas y arranque, driven by poor performance with a CPI 0.76 and SPI 0.78, the EAC has escalated to USD 733,954 against the current budget (BAC) of USD 559,871. To mitigate further schedule slippage and fund remaining execution, a Change request (additional budget) is strictly required to realign financial baselines and ensure project delivery."
     },
     "es": {
       "action": "cr_additional_budget",
-      "fingerprint": "99141889336b1ddbfb0aa780",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "7bea019eff08188063c4aa26",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El desempeño actual del paquete 3.2, evidenciado por un CPI 0,76 y un SPI 0,57, refleja un atraso de 24 pts y un sobrecosto crítico, con un EAC USD 733.954 frente a un presupuesto vigente (BAC) de USD 559.871. Ante esta desviación presupuestaria y operativa, la solicitud de cambio (presupuesto adicional) es indispensable para mitigar el riesgo financiero y garantizar la culminación de las pruebas hidrostáticas y el arranque."
+      "text": "El sobrecosto 31% en el paquete 3.2 Pruebas hidrostáticas y arranque (CPI 0,76, SPI 0,78), que eleva el EAC a USD 733.954 frente a un presupuesto vigente (BAC) de USD 559.871, evidencia ineficiencias críticas de ejecución. Para mitigar este impacto financiero y asegurar la continuidad operativa sin comprometer los hitos contractuales, se requiere implementar la solicitud de cambio (presupuesto adicional), alineando la línea base con la realidad actual del proyecto."
     }
   },
   "P05/match": {
@@ -546,97 +498,97 @@
   "P06/1.1": {
     "en": {
       "action": "cr_additional_budget",
-      "fingerprint": "c8a93dfac5d07251689ea5fa",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "9533e7682748e61a0630d6bf",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current project performance for package 1.1, characterized by a cost overrun 20%, a CPI 0.84, and an SPI 3.25, necessitates a formal change request. With an EAC USD 837,353 exceeding the BAC of USD 700,011, the proposed action is essential to align the budget with actual expenditure trends and ensure the continued execution of the Ingeniería de planta compresora scope."
+      "text": "Given the schedule slip 21 pts and poor performance on package 1.1 Ingeniería de planta compresora, reflected by a CPI 0.84 and SPI 0.77, the forecast completion cost has escalated to an EAC USD 837,353 against a current budget (BAC) of USD 700,011. Therefore, to absorb these overruns and realign the critical path, approving the change request (additional budget) is essential to secure overall project delivery."
     },
     "es": {
       "action": "cr_additional_budget",
-      "fingerprint": "c8a93dfac5d07251689ea5fa",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "9533e7682748e61a0630d6bf",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El sobrecosto 20% en el paquete 1.1 Ingeniería de planta compresora, evidenciado por un CPI 0,84 y un EAC USD 837.353 frente a un BAC de USD 700.011, compromete la viabilidad financiera del proyecto. A pesar del SPI 3,25, la desviación presupuestaria requiere la gestión inmediata de una solicitud de cambio (presupuesto adicional) para garantizar la continuidad operativa y el cumplimiento de los objetivos contractuales establecidos."
+      "text": "El proyecto P06, paquete 1.1 Ingeniería de planta compresora presenta un atraso de 21 pts, con un CPI 0,84, SPI 0,77 y un EAC USD 837.353 frente a un presupuesto vigente (BAC) de USD 700.011. Esta desviación crítica en costo y cronograma impacta la viabilidad financiera y operativa, haciendo imperativa la Solicitud de cambio (presupuesto adicional) para mitigar el riesgo de incumplimiento y asegurar la culminación exitosa de los trabajos pendientes."
     }
   },
   "P06/1.2": {
     "en": {
       "action": "cr_additional_budget",
-      "fingerprint": "1c7016642576526f3e9d3250",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "be4e86351db1d70ba070ab3c",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current cost overrun of 30% on package 1.2, driven by a CPI 0.77 and SPI 0.92, necessitates a change request for additional budget. With the EAC USD 506,366 exceeding the BAC of USD 389,981, this adjustment is essential to align the project’s financial baseline with current performance trends and ensure the continued procurement of compressors and equipment without further schedule disruption."
+      "text": "Package 1.2 (Procura de compresores y equipos) exhibits a cost overrun 30%, driven by poor performance reflected in a CPI 0.77 and SPI 0.78, resulting in an EAC of USD 506,366 against a BAC of USD 389,981. To align the financial baseline with current forecast realities and ensure project continuation without compromising execution standards, approving the change request (additional budget) is operationally and financially necessary."
     },
     "es": {
       "action": "cr_additional_budget",
-      "fingerprint": "1c7016642576526f3e9d3250",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "be4e86351db1d70ba070ab3c",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "La desviación detectada, reflejada en un sobrecosto 30%, responde a un desempeño ineficiente en el paquete 1.2 Procura de compresores y equipos, evidenciado por un CPI 0,77 y un SPI 0,92. Ante un EAC USD 506.366 frente a un presupuesto vigente (BAC) de USD 389.981, la Solicitud de cambio (presupuesto adicional) es indispensable para mitigar el impacto financiero y asegurar la continuidad operativa del proyecto."
+      "text": "El sobrecosto 30% en el P06, paquete 1.2 Procura de compresores y equipos, evidenciado por un CPI 0,77, un SPI 0,78 y un EAC USD 506.366 frente a un presupuesto vigente (BAC) de USD 389.981, requiere una solicitud de cambio (presupuesto adicional) para mitigar el impacto financiero y garantizar la continuidad crítica del proyecto sin comprometer los objetivos operativos ni la completitud técnica."
     }
   },
   "P06/2.1": {
     "en": {
       "action": "cr_additional_budget",
-      "fingerprint": "bbaa8a8754bf669db33e4d3d",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "80de853d49cdd65ab3033a1b",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current cost overrun of 26% in package 2.1 is driven by an unfavorable CPI 0.80, despite an SPI 1.39 indicating accelerated progress. With an EAC USD 1,017,866 exceeding the BAC USD 810,564, the project faces a significant funding deficit. Consequently, a change request for additional budget is required to align the authorized funding with current performance trends and ensure the successful completion of the remaining scope."
+      "text": "The schedule slip 18 pts for P06, package 2.1 Cimentaciones y obra civil, driven by a CPI of 0.80 and SPI of 0.77, has severely degraded project performance. Consequently, the EAC of USD 1,017,866 significantly exceeds the current budget (BAC) of USD 810,564. Therefore, the proposed change request (additional budget) is strictly required to secure financial recovery, mitigate further critical path delays, and ensure successful project completion."
     },
     "es": {
       "action": "cr_additional_budget",
-      "fingerprint": "bbaa8a8754bf669db33e4d3d",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "80de853d49cdd65ab3033a1b",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El sobrecosto 26% registrado en el paquete 2.1 Cimentaciones y obra civil, evidenciado por un CPI 0,80 y un EAC USD 1.017.866 frente a un BAC de USD 810.564, compromete la viabilidad financiera del proyecto. A pesar de un SPI 1,39, la desviación presupuestaria requiere la gestión inmediata de una solicitud de cambio (presupuesto adicional) para asegurar la continuidad operativa y el cumplimiento de los objetivos contractuales establecidos."
+      "text": "El atraso de 18 pts en P06, paquete 2.1 Cimentaciones y obra civil, evidencia un rendimiento crítico (CPI 0,80, SPI 0,77) que eleva el EAC a USD 1.017.866 frente al presupuesto vigente (BAC) de USD 810.564. Para mitigar esta desviación y garantizar la continuidad operativa, la Solicitud de cambio (presupuesto adicional) resulta indispensable a fin de absorber el sobrecosto y alinear la ejecución con los objetivos del proyecto."
     }
   },
   "P06/2.2": {
     "en": {
       "action": "cr_additional_budget",
-      "fingerprint": "3d41f81cc204440ecb9cb910",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "b7617392634d1929f80c704e",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current performance for package 2.2 Montaje mecánico, characterized by a CPI 0.74 and SPI 0.48, indicates significant cost and schedule inefficiencies. With a schedule slip 50 pts and an EAC USD 1,454,093 exceeding the BAC of USD 1,080,188, the project requires a change request (additional budget) to align financial resources with the revised execution plan and mitigate further risks to the project baseline."
+      "text": "Package 2.2 Montaje mecánico (P06) exhibits a cost overrun 35% with a CPI of 0.74, SPI of 0.80, and an EAC of USD 1,454,093 against a current budget (BAC) of USD 1,080,188. This critical variance indicates severe cost inefficiency and schedule slippage. Therefore, executing a change request (additional budget) is necessary to absorb the deficit, realign baseline funding with current forecasting, and maintain project continuity."
     },
     "es": {
       "action": "cr_additional_budget",
-      "fingerprint": "3d41f81cc204440ecb9cb910",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "b7617392634d1929f80c704e",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El desempeño actual en el paquete 2.2 Montaje mecánico, reflejado en un SPI 0,48 y un CPI 0,74, evidencia un atraso de 50 pts que compromete la viabilidad financiera del proyecto. Ante un EAC USD 1.454.093 frente a un BAC de USD 1.080.188, la solicitud de cambio (presupuesto adicional) es indispensable para mitigar el impacto operativo y asegurar la continuidad de la ejecución."
+      "text": "El sobrecosto 35% registrado en el P06, paquete 2.2 Montaje mecánico, reflejado en un deficiente CPI 0,74 y SPI 0,80, eleva el EAC a USD 1.454.093 frente a un presupuesto vigente (BAC) de USD 1.080.188. Para mitigar esta desviación crítica, garantizar la continuidad operativa y cubrir el déficit financiero proyectado, se requiere urgentemente la Solicitud de cambio (presupuesto adicional), asegurando así el alineamiento con los objetivos de costo y cronograma del proyecto."
     }
   },
   "P06/3.1": {
     "en": {
       "action": "cr_additional_budget",
-      "fingerprint": "ebd0d224f88c7411ca80dd68",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "f54b1370c28d617356da19ce",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current schedule slip of 23 pts, compounded by an SPI of 0.59 and a CPI of 0.79, indicates significant productivity and performance challenges within package 3.1. With the EAC of USD 458,646 already exceeding the BAC of USD 360,103, a change request for additional budget is essential to mitigate further delays and align financial resources with the project's actual cost and schedule trajectory."
+      "text": "Package 3.1 Instrumentación y electricidad exhibits poor performance with a CPI 0.79, SPI 0.70, schedule slip 15 pts, and an EAC USD 458,646 against a current budget (BAC) of USD 360,103. To mitigate this critical variance and cover projected overruns, a change request (additional budget) is required to realign financial baselines, ensure continuity, and protect overall capital project objectives."
     },
     "es": {
       "action": "cr_additional_budget",
-      "fingerprint": "ebd0d224f88c7411ca80dd68",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "f54b1370c28d617356da19ce",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El paquete 3.1 Instrumentación y electricidad presenta un atraso de 23 pts, reflejado en un SPI 0,59 y un CPI 0,79. Ante esta desviación, el EAC de USD 458.646 supera el BAC de USD 360.103, lo que compromete la viabilidad financiera del alcance. Por ello, es imperativa la solicitud de cambio (presupuesto adicional) para mitigar el impacto en los costos y asegurar la continuidad operativa del proyecto."
+      "text": "Para mitigar el atraso de 15 pts en el P06, paquete 3.1 Instrumentación y electricidad (CPI 0,79, SPI 0,70), y absorber el EAC USD 458.646 frente al presupuesto vigente (BAC) de USD 360.103, la Solicitud de cambio (presupuesto adicional) es indispensable. Esta acción alinea la caja con la desviación actual, asegurando la recuperación del cronograma y el control financiero del proyecto bajo estándares de gestión de valor ganado."
     }
   },
   "P06/3.2": {
     "en": {
       "action": "cr_rebaseline",
-      "fingerprint": "024884f472ee5c9408aa0887",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "7d0b858a9f694b0077b44236",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current performance on package 3.2, Pruebas y arranque de planta, shows a critical schedule slip of 25 pts, reflected by an SPI 0.45. With a CPI 0.93 and an EAC USD 1,232,305 exceeding the BAC of USD 1,139,949, the project baseline is no longer representative of execution reality. Therefore, a change request (re-baseline) is required to align performance metrics and restore effective project controls."
+      "text": "Package 3.2 (Pruebas y arranque de planta) exhibits severe underperformance with a schedule slip 14 pts, an SPI of 0.60, and a CPI of 0.93, driving the EAC to USD 1,232,305 against a current budget (BAC) of USD 1,139,949. To maintain realistic performance measurement baselines and prevent further distortion of earned value metrics, executing a change request (re-baseline) is urgently required to align project controls with current operational realities."
     },
     "es": {
       "action": "cr_rebaseline",
-      "fingerprint": "024884f472ee5c9408aa0887",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "7d0b858a9f694b0077b44236",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El desempeño actual en el paquete 3.2, con un SPI 0,45 y un atraso de 25 pts, evidencia una desviación crítica que compromete la viabilidad del cronograma. Dado que el EAC USD 1.232.305 supera el BAC de USD 1.139.949 y el CPI 0,93 refleja ineficiencias, la solicitud de cambio (nueva línea base) es indispensable para ajustar las expectativas de gestión y realinear los objetivos del proyecto."
+      "text": "El atraso de 14 pts en el P06, paquete 3.2 Pruebas y arranque de planta, evidenciado por un SPI 0,60 y un CPI 0,93, genera un EAC de USD 1.232.305 frente al BAC de USD 1.139.949. Esta desviación crítica impacta negativamente la predictibilidad del proyecto. Por lo tanto, se requiere la Solicitud de cambio (nueva línea base) para realinear el presupuesto y el cronograma con la realidad operativa actual, garantizando un control de gestión efectivo."
     }
   },
   "P06/match": {
@@ -655,68 +607,20 @@
       "text": "La desviación identificada en P06, que involucra 29 partidas sin un match confiable por un total de USD 4.099.620, compromete la integridad de la estructura de costos del proyecto. Para mitigar este riesgo financiero y asegurar la trazabilidad presupuestaria, es imperativo ejecutar la acción propuesta de confirmar o corregir el match CBS-WBS, garantizando así la alineación precisa entre la ejecución física y el control contable."
     }
   },
-  "P07/1.1": {
-    "en": {
-      "action": "verify_progress",
-      "fingerprint": "e8fc387e75fc836bba12c797",
-      "model_id": "gemini-3.1-flash-lite",
-      "provider": "gemini",
-      "text": "The project is currently ahead of plan by 19 pts, yet the package 1.1 Ingeniería de línea de flujo shows a CPI 0.98 and SPI 1.27, with an EAC USD 1,736,571 against a current budget (BAC) of USD 1,700,065. To ensure data integrity and reconcile the variance between cost performance and schedule acceleration, we must verify reported progress (field inspection) to validate the actual work completed versus the reported status."
-    },
-    "es": {
-      "action": "verify_progress",
-      "fingerprint": "e8fc387e75fc836bba12c797",
-      "model_id": "gemini-3.1-flash-lite",
-      "provider": "gemini",
-      "text": "El adelanto de 19 pts sobre el plan en el paquete 1.1 Ingeniería de línea de flujo, evidenciado por un SPI 1,27 y un CPI 0,98, genera una desviación en el EAC USD 1.736.571 frente a un presupuesto vigente (BAC) de USD 1.700.065. Para mitigar riesgos de sobrecostos y asegurar la integridad de los datos, es imperativo verificar el avance reportado (inspección en campo) y validar la ejecución real."
-    }
-  },
-  "P07/1.2": {
-    "en": {
-      "action": "recovery_plan",
-      "fingerprint": "c226f1383a34e9e18ba2125c",
-      "model_id": "gemini-3.1-flash-lite",
-      "provider": "gemini",
-      "text": "The current schedule slip of 7 pts, compounded by an SPI of 0.92 and a CPI of 0.95 for package 1.2, indicates significant performance degradation. With the EAC at USD 1,081,613 exceeding the BAC of USD 1,029,878, immediate implementation of the proposed recovery plan is essential to mitigate further cost overruns and realign project delivery with established baseline milestones."
-    },
-    "es": {
-      "action": "recovery_plan",
-      "fingerprint": "c226f1383a34e9e18ba2125c",
-      "model_id": "gemini-3.1-flash-lite",
-      "provider": "gemini",
-      "text": "El proyecto presenta un atraso de 7 pts, evidenciado por un SPI 0,92 y un CPI 0,95 en el paquete 1.2 Procura de materiales de línea. Ante un EAC USD 1.081.613 frente a un presupuesto vigente (BAC) de USD 1.029.878, es imperativo implementar un plan de recuperación (acción correctiva) para mitigar el impacto financiero y restablecer el cronograma conforme a los objetivos estratégicos establecidos."
-    }
-  },
-  "P07/2.2": {
-    "en": {
-      "action": "cr_rebaseline",
-      "fingerprint": "9424d664b6f161b5c80b5daa",
-      "model_id": "gemini-3.1-flash-lite",
-      "provider": "gemini",
-      "text": "The current performance for package 2.2, Pruebas hidrostáticas de línea, shows a critical schedule slip 13 pts, with an SPI 0.66 and CPI 0.98. Given that the EAC USD 745,744 now exceeds the BAC of USD 730,046, the project baseline no longer reflects achievable execution parameters. Therefore, a change request (re-baseline) is required to align performance metrics with current site realities and maintain effective cost control."
-    },
-    "es": {
-      "action": "cr_rebaseline",
-      "fingerprint": "9424d664b6f161b5c80b5daa",
-      "model_id": "gemini-3.1-flash-lite",
-      "provider": "gemini",
-      "text": "El desempeño actual del paquete 2.2, reflejado en un SPI 0,66 y un CPI 0,98, evidencia un atraso de 13 pts que compromete el cronograma. Con un EAC USD 745.744 frente a un BAC de USD 730.046, la desviación presupuestaria y operativa es insostenible bajo los parámetros vigentes. Por ello, es imperativa la solicitud de cambio (nueva línea base) para realinear los objetivos del proyecto a la realidad técnica actual."
-    }
-  },
   "P07/3.1": {
     "en": {
       "action": "cr_additional_budget",
-      "fingerprint": "7b9966c0fb200885efbf762d",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "b091e2435f2d6375b8584217",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The project is experiencing a cost overrun 16% in package 3.1, driven by a CPI 0.86 and an EAC USD 2,068,300 against a BAC of USD 1,780,318. Despite an SPI 1.13, the discrepancy between reported progress and visible site conditions necessitates a change request (additional budget) to align the financial baseline with actual field execution requirements and ensure continued project viability."
+      "text": "Package 3.1 demonstrates a schedule slip 15 pts with an SPI of 0.79 and a CPI of 0.86, driving the EAC to USD 2,068,300 against a BAC of USD 1,780,318. Visual verification confirms 55% reported progress versus 40% visible progress, indicating severe underperformance. To recover the schedule variance, mitigate compounding inefficiencies, and fund remaining work, approving the change request (additional budget) is operationally critical."
     },
     "es": {
       "action": "cr_additional_budget",
-      "fingerprint": "7b9966c0fb200885efbf762d",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "b091e2435f2d6375b8584217",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El sobrecosto 16% en el paquete 3.1, evidenciado por un CPI 0,86 y un EAC USD 2.068.300 frente a un BAC de USD 1.780.318, refleja una ineficiencia operativa crítica. Dado que el SPI 1,13 y la discrepancia entre el 55% reportado y el 40% visible confirman una desviación en la ejecución, la Solicitud de cambio (presupuesto adicional) es necesaria para mitigar el impacto financiero y asegurar la continuidad del proyecto."
+      "text": "El paquete 3.1 presenta un retraso de 15 pts y una ineficiencia crítica (CPI 0,86 y SPI 0,79), elevando el EAC a USD 2.068.300 frente al BAC de USD 1.780.318. Dado que la revisión fotográfica confirma un avance real del 40% frente al 55% reportado, se requiere la solicitud de cambio (presupuesto adicional) para sincerar la caja, mitigar la desviación actual y garantizar la continuidad operativa del proyecto sin comprometer los hitos contractuales."
     }
   },
   "P07/match": {
@@ -738,97 +642,97 @@
   "P08/1.1": {
     "en": {
       "action": "cr_rebaseline",
-      "fingerprint": "e1eead3834cc588bf42b32ef",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "5b7052bb2ce7846de5c8344f",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current schedule slip of 10 pts, evidenced by an SPI 0.87 for package 1.1 Ingeniería de batería de separación, necessitates a formal change request to re-baseline. Despite a CPI 1.01 and an EAC USD 1,408,855 against a BAC of USD 1,419,832, the project’s critical path is compromised. Re-baselining is essential to align performance metrics with current execution realities and maintain accurate project controls oversight."
+      "text": "The schedule slip 14 pts on package 1.1 Ingeniería de batería de separación requires a change request (re-baseline). Despite a favorable CPI 1.01 and an EAC USD 1,408,855 remaining below the BAC of USD 1,419,832, the severe delay reflected by SPI 0.83 distorts baseline performance metrics. Re-baselining is essential to align the project management framework with current execution realities, ensuring reliable forecasting and earned value tracking for the remainder of P08."
     },
     "es": {
       "action": "cr_rebaseline",
-      "fingerprint": "e1eead3834cc588bf42b32ef",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "5b7052bb2ce7846de5c8344f",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El atraso de 10 pts en el paquete 1.1 Ingeniería de batería de separación, evidenciado por un SPI 0,87, compromete el cronograma a pesar de un CPI 1,01 y un EAC USD 1.408.855 frente a un BAC de USD 1.419.832. Para reflejar la realidad operativa y gestionar las expectativas de entrega, es imperativo ejecutar la solicitud de cambio (nueva línea base) y así realinear los indicadores de desempeño del proyecto."
+      "text": "Para mitigar el atraso de 14 pts en el P08, paquete 1.1 Ingeniería de batería de separación, el cual presenta un SPI 0,83 y un CPI 1,01 con un EAC de USD 1.408.855 frente a un presupuesto vigente (BAC) de USD 1.419.832, se requiere la Solicitud de cambio (nueva línea base). Esta acción realinea el rendimiento actual y restablece parámetros de control viables para la ejecución del alcance pendiente."
     }
   },
   "P08/1.2": {
     "en": {
       "action": "recovery_plan",
-      "fingerprint": "9d4c3623b5af72c2d5137132",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "178cce968453ed73810eaacd",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current cost overrun of 10% on package 1.2, driven by a CPI of 0.91, necessitates immediate implementation of a recovery plan. With an EAC of USD 1,131,686 against a BAC of USD 1,029,995, this corrective action is essential to realign project expenditures with the baseline budget and mitigate further financial slippage, despite the favorable SPI of 1.27 indicating that schedule performance remains ahead of plan."
+      "text": "To mitigate the cost overrun 10% in P08, package 1.2 Procura de separadores y tanques, driven by a CPI 0.91 and SPI 0.96 resulting in an EAC USD 1,131,686 against a current budget (BAC) of USD 1,029,995, immediate implementation of the Recovery plan (corrective action) is critical. This intervention is necessary to arrest negative schedule and cost trends, reallocate critical resources, and realign financial performance with the authorized baseline before further variance escalation occurs."
     },
     "es": {
       "action": "recovery_plan",
-      "fingerprint": "9d4c3623b5af72c2d5137132",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "178cce968453ed73810eaacd",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El sobrecosto 10% registrado en el paquete 1.2, con un CPI 0,91 y un EAC USD 1.131.686 frente a un BAC de USD 1.029.995, evidencia una ineficiencia presupuestaria crítica. A pesar de un SPI 1,27, la desviación financiera requiere la implementación inmediata de un Plan de recuperación (acción correctiva) para mitigar el impacto en el flujo de caja y asegurar el cumplimiento de los objetivos financieros del proyecto."
+      "text": "Para mitigar el sobrecosto 10% en P08, paquete 1.2 Procura de separadores y tanques, evidenciado por un CPI 0,91 y SPI 0,96 que elevan el EAC a USD 1.131.686 frente al BAC de USD 1.029.995, es imperativo implementar el plan de recuperación (acción correctiva). Esta medida de control de proyectos es esencial para corregir las desviaciones de valor ganado, optimizar el rendimiento y alinear la ejecución financiera con la línea base presupuestaria aprobada."
     }
   },
   "P08/2.1": {
     "en": {
       "action": "cr_additional_budget",
-      "fingerprint": "f49012cb7f5a66015197330a",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "e8f459334d18962e147f3d7f",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The project is experiencing a cost overrun 22% due to performance inefficiencies in P08, package 2.1 Obra civil y cimentaciones, evidenced by a CPI 0.82. With an EAC USD 1,400,679 against a BAC of USD 1,150,324 and pending change orders of USD 46,000, the current budget is insufficient. Therefore, a Change request (additional budget) is required to align the financial baseline with the projected final costs and ensure project continuity."
+      "text": "To mitigate the cost overrun 22% on P08, package 2.1 Obra civil y cimentaciones—evidenced by a CPI 0.82 and SPI 0.89, driving an EAC USD 1,400,679 against a current budget (BAC) of USD 1,150,324, alongside USD 0 in approved change orders and USD 46,000 in pending ones—submitting a change request (additional budget) is critical to absorb incurred variances, maintain baseline integrity, and secure project completion without further schedule slippage."
     },
     "es": {
       "action": "cr_additional_budget",
-      "fingerprint": "f49012cb7f5a66015197330a",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "e8f459334d18962e147f3d7f",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El proyecto presenta un sobrecosto 22% en el paquete 2.1, evidenciado por un CPI 0,82 y un EAC USD 1.400.679 frente a un BAC de USD 1.150.324. Considerando que las órdenes de cambio aprobadas suman USD 0 y las pendientes USD 46.000, el desempeño actual y la desviación financiera requieren la ejecución de una solicitud de cambio (presupuesto adicional) para garantizar la continuidad operativa y cubrir el déficit presupuestario identificado."
+      "text": "El sobrecosto 22% en el paquete 2.1 Obra civil y cimentaciones, evidenciado por un CPI de 0,82, un SPI de 0,89 y un EAC de USD 1.400.679 frente a un BAC de USD 1.150.324, requiere la aprobación de la solicitud de cambio (presupuesto adicional). Dado que las órdenes de cambio aprobadas suman USD 0 y las pendientes suman USD 46.000, esta acción es indispensable para mitigar la desviación actual y garantizar la viabilidad financiera del proyecto."
     }
   },
   "P08/2.2": {
     "en": {
       "action": "recovery_plan",
-      "fingerprint": "aa35213a744f14c88831c9e4",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "9a308b93482bdeb29fffcf89",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The project is currently experiencing a cost overrun 12%. With package 2.2 showing a CPI 0.89 and SPI 0.94, the EAC USD 561,169 exceeds the BAC USD 499,986. Given that approved change orders total USD 0 and pending ones total USD 45,000, immediate implementation of a recovery plan is required to mitigate further performance degradation and align the project with established budgetary constraints."
+      "text": "Package 2.2 Montaje de recipientes y tuberías faces a cost overrun 12%, yielding an EAC of USD 561,169 against a BAC of USD 499,986, driven by a CPI of 0.89 and an SPI of 0.97. With approved change orders at USD 0 and pending ones at USD 45,000, immediate implementation of a recovery plan (corrective action) is essential to mitigate negative variances and realign project performance with budget baselines."
     },
     "es": {
       "action": "recovery_plan",
-      "fingerprint": "aa35213a744f14c88831c9e4",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "9a308b93482bdeb29fffcf89",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El paquete 2.2 presenta un sobrecosto 12% con un CPI 0,89 y SPI 0,94, reflejando una desviación crítica entre el EAC USD 561.169 y el BAC USD 499.986. Considerando que las órdenes de cambio aprobadas suman USD 0 y las pendientes USD 45.000, es imperativo implementar un plan de recuperación (acción correctiva) para mitigar el impacto financiero y corregir la tendencia negativa en la ejecución del proyecto."
+      "text": "Para mitigar el sobrecosto 12%, evidenciado por un CPI 0,89, un SPI 0,97 y un EAC USD 561.169 frente al BAC de USD 499.986 en el P08 (paquete 2.2 Montaje de recipientes y tuberías), con órdenes de cambio aprobadas por USD 0 y pendientes por USD 45.000, es indispensable implementar un plan de recuperación (acción correctiva). Esto realineará la productividad, controlará desviaciones financieras y garantizará la ejecución presupuestaria dentro de los parámetros aprobados."
     }
   },
   "P08/3.1": {
     "en": {
       "action": "cr_rebaseline",
-      "fingerprint": "33d2e46868ab77f923cb4800",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "f07834f3f8d0e4954ee30a0d",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current project performance for P08, package 3.1 Instrumentación y control, shows a significant schedule slip 21 pts, evidenced by an SPI 0.61 and a CPI 0.96. With the EAC USD 924,570 exceeding the BAC of USD 889,505, the existing baseline is no longer representative of project reality. Therefore, a change request (re-baseline) is required to align performance metrics with current execution constraints and maintain accurate reporting."
+      "text": "Package 3.1 (Instrumentación y control) exhibits a schedule slip of 8 pts, a CPI of 0.96, an SPI of 0.80, and an EAC of USD 924,570 against a BAC of USD 889,505. This unfavorable cost and schedule variance undermines performance measurement integrity. Executing the proposed change request (re-baseline) is necessary to align the project control baseline with current operational realities, enabling accurate forecasting and effective portfolio governance."
     },
     "es": {
       "action": "cr_rebaseline",
-      "fingerprint": "33d2e46868ab77f923cb4800",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "f07834f3f8d0e4954ee30a0d",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El desempeño actual del paquete 3.1 Instrumentación y control, reflejado en un SPI 0,61 y un atraso de 21 pts, evidencia una desviación crítica respecto a la planificación original. Dado que el EAC USD 924.570 supera el BAC de USD 889.505 y el CPI 0,96 confirma una ineficiencia en costos, la solicitud de cambio (nueva línea base) es indispensable para ajustar el control presupuestario y recuperar la viabilidad operativa del proyecto."
+      "text": "Para mitigar el atraso de 8 pts en el P08, paquete 3.1 Instrumentación y control, reflejado en un SPI 0,80 y un CPI 0,96 que proyecta un EAC USD 924.570 frente a un BAC de USD 889.505, se requiere la Solicitud de cambio (nueva línea base). Esta acción gerencial realinea los parámetros de costo y cronograma, restableciendo la visibilidad analítica para el control efectivo del proyecto."
     }
   },
   "P08/3.2": {
     "en": {
-      "action": "cr_rebaseline",
-      "fingerprint": "2856d4d595876d9036549dd5",
-      "model_id": "gemini-3.1-flash-lite",
+      "action": "recovery_plan",
+      "fingerprint": "b04cdeef5bb856929a8f4438",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current schedule slip of 11 pts and an SPI of 0.64 indicate significant performance degradation within package 3.2. With a CPI of 0.87 and an EAC of USD 788,628 exceeding the BAC of USD 689,220, the project is no longer aligned with the original execution plan. Consequently, a change request (re-baseline) is required to reflect current realities and restore effective control over project outcomes."
+      "text": "With a cost overrun 14% and a current EAC USD 788,628 against a BAC of USD 689,220, package 3.2 shows concerning underperformance indicated by a CPI 0.87 and SPI 0.91. To reverse this negative trend, mitigate further budget erosion, and realign cost and schedule variances before completion, immediate execution of a recovery plan (corrective action) is necessary."
     },
     "es": {
-      "action": "cr_rebaseline",
-      "fingerprint": "2856d4d595876d9036549dd5",
-      "model_id": "gemini-3.1-flash-lite",
+      "action": "recovery_plan",
+      "fingerprint": "b04cdeef5bb856929a8f4438",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El desempeño actual en el paquete 3.2 Pruebas y puesta en marcha, con un SPI 0,64 y un atraso de 11 pts, evidencia una desviación crítica que compromete el cronograma. Dado que el EAC USD 788.628 supera el BAC de USD 689.220 y el CPI 0,87 refleja ineficiencias de costos, la solicitud de cambio (nueva línea base) es indispensable para ajustar las expectativas y restablecer el control del proyecto."
+      "text": "El sobrecosto 14% en el P08, paquete 3.2 Pruebas y puesta en marcha, evidencia un desempeño desfavorable reflejado en un CPI 0,87, SPI 0,91 y un EAC USD 788.628 frente a un presupuesto vigente (BAC) de USD 689.220. Por lo tanto, se requiere implementar de inmediato el plan de recuperación (acción correctiva) para mitigar las desviaciones presupuestarias y recuperar la eficiencia operativa en la ruta crítica del proyecto."
     }
   },
   "P08/match": {
@@ -850,97 +754,81 @@
   "P09/1.1": {
     "en": {
       "action": "cr_additional_budget",
-      "fingerprint": "d609528fb7bf69676c468684",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "4c4c0fa9cfe01c7bbddede66",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current project performance for P09, package 1.1 Ingeniería y permisos, reflects a cost overrun 29% with an EAC USD 644,577 against a BAC of USD 500,071. Despite a favorable SPI 1.29, the CPI 0.78 indicates significant cost inefficiency. To align the project’s financial baseline with actual expenditure trends and ensure continued progress, we must proceed with a change request (additional budget) to address this variance."
+      "text": "Due to a cost overrun 29%, package 1.1 Ingeniería y permisos exhibits critical performance degradation, reflected by a CPI 0.78, SPI 0.88, and a projected EAC USD 644,577 against the current budget (BAC) of USD 500,071. This negative variance threatens project completion and baseline integrity. Therefore, submitting a change request (additional budget) is operationally necessary to secure required funding, absorb unforecasted expenditures, and mitigate further schedule slippage."
     },
     "es": {
       "action": "cr_additional_budget",
-      "fingerprint": "d609528fb7bf69676c468684",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "4c4c0fa9cfe01c7bbddede66",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El sobrecosto 29% en el paquete 1.1 Ingeniería y permisos, evidenciado por un CPI 0,78 y un EAC USD 644.577 frente a un BAC de USD 500.071, compromete la viabilidad financiera del proyecto. A pesar de un SPI 1,29, la ineficiencia en el gasto requiere la aprobación de una solicitud de cambio (presupuesto adicional) para mitigar el déficit presupuestario y asegurar la continuidad operativa sin afectar los hitos críticos."
+      "text": "El sobrecosto 29% registrado en el paquete 1.1 Ingeniería y permisos (P09), reflejado en un CPI de 0,78, un SPI de 0,88 y un EAC de USD 644.577 frente al BAC de USD 500.071, evidencia una desviación crítica en el rendimiento del proyecto. Para mitigar este impacto financiero y asegurar la continuidad operativa sin comprometer los hitos contractuales, se requiere implementar la solicitud de cambio (presupuesto adicional)."
     }
   },
   "P09/1.2": {
     "en": {
       "action": "recovery_plan",
-      "fingerprint": "5ba10dbaa2d0d0eed648880e",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "86b7ba65e911e8acc2c77d99",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current cost overrun of 7% in package 1.2, driven by a CPI of 0.93, necessitates immediate implementation of the proposed recovery plan. With an EAC of USD 1,799,064 against a BAC of USD 1,680,707, the project is trending significantly over budget. This corrective action is essential to realign financial performance and mitigate further variance, ensuring the package remains within authorized funding limits despite the current SPI of 1.14."
+      "text": "The cost overrun 7% on P09, package 1.2 Procura de tubería y materiales is evidenced by a CPI 0.93 and SPI 0.95, resulting in an EAC USD 1,799,064 against a current budget (BAC) of USD 1,680,707. Implementing the proposed action, a recovery plan (corrective action), is critical to mitigate further variance, realign project performance with baseline objectives, and control cost escalation."
     },
     "es": {
       "action": "recovery_plan",
-      "fingerprint": "5ba10dbaa2d0d0eed648880e",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "86b7ba65e911e8acc2c77d99",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El sobrecosto 7% detectado en el paquete 1.2, con un CPI 0,93 y un SPI 1,14, refleja una ineficiencia en la ejecución que eleva el EAC USD 1.799.064 frente a un presupuesto vigente (BAC) de USD 1.680.707. Para mitigar este impacto financiero y asegurar el cumplimiento de los objetivos del proyecto, es imperativo implementar un plan de recuperación (acción correctiva) que restablezca el control presupuestario y operativo."
+      "text": "El sobrecosto 7% en el paquete 1.2 Procura de tubería y materiales responde a un CPI 0,93 y SPI 0,95, elevando el EAC a USD 1.799.064 frente a un presupuesto vigente (BAC) de USD 1.680.707. Para mitigar esta desviación presupuestaria y recuperar la eficiencia operativa, se requiere implementar un plan de recuperación (acción correctiva) que realinee el rendimiento de costos y el cronograma con los objetivos del proyecto."
     }
   },
   "P09/2.1": {
     "en": {
       "action": "cr_additional_budget",
-      "fingerprint": "115c2301fdeccd249108279b",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "ad0c33e18757d605ac58f98e",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The project is currently experiencing a cost overrun 28%. Specifically, P09, package 2.1 Movimiento de tierras y zanja, reports a CPI 0.78 and SPI 1.40, with an EAC USD 1,117,718 against a current budget (BAC) of USD 870,622. To align the project’s financial baseline with current performance trends and ensure continued execution, a change request (additional budget) is required to address this variance."
+      "text": "To mitigate the cost overrun 28% on P09, package 2.1 Movimiento de tierras y zanja, which exhibits a CPI 0.78, an SPI 1.08, and a projected EAC USD 1,117,718 against a BAC of USD 870,622, a change request (additional budget) is urgently required. This corrective measure aligns the financial baseline with current job-site performance, absorbs existing cost overruns, and secures adequate funding to maintain critical path momentum through project completion."
     },
     "es": {
       "action": "cr_additional_budget",
-      "fingerprint": "115c2301fdeccd249108279b",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "ad0c33e18757d605ac58f98e",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El sobrecosto 28% registrado en el paquete 2.1, con un EAC USD 1.117.718 frente a un presupuesto vigente (BAC) de USD 870.622, evidencia una ineficiencia operativa reflejada en un CPI 0,78, a pesar de un SPI 1,40. Para mitigar el impacto financiero y asegurar la continuidad del proyecto, es imperativa la solicitud de cambio (presupuesto adicional) que cubra el déficit presupuestario actual y garantice la ejecución del alcance."
-    }
-  },
-  "P09/2.2": {
-    "en": {
-      "action": "cr_rebaseline",
-      "fingerprint": "5b7e58b129003f0aca4675bb",
-      "model_id": "gemini-3.1-flash-lite",
-      "provider": "gemini",
-      "text": "The current schedule slip of 15 pts and an SPI of 0.75 indicate critical performance degradation in package 2.2. With an EAC of USD 440,843 exceeding the BAC of USD 419,988 and a CPI of 0.95, the project baseline is no longer representative of current execution realities. Consequently, a formal change request to re-baseline is required to align performance metrics and maintain accurate project controls oversight."
-    },
-    "es": {
-      "action": "cr_rebaseline",
-      "fingerprint": "5b7e58b129003f0aca4675bb",
-      "model_id": "gemini-3.1-flash-lite",
-      "provider": "gemini",
-      "text": "El atraso de 15 pts en el paquete 2.2, evidenciado por un SPI 0,75 y un CPI 0,95, compromete la viabilidad del presupuesto vigente. Con un EAC USD 440.843 frente a un BAC de USD 419.988 y órdenes de cambio aprobadas por USD 20.000, la desviación actual requiere una solicitud de cambio (nueva línea base) para realinear los objetivos financieros y operativos del proyecto."
+      "text": "Para mitigar el sobrecosto 28% registrado en el P09, paquete 2.1 Movimiento de tierras y zanja, evidenciado por un CPI 0,78 y un SPI 1,08 que proyecta un EAC USD 1.117.718 frente a un presupuesto vigente (BAC) de USD 870.622, resulta indispensable aprobar la Solicitud de cambio (presupuesto adicional). Esta medida garantizará la viabilidad financiera y la continuidad operativa del proyecto, alineando los recursos con la realidad actual de la ejecución."
     }
   },
   "P09/3.1": {
     "en": {
       "action": "cr_additional_budget",
-      "fingerprint": "eec92819af0593bb3205fbd8",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "b0c370d8f2cb5231bf5ccdc3",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current schedule slip of 8 pts, combined with a critical SPI of 0.79 and CPI of 0.83 for package 3.1, indicates significant performance degradation. With the EAC reaching USD 971,903 against a BAC of USD 809,977, the project requires a change request for additional budget to mitigate further delays and align financial resources with the revised execution requirements necessary to recover the project baseline."
+      "text": "Package 3.1 Soldadura y ensayos no destructivos exhibits a cost overrun 20%, driven by a current CPI 0.83 and an EAC USD 971,903 exceeding the BAC USD 809,977. While schedule performance remains stable at SPI 1.01, the severe variance threatens project baseline integrity. Therefore, a formal change request for additional budget is urgently required to fund remaining work, mitigate contractor performance risks, and ensure alignment with final cost objectives."
     },
     "es": {
       "action": "cr_additional_budget",
-      "fingerprint": "eec92819af0593bb3205fbd8",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "b0c370d8f2cb5231bf5ccdc3",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El atraso de 8 pts en el paquete 3.1 Soldadura y ensayos no destructivos, evidenciado por un SPI 0,79 y un CPI 0,83, compromete la viabilidad financiera del proyecto. Ante un EAC USD 971.903 frente a un BAC de USD 809.977, la ejecución requiere una solicitud de cambio (presupuesto adicional) para mitigar el impacto en los costos y asegurar la continuidad operativa conforme a los estándares establecidos."
+      "text": "El P09, paquete 3.1 Soldadura y ensayos no destructivos, registra un sobrecosto 20% con un CPI 0,83 y un SPI 1,01, elevando el EAC a USD 971.903 frente a un presupuesto vigente (BAC) de USD 809.977. Esta desviación requiere la Solicitud de cambio (presupuesto adicional) para mitigar el impacto financiero, asegurar la continuidad operativa y alinear la ejecución técnica con los objetivos contractuales del proyecto de hidrocarburos."
     }
   },
   "P09/3.2": {
     "en": {
       "action": "cr_additional_budget",
-      "fingerprint": "bd2a240a5f7369f87962612a",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "79539656a5ebb9787c1b6c19",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current schedule slip of 22 pts, compounded by an SPI of 0.47 and a CPI of 0.82, indicates significant performance degradation in package 3.2. Given the EAC of USD 846,337 against a BAC of USD 690,445, the project is facing a critical funding shortfall. Therefore, a change request for additional budget is required to mitigate further delays and stabilize the execution of hydrostatic testing and commissioning."
+      "text": "Package 3.2 Pruebas hidrostáticas y arranque exhibits a cost overrun 23%, driven by concurrent schedule and cost inefficiencies (CPI 0.82, SPI 0.82) resulting in an EAC of USD 846,337 against a current budget (BAC) of USD 690,445. Therefore, a Change request (additional budget) is required to cover the forecasted deficit, realign project controls baselines, and mitigate further schedule slippage for P09."
     },
     "es": {
       "action": "cr_additional_budget",
-      "fingerprint": "bd2a240a5f7369f87962612a",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "79539656a5ebb9787c1b6c19",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El desempeño actual del paquete 3.2, reflejado en un SPI 0,47 y un atraso de 22 pts, evidencia una desviación crítica que compromete la viabilidad financiera del proyecto. Con un CPI 0,82 y un EAC USD 846.337 frente a un BAC de USD 690.445, es imperativo gestionar una solicitud de cambio (presupuesto adicional) para mitigar el impacto en los costos y asegurar la continuidad operativa."
+      "text": "Para mitigar el sobrecosto 23% reflejado en el CPI 0,82 y SPI 0,82 del P09, paquete 3.2 Pruebas hidrostáticas y arranque, donde el EAC USD 846.337 supera el presupuesto vigente (BAC) de USD 690.445, es imperativa la Solicitud de cambio (presupuesto adicional). Esta acción correctiva alineará la línea base financiera con la proyección actual de la obra, garantizando la continuidad operativa y el control presupuestario requerido en el proyecto."
     }
   },
   "P09/match": {
@@ -959,52 +847,36 @@
       "text": "La desviación identificada en el P09, donde \"30 partidas\" presentan inconsistencias por un total de \"USD 4.599.948\", compromete la integridad de la estructura de costos. Para mitigar este riesgo y asegurar la trazabilidad financiera del proyecto, es imperativo ejecutar la acción propuesta de \"Confirmar o corregir el match CBS-WBS\", garantizando así la correcta asignación presupuestaria y el control efectivo sobre los recursos comprometidos."
     }
   },
+  "P10/1.1": {
+    "en": {
+      "action": "recovery_plan",
+      "fingerprint": "f0cb979f00b721262f7166d0",
+      "model_id": "gemini-3.5-flash-lite",
+      "provider": "gemini",
+      "text": "For P10, package 1.1 Ingeniería de línea de flujo, the schedule slip 7 pts, combined with a CPI 0.96, SPI 0.90, and an EAC USD 1,322,529 against a current budget (BAC) of USD 1,269,967, drives cost and time overruns. Implementing the recovery plan (corrective action) is critical to realign critical path activities, mitigate further variance degradation, and restore baseline performance efficiently."
+    },
+    "es": {
+      "action": "recovery_plan",
+      "fingerprint": "f0cb979f00b721262f7166d0",
+      "model_id": "gemini-3.5-flash-lite",
+      "provider": "gemini",
+      "text": "El atraso de 7 pts en el paquete 1.1 Ingeniería de línea de flujo evidencia un rendimiento desfavorable (CPI 0,96, SPI 0,90) y un pronóstico desfavorable con un EAC USD 1.322.529 frente a un presupuesto vigente (BAC) de USD 1.269.967. Por lo tanto, se requiere implementar un plan de recuperación (acción correctiva) para mitigar el impacto negativo en el cronograma, recuperar la eficiencia operativa y alinear el proyecto con los objetivos de costo y plazo establecidos."
+    }
+  },
   "P10/1.2": {
     "en": {
       "action": "recovery_plan",
-      "fingerprint": "a9a2b2c0396fddec6a39936e",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "0093f55ea0caade3ebca0982",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "The current project performance, characterized by a schedule slip of 9 pts, an SPI of 0.85, and a CPI of 0.90, indicates significant inefficiency. With the EAC reaching USD 1,739,384 against a BAC of USD 1,559,770, the project is trending over budget. Therefore, implementing the proposed recovery plan is essential to mitigate further schedule slippage and realign cost performance with established project objectives."
+      "text": "The current cost overrun of 12% in package 1.2 Procura de materiales de línea, driven by adverse performance with a CPI 0.90 and SPI 0.91, has escalated the EAC to USD 1,739,384 against a BAC of USD 1,559,770. To mitigate further budget erosion and schedule slippage, implementing the recovery plan (corrective action) is essential to realign project performance with baseline objectives and regain cost control."
     },
     "es": {
       "action": "recovery_plan",
-      "fingerprint": "a9a2b2c0396fddec6a39936e",
-      "model_id": "gemini-3.1-flash-lite",
+      "fingerprint": "0093f55ea0caade3ebca0982",
+      "model_id": "gemini-3.5-flash-lite",
       "provider": "gemini",
-      "text": "El proyecto presenta un atraso de 9 pts, reflejado en un SPI 0,85 y un CPI 0,90. Ante la desviación presupuestaria, donde el EAC USD 1.739.384 supera el BAC de USD 1.559.770 en el paquete 1.2 Procura de materiales de línea, es imperativo implementar un plan de recuperación (acción correctiva) para mitigar el impacto financiero y restablecer la alineación con los objetivos estratégicos establecidos."
-    }
-  },
-  "P10/2.2": {
-    "en": {
-      "action": "cr_rebaseline",
-      "fingerprint": "23221cc96d6e89b247bdd9aa",
-      "model_id": "gemini-3.1-flash-lite",
-      "provider": "gemini",
-      "text": "The current schedule slip of 10 pts, evidenced by an SPI 0.61 for package 2.2, necessitates a formal re-baseline. Despite a favorable CPI 1.13 and an EAC USD 691,479 against a BAC of USD 780,342, the significant productivity lag threatens critical path milestones. A change request is essential to align project controls with current execution realities and maintain realistic performance measurement moving forward."
-    },
-    "es": {
-      "action": "cr_rebaseline",
-      "fingerprint": "23221cc96d6e89b247bdd9aa",
-      "model_id": "gemini-3.1-flash-lite",
-      "provider": "gemini",
-      "text": "El atraso de 10 pts en el paquete 2.2, evidenciado por un SPI 0,61, compromete la ejecución según el cronograma original. A pesar de registrar un CPI 1,13 y un EAC USD 691.479 frente a un BAC de USD 780.342, la desviación actual requiere una solicitud de cambio (nueva línea base) para ajustar las expectativas de entrega y alinear la planificación con la realidad operativa del proyecto."
-    }
-  },
-  "P10/3.1": {
-    "en": {
-      "action": "verify_progress",
-      "fingerprint": "6f01eaea5c7696bf118ec92f",
-      "model_id": "gemini-3.1-flash-lite",
-      "provider": "gemini",
-      "text": "The project is currently ahead of plan by 11 pts, with a reported SPI 1.34 and CPI 1.02. Given the EAC USD 1,513,868 against a BAC of USD 1,540,262, we must ensure data integrity to maintain accurate forecasting. Therefore, we must verify reported progress (field inspection) to confirm that these performance metrics accurately reflect physical site status and prevent potential overstatement of progress in the upcoming reporting cycle."
-    },
-    "es": {
-      "action": "verify_progress",
-      "fingerprint": "6f01eaea5c7696bf118ec92f",
-      "model_id": "gemini-3.1-flash-lite",
-      "provider": "gemini",
-      "text": "El adelanto de 11 pts sobre el plan, evidenciado por un SPI 1,34 en el paquete 3.1, requiere una validación inmediata. Aunque el CPI 1,02 y el EAC USD 1.513.868 frente al BAC de USD 1.540.262 muestran eficiencia, es imperativo verificar el avance reportado (inspección en campo) para asegurar la integridad de los datos y confirmar que el progreso físico sea real y no un error de reporte."
+      "text": "El sobrecosto 12% y la desfavorable tendencia de ejecución evidenciada en el CPI 0,90 y SPI 0,91 del paquete 1.2 Procura de materiales de línea amenazan el presupuesto vigente (BAC) de USD 1.559.770, elevando el EAC a USD 1.739.384 en el nivel P10. Por lo anterior, se requiere implementar un plan de recuperación (acción correctiva) para mitigar las desviaciones de valor ganado y reencauzar la gestión de costos del proyecto."
     }
   },
   "P10/match": {

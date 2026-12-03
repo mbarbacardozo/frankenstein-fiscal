@@ -54,12 +54,12 @@ def reveal(at: AppTest, key: str) -> None:
     """Press "Show more" of the Ready column until the card with this button key is drawn."""
     while not any(b.key == key for b in at.button):
         click(at, "more_ready")
-def test_the_page_opens_directly_in_both_languages_with_64_tickets():
+def test_the_page_opens_directly_in_both_languages_with_56_tickets():
     for lang, labels in (("en", ("Detected", "In analysis", "Ready for review", "Resolved")),
                          ("es", ("Detectados", "En análisis", "Listos para revisión", "Resueltos"))):
         at = board(lang)
         assert not at.exception
-        assert metrics(at) == dict(zip(labels, (64, 0, 0, 0)))
+        assert metrics(at) == dict(zip(labels, (56, 0, 0, 0)))
 
 
 def test_the_empty_state_says_what_to_do_next():
@@ -70,10 +70,10 @@ def test_the_empty_state_says_what_to_do_next():
 
 def test_analyse_all_moves_every_ticket_to_ready_with_cached_text_and_no_llm_call():
     at = board()
-    assert [b.label for b in at.button if b.key == "analyse_all"] == ["Analyse all (64)"]
+    assert [b.label for b in at.button if b.key == "analyse_all"] == ["Analyse all (56)"]
     click(at, "analyse_all")
     assert not at.exception
-    assert metrics(at) == {"Detected": 0, "In analysis": 0, "Ready for review": 64, "Resolved": 0}
+    assert metrics(at) == {"Detected": 0, "In analysis": 0, "Ready for review": 56, "Resolved": 0}
     assert llm.calls_used() == 0
     state = at.session_state["deviation_board"]["states"]
     assert {s.analysis.text_source.split(":")[0] for s in state.values()} == {"cache"}
@@ -82,10 +82,10 @@ def test_analyse_all_moves_every_ticket_to_ready_with_cached_text_and_no_llm_cal
 def test_the_p03_ticket_shows_reported_versus_ai_estimated_progress_and_verify_action():
     at = board()
     click(at, "analyse_all")
-    reveal(at, "details_ready_FF-11")          # the ticket is not among the 8 most severe cards
-    click(at, "details_ready_FF-11")
+    reveal(at, "details_ready_FF-10")          # the ticket is not among the 8 most severe cards
+    click(at, "details_ready_FF-10")
     text = " ".join([m.value for m in at.markdown] + [c.value for c in at.caption])
-    assert "P03 / 3.2 · schedule slip 19 pts" in text
+    assert "P03 / 3.2 · cost overrun 18%" in text
     assert "Verify reported progress (field inspection)" in text
     values = {m.label: m.value for m in at.metric}
     assert values["Reported progress"] == "80.0%" and values["AI-estimated progress"] == "0.0%"
@@ -95,10 +95,10 @@ def test_the_p03_ticket_shows_reported_versus_ai_estimated_progress_and_verify_a
 def test_approve_and_reject_with_a_comment_fill_the_log_and_the_resolved_counts():
     at = board()
     click(at, "analyse_all")
-    dialog_action(at, "details_ready_FF-11", "approve_FF-11", comment=("comment_FF-11", "Inspection ordered"))
+    dialog_action(at, "details_ready_FF-10", "approve_FF-10", comment=("comment_FF-10", "Inspection ordered"))
     dialog_action(at, "details_ready_FF-5", "reject_FF-5")
     m = metrics(at)
-    assert (m["Ready for review"], m["Resolved"]) == (62, 2)
+    assert (m["Ready for review"], m["Resolved"]) == (54, 2)
     log = wide_tables(at)[-1]
     assert [r["Decided by"] for r in log] == ["Tester", "Tester"]
     assert {r["Decision"] for r in log} == {"Approved", "Rejected"}
@@ -165,7 +165,7 @@ def test_reloading_the_demo_regenerates_the_board_and_clears_decisions():
     assert metrics(at)["Resolved"] == 1
     demo.load_demo_portfolio(db.get_store(at.session_state["session_id"])[0])
     at.run()
-    assert metrics(at) == {"Detected": 64, "In analysis": 0, "Ready for review": 0, "Resolved": 0}
+    assert metrics(at) == {"Detected": 56, "In analysis": 0, "Ready for review": 0, "Resolved": 0}
     assert at.session_state["deviation_board"]["log"] == []
 
 

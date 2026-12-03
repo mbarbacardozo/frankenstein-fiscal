@@ -40,7 +40,7 @@ def test_portfolio_rows_for_demo_portfolio():
 
 
 def test_metrics_follow_stored_matches_on_every_read():
-    """AC comes from snapshots, but PV uses matched dates: a reassignment changes it."""
+    """Metrics are read fresh; PV follows package budgets and baseline dates, so a reassignment leaves it unchanged."""
     store, _ = db.get_store("pf2")
     demo.load_demo_portfolio(store)
     p = next(p for p in db.list_projects(store) if p.project_id == "P01")
@@ -50,7 +50,8 @@ def test_metrics_follow_stored_matches_on_every_read():
              if c != row.wbs_code][-1]
     matching.reassign_match(store, row.cost_item_id, other)
     after = portfolio.metrics_for_project(store, p)
-    assert after.pv != before.pv or after.ac_unmatched != before.ac_unmatched
+    assert after.pv == before.pv
+    assert [p.pv for p in after.packages] == [p.pv for p in before.packages]
 
 
 def test_empty_state_with_link_to_upload():
