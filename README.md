@@ -7,6 +7,8 @@ An AI project inspector for oil & gas capital projects that stitches together NL
 
 Built for **Kiroween 2026** — category **Frankenstein** — with [Kiro](https://kiro.dev).
 
+**Live app:** https://frankenstein-fiscal.streamlit.app · **For judges (2-minute path):** https://frankenstein-fiscal.streamlit.app/For_Judges · **Demo video (2:10):** https://youtu.be/UYMhJwQusWg
+
 ## The problem
 In a capital project portfolio, cost (CBS) and progress (WBS) live in different systems. Crossing them is manual, so overruns are detected after they happen.
 
@@ -138,7 +140,7 @@ exits with code 3. Run the same command again after the quota resets.
 All data in this repository is **synthetic**. No real company data is included.
 
 ## Author
-Montserrat — Petroleum & Gas Engineer, Energy Data and AI Specialist (LATAM).
+Montserrat Barba Cardozo — Petroleum & Gas Engineer, Energy Data and AI Specialist (LATAM).
 
 ## License
 Copyright (c) 2026 Montserrat Barba.
