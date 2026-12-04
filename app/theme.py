@@ -337,9 +337,20 @@ div[class*="st-key-ffcard-module-"] {{ min-height: 11rem; }}
 .ff-footer a {{ white-space: nowrap; }}
 /* For Judges guided bar: sticky under the top bar on wide screens, in the page flow on a phone (never covers content) */
 div[class*="st-key-ffjudgebar"] {{ position: sticky; top: {JUDGE_BAR_TOP_REM}rem; z-index: 980; background: {p["surface"]};
-  border: 1px solid {p["accent"]}; border-radius: 12px; padding: 0.4rem 0.8rem; margin-bottom: 0.75rem; }}
+  border: 1px solid {p["accent"]}; border-radius: 12px; padding: 12px 0.9rem; margin-bottom: 0.75rem;
+  box-sizing: border-box; }}
 div[class*="st-key-ffjudgebar"] {{ height: auto !important; min-height: 0; overflow: visible; }}
 div[class*="st-key-ffjudgebar"] p {{ overflow-wrap: anywhere; word-break: normal; margin: 0; }}
+div[class*="st-key-ffjudgebar"] .ff-judgebar-title {{ font-size: 0.9rem; line-height: 1.4; font-weight: 700;
+  color: {p["text"]}; padding: 2px 0; }}
+div[class*="st-key-ffjudgebar"] [data-testid="stHorizontalBlock"] {{ align-items: center; }}
+div[class*="st-key-ffjudgebar"] [data-testid="stColumn"] {{ display: flex; flex-direction: column; justify-content: center; }}
+div[class*="st-key-ffjudgebar"] [data-testid="stElementContainer"] {{ margin: 0; }}
+/* Streamlit pulls markdown up with margin-bottom: -16px; in the bar that made the title overflow its column, so the
+   text sat below the buttons and against the bottom border. */
+div[class*="st-key-ffjudgebar"] [data-testid="stMarkdownContainer"] {{ margin-bottom: 0 !important; }}
+div[class*="st-key-ffjudgebar"] .stButton > button {{ min-height: 2.25rem; padding-top: 0.3rem; padding-bottom: 0.3rem; }}
+div[class*="st-key-ffjudgebar"] .stButton > button p {{ font-size: 0.9rem; line-height: 1.4; }}
 /* The bar grows with its content: the title wraps inside its own column and the buttons drop under it when tight */
 div[class*="st-key-ffjudgebar"] [data-testid="stHorizontalBlock"] {{ flex-wrap: wrap; row-gap: 0.4rem; height: auto; }}
 div[class*="st-key-ffjudgebar"] [data-testid="stColumn"] {{ height: auto; }}

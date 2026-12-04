@@ -255,11 +255,12 @@ def judge_bar(page_key: str, lang: str) -> None:
     values = {"project": judges.TARGET_PROJECT, "code": judges.display_package(store), "ticket": ""}
     if step.key == "ticket":
         values["ticket"] = judges.verify_ticket(store) or ""
-    title = t(f"judges.step_{step.key}_title", lang, **values)
+    title = t(f"judges.bar_title_{step.key}", lang, **values)
     following = judges.next_step(step)
     with st.container(key="ffjudgebar"):
         label, back, nxt = st.columns([5, 2, 2], vertical_alignment="center")
-        label.markdown(f"**{t('judges.bar_label', lang, n=step.index, total=len(judges.STEPS), title=title)}**")
+        text = t("judges.bar_label", lang, n=step.index, total=len(judges.STEPS), title=title)
+        label.markdown(f"<p class='ff-judgebar-title'>{_escape(text)}</p>", unsafe_allow_html=True)
         if back.button(t("judges.bar_back", lang), key="judge_bar_back", width="stretch"):
             st.session_state.pop(judges.GUIDE_KEY, None)
             st.switch_page(PAGE_PATHS["judges"])

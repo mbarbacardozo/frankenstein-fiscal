@@ -192,9 +192,25 @@ def test_floating_css_is_fixed_bottom_right_animated_and_respects_reduced_motion
     assert colors <= set(theme.PALETTE.values())                              # colors come from the palette only
 
 
-def test_floating_css_reserves_a_gutter_so_it_never_covers_the_content():
+def test_the_bubble_is_an_overlay_that_reserves_no_layout_space():
     css = mascot.floating_css()
-    assert ".block-container" in css and "padding-right" in css
+    # the page only keeps the original small gutter for the mascot itself, as before the bubble
+    assert re.findall(r"\.block-container \{\{? ?padding-[a-z]+: [^;]+;", css) == [
+        f".block-container {{ padding-right: {mascot.FLOAT_SIZE_PX + 40}px;"]
+    assert "padding-bottom" not in css
+    bubble = css[css.index(".ff-bubble {"):]
+    bubble = bubble[:bubble.index("}")]
+    assert "position: fixed" in bubble and "display: none" not in bubble                # an overlay on the viewport
+    assert f"max-width: {mascot.BUBBLE_MAX_WIDTH_PX}px" in bubble and mascot.BUBBLE_MAX_WIDTH_PX == 260
+    beside = mascot.MASCOT_RIGHT_PX + mascot.FLOAT_SIZE_PX + 8 + 12
+    assert f"right: {beside}px" in bubble and f"bottom: {mascot.MASCOT_BOTTOM_PX + 8}px" in bubble   # left of it
+    narrow = css[css.index(f"max-width: {mascot.BUBBLE_STACK_MAX_PX}px"):]
+    narrow = narrow[:narrow.index("@media")]
+    above = mascot.MASCOT_BOTTOM_PX + mascot.FLOAT_SIZE_PX + 8 + mascot.STACK_GAP_PX
+    assert f"right: {mascot.MASCOT_RIGHT_PX}px; bottom: {above}px" in narrow and "display: none" not in narrow
+    phone = css[css.index("max-width: 767px"):]
+    assert phone.index("max-width: 767px") < phone.index(".ff-bubble")                 # phone rule wins (comes last)
+    assert css.index(f"max-width: {mascot.BUBBLE_STACK_MAX_PX}px") < css.index("max-width: 767px")
 
 
 @pytest.mark.parametrize("lang", ("en", "es"))

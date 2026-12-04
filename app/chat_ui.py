@@ -24,7 +24,11 @@ def message_html(text: str) -> str:
     safe = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", safe)
     return safe.replace("\n", "<br>")
 def _request_open() -> None:
+    """Button callback (runs before the page): ask for the dialog and close the mascot popover, so the mascot stays
+    on screen, closed, under the dialog and after it."""
+    from app.mascot import POPOVER_ROUND_KEY
     st.session_state[OPEN_KEY] = True
+    st.session_state[POPOVER_ROUND_KEY] = st.session_state.get(POPOVER_ROUND_KEY, 0) + 1
 def chat_button(key: str, lang: str) -> None:
     """The "Chat with Fiscal Fantasma" button. It only asks for the dialog; `maybe_open` draws it at the page end."""
     if enabled():
@@ -57,7 +61,7 @@ def transcript_html(lang: str) -> str:
     return "".join(out)
 def chat_dialog(lang: str) -> None:
     """Open the chat dialog."""
-    @st.dialog(t("chat.title", lang), width="large")
+    @st.dialog(t("chat.title", lang), width="large", on_dismiss="rerun")   # closing redraws the page
     def _dialog() -> None:
         st.caption(t("chat.intro", lang))
         left = llm.calls_remaining() if llm.has_credentials() else 0

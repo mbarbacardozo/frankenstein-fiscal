@@ -99,8 +99,58 @@ def test_tooltip_photo_results_and_es():
     assert "Parte de campo 2026-12-07" in charts.report_tooltip(ReportMarker(**base), "es")
 
 
-def test_floating_mascot_is_drawn_even_while_the_chat_dialog_opens():
+MASCOT_PAGES = ("app/Home.py", "app/pages/3_EVM_Control.py", "app/pages/9_Deviation_Board.py")
+
+
+def _mascot_app(path: str):
+    from pathlib import Path
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(str(Path(__file__).resolve().parents[2] / path), default_timeout=60)
+    at.session_state["lang"] = "en"
+    at.session_state["profile"] = {"name": "T", "role": "project_manager"}
+    return at.run()
+
+
+def _mascot_on_screen(at, round_: int) -> bool:
+    """The floating mascot is the only popover of a page, keyed for the current round, with its chat entry inside."""
+    if at.exception or len(at.get("popover")) != 1:
+        return False
+    current = at.session_state[mascot.POPOVER_ROUND_KEY] if mascot.POPOVER_ROUND_KEY in at.session_state else 0
+    return current == round_ and any(b.key == "chat_open_float" for b in at.button)
+
+
+def _dialog_open(at) -> bool:
+    return any(b.key == "chat_sample_0" for b in at.button)
+
+
+@pytest.mark.parametrize("path", MASCOT_PAGES)
+@pytest.mark.parametrize("entry", ("chat_open_float", "chat_open_sidebar"))
+def test_the_floating_mascot_survives_opening_and_closing_the_chat(path, entry, monkeypatch):
+    from src import config
+    monkeypatch.setattr(config, "CHAT_ENABLED", True)
+    at = _mascot_app(path)
+    assert _mascot_on_screen(at, 0)
+    for n in (1, 2):                                            # twice in the same session
+        at.button(key=entry).click().run()
+        # a fresh (closed) popover under the dialog: same element type, new key, never removed
+        assert _dialog_open(at) and _mascot_on_screen(at, n)
+        at.run()                                                # closing the dialog reruns the page (on_dismiss)
+        assert not _dialog_open(at) and _mascot_on_screen(at, n)
+        at.run()                                                # and any later rerun keeps it
+        assert not _dialog_open(at) and _mascot_on_screen(at, n)
+
+
+def test_the_chat_closes_the_popover_and_the_dialog_reruns_on_dismiss():
     import inspect
-    src = inspect.getsource(mascot.render_floating)
-    placeholder = src[src.index("OPEN_KEY"):src.index("st.popover")]
-    assert "st.button" in placeholder and "return" in placeholder      # a visible mascot in that run too
+    from app import chat_ui
+    assert "ff_float_placeholder" not in inspect.getsource(mascot.render_floating)     # no stand-in element
+    assert 'on_dismiss="rerun"' in inspect.getsource(chat_ui.chat_dialog)
+    import streamlit as st
+    from unittest import mock
+    state = {}
+    with mock.patch.object(st, "session_state", state):
+        assert mascot.popover_key() == f"{mascot.POPOVER_KEY}_0"
+        chat_ui._request_open()
+        assert mascot.popover_key() == f"{mascot.POPOVER_KEY}_1"            # a new, closed popover in the next run
+        chat_ui._request_open()
+    assert state == {mascot.POPOVER_ROUND_KEY: 2, chat_ui.OPEN_KEY: True}

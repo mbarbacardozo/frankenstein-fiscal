@@ -49,8 +49,9 @@ def test_bar_shows_on_the_page_of_a_guided_step(step):
     at = _app(PAGES[step], step=step)
     assert not at.exception and _bar(at)
     title = next(s for s in judges.STEPS if s.index == step).key
-    assert f"For Judges · Step {step} of 5" in _texts(at)
-    assert i18n.t(f"judges.step_{title}_title", "en", project="P03", code="3.2", ticket="FF-10") in _texts(at)
+    short = i18n.t(f"judges.bar_title_{title}", "en", project="P03", code="3.2", ticket="FF-10")
+    assert f"Step {step} of 5 · {short}" in _texts(at) and "ff-judgebar-title" in _texts(at)
+    assert len(short) <= 30
     labels = {b.key: b.label for b in at.button}
     assert labels["judge_bar_back"] == "← Back to For Judges"
     if step < 5:
@@ -59,7 +60,7 @@ def test_bar_shows_on_the_page_of_a_guided_step(step):
         assert labels["judge_bar_finish"] == "Finish ✓" and "judge_bar_next" not in labels
 def test_bar_is_in_spanish():
     at = _app(PAGES[2], "es", step=2)
-    assert "Para Jueces · Paso 2 de 5" in _texts(at)
+    assert "Paso 2 de 5 · P03 en Control EVM" in _texts(at)
     assert {b.key: b.label for b in at.button}["judge_bar_next"] == "Siguiente paso →"
 @pytest.mark.parametrize("step", range(2, 6))
 def test_no_bar_when_opened_normally(step):
@@ -149,6 +150,8 @@ def test_first_visit_from_the_judges_page_is_guided_and_marked(switched):
 def test_bar_css_uses_only_palette_colors_and_never_covers_on_a_phone():
     css = theme.css()
     block = css[css.index("st-key-ffjudgebar"):]
+    assert "padding: 12px" in block and "font-size: 0.9rem; line-height: 1.4" in block
+    assert "align-items: center" in block and "justify-content: center" in block
     assert theme.PALETTE["surface"] in block and theme.PALETTE["accent"] in block
     assert "position: static" in block[block.index("max-width: 640px"):][:200]
     assert theme.contrast_ratio(theme.PALETTE["text"], theme.PALETTE["surface"]) >= 4.5
