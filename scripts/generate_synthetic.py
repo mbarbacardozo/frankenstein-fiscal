@@ -33,6 +33,7 @@ import random
 import subprocess
 import sys
 from datetime import date, timedelta
+from typing import Optional
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -613,7 +614,7 @@ def build_project(index: int, spec: tuple, photo_links: dict[tuple[str, str], fl
         fail(f"{pid}: resulting state {state} (CPI={cpi:.3f}, SPI={spi:.3f}) differs from "
              f"intended {INTENDED_STATE[pid]}.")
 
-    snapshots = build_snapshots(pid, packages, rng)
+    snapshots = build_snapshots(pid, packages, rng, spi)
     return {"id": pid, "name": name, "type": ptype, "packages": packages,
             "cbs_rows": cbs_rows, "truth": truth, "change_orders": change_orders,
             "snapshots": snapshots, "state": state, "cpi": cpi, "spi": spi,
@@ -621,15 +622,57 @@ def build_project(index: int, spec: tuple, photo_links: dict[tuple[str, str], fl
             "ac_cents": ac_total_cents}
 
 
-def build_snapshots(pid: str, packages: list[dict], rng: random.Random) -> list[dict]:
+def execution_warp(pid: str, spi: Optional[float]) -> list[tuple[float, float]]:
+    """Project-level execution profile as control points (u, g): u is the share of the project time elapsed
+    (0 = first planned start, 1 = Status_Date) and g the share of the PLANNED timeline that the field has actually
+    reached. g = u would be a project that follows its baseline to the day; real ones do not:
+    - early lag: mobilization and permits advance at a fraction of the planned pace,
+    - plateaus: a weather stop and a procurement wait (flat or almost flat stretches),
+    - ending: a catch-up (g ends at 1, the field pulls back to the baseline) when the project is on plan at the
+      Status_Date, or a further slip (g ends below 1) when it is behind.
+    Every number comes from a generator seeded per project, so the result is the same on every run. g is
+    non-decreasing, so no history can go down. `spi` only picks the ending."""
+    r = random.Random(f"{SEED}-{pid}-execution-profile")
+    slip = 0.0 if spi is None or spi >= 0.97 else min(0.10, (1.0 - spi) * 0.45 + r.uniform(0.0, 0.02))
+    mob_du, mob_rate = r.uniform(0.07, 0.13), r.uniform(0.15, 0.40)
+    run1 = r.uniform(0.10, 0.18)
+    weather_du = r.uniform(0.04, 0.08)
+    run2 = r.uniform(0.07, 0.15)
+    proc_du, proc_rate = r.uniform(0.05, 0.09), r.uniform(0.0, 0.2)
+    run3 = r.uniform(0.04, 0.10)
+    segments = [(mob_du, mob_rate), (run1, r.uniform(0.95, 1.1)), (weather_du, 0.0),
+                (run2, r.uniform(0.95, 1.1)), (proc_du, proc_rate), (run3, r.uniform(0.9, 1.05))]
+    points, u, g = [(0.0, 0.0)], 0.0, 0.0
+    for du, rate in segments:
+        u, g = u + du, g + du * rate
+        points.append((u, g))
+    g_end = 1.0 - slip
+    if u >= 1.0 or g >= g_end:                          # profile too long or too far ahead: shrink to fit
+        factor = min((1.0 - 0.1) / u, (g_end - 0.02) / g)
+        points = [(pu * factor, pg * factor) for pu, pg in points]
+        u, g = points[-1]
+    points.append((1.0, g_end))                         # final stretch: catch-up (rate > 1) or slip (rate < 1)
+    return points
+def warp_at(points: list[tuple[float, float]], u: float) -> float:
+    """Piecewise-linear g(u) through the control points of `execution_warp`."""
+    u = min(1.0, max(0.0, u))
+    for (u0, g0), (u1, g1) in zip(points, points[1:]):
+        if u <= u1:
+            return g0 if u1 == u0 else g0 + (g1 - g0) * (u - u0) / (u1 - u0)
+    return points[-1][1]
+def build_snapshots(pid: str, packages: list[dict], rng: random.Random,
+                    spi: Optional[float] = None) -> list[dict]:
     """Weekly snapshots per package, from the week the package starts to the Status_Date.
-
-    The history follows the baseline: the shape of each package is its planned S-curve (the same
-    `fraction_at` that calendarizes PV), stretched so that it ends exactly on the reported percent and cost at
-    the Status_Date, with a small seeded week-to-week wobble. Percent and cost never decrease.
+    The history is the package's planned S-curve (the same `fraction_at` that calendarizes PV) read through the
+    project's execution profile (`execution_warp`: early lag, plateaus, then catch-up or further slip), with a
+    per-package start delay and a small seeded week-to-week wobble. The last row of each package is its reported
+    percent and cost at the Status_Date, exactly. Percent and cost never decrease.
     The old draws of the shared `rng` are still consumed so every other generated file keeps its values.
     """
     out = []
+    points = execution_warp(pid, spi)
+    project_start = min(p["planned_start"] for p in packages)
+    span_days = max(1, (STATUS_DATE - project_start).days)
     for p in packages:
         n_old = rng.randint(12, 20)                    # kept only so the shared stream stays aligned
         rng.uniform(0.8, 1.6)
@@ -641,7 +684,14 @@ def build_snapshots(pid: str, packages: list[dict], rng: random.Random) -> list[
         weeks_back = (STATUS_DATE - start).days // 7
         if plan_status > 0.02:
             first = STATUS_DATE - timedelta(days=7 * weeks_back)
-            shape = lambda d: fraction_at(d, start, finish) / plan_status
+            delay_days = local.uniform(0.0, 12.0)         # this package mobilizes a few days later than the project
+            def shifted(d: date, start=start, finish=finish, delay_days=delay_days) -> float:
+                u = (d - project_start).days / span_days
+                days = warp_at(points, u) * span_days - delay_days * (1.0 - u)
+                return fraction_at(project_start + timedelta(days=days), start, finish)
+            at_status = shifted(STATUS_DATE)
+            shape = ((lambda d: min(1.0, shifted(d) / at_status)) if at_status > 0.02
+                     else (lambda d: fraction_at(d, start, finish) / plan_status))
         else:                                           # work reported although the plan has barely started
             weeks_back = max(n_old // 3, 2)
             first = STATUS_DATE - timedelta(days=7 * weeks_back)

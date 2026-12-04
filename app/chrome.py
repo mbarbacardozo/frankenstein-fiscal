@@ -384,11 +384,12 @@ def progress_chart(data, status_date, lang: str, key: str) -> None:
                     format_func=lambda v: t("chart.view_physical" if v == VIEW_PHYSICAL else "chart.view_cost", lang))
     if view == VIEW_PHYSICAL:
         curve = charts.build_percent_figure(percent_series(data.weekly, data.planned_daily, status_date),
-                                            status_date, lang)
+                                            status_date, lang, orders=data.orders, reports=data.reports)
     else:
         steps = (charts.bac_step_points(data.bac_original, data.change_order_inputs, data.weekly[0].date,
                                         max(data.weekly[-1].date, status_date)) if data.weekly else [])
-        curve = charts.build_s_curve_figure(data.weekly, status_date, steps, data.pv_daily, lang=lang)
+        curve = charts.build_s_curve_figure(data.weekly, status_date, steps, data.pv_daily, lang=lang,
+                                            orders=data.orders, reports=data.reports)
     if curve.figure is None:
         empty_state(t("ev.need_snapshots", lang), lang)
         return
@@ -397,6 +398,8 @@ def progress_chart(data, status_date, lang: str, key: str) -> None:
     st.plotly_chart(curve.figure, width="stretch", key=f"{key}_fig_{view}")
     if view == VIEW_PHYSICAL:
         st.caption(t("chart.physical_caption", lang))
+    if charts.orders_in_effect(data.orders, status_date):
+        st.caption(t("chart.co_caption", lang))
 # Page script of the large tables: a scrollbar above each table (mirrors the one below) and the click bridge
 # from the in-table "View candidates" buttons to the hidden Streamlit buttons. Installed once per browser page.
 TABLE_SCRIPT = """<script>

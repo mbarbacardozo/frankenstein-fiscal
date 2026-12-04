@@ -338,7 +338,13 @@ div[class*="st-key-ffcard-module-"] {{ min-height: 11rem; }}
 /* For Judges guided bar: sticky under the top bar on wide screens, in the page flow on a phone (never covers content) */
 div[class*="st-key-ffjudgebar"] {{ position: sticky; top: {JUDGE_BAR_TOP_REM}rem; z-index: 980; background: {p["surface"]};
   border: 1px solid {p["accent"]}; border-radius: 12px; padding: 0.4rem 0.8rem; margin-bottom: 0.75rem; }}
-div[class*="st-key-ffjudgebar"] p {{ overflow-wrap: anywhere; margin: 0; }}
+div[class*="st-key-ffjudgebar"] {{ height: auto !important; min-height: 0; overflow: visible; }}
+div[class*="st-key-ffjudgebar"] p {{ overflow-wrap: anywhere; word-break: normal; margin: 0; }}
+/* The bar grows with its content: the title wraps inside its own column and the buttons drop under it when tight */
+div[class*="st-key-ffjudgebar"] [data-testid="stHorizontalBlock"] {{ flex-wrap: wrap; row-gap: 0.4rem; height: auto; }}
+div[class*="st-key-ffjudgebar"] [data-testid="stColumn"] {{ height: auto; }}
+div[class*="st-key-ffjudgebar"] [data-testid="stColumn"]:first-child {{ flex: 1 1 20rem !important; min-width: min(20rem, 100%) !important; width: auto !important; }}
+div[class*="st-key-ffjudgebar"] [data-testid="stColumn"]:not(:first-child) {{ flex: 1 1 9rem !important; min-width: min(9rem, 100%) !important; width: auto !important; }}
 div[class*="st-key-ffcard-judgenext"] {{ border-color: {p["accent"]}; }}
 .ff-judge-next {{ color: {p["accent"]}; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }}
 @media (max-width: 640px) {{

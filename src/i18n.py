@@ -721,6 +721,18 @@ _add({
     "chart.gap_behind": ("behind by {pts} pts", "atrasado por {pts} pts"),
     "chart.gap_on_plan": ("on plan", "según plan"),
     "chart.gap_prefix": ("Status date", "Fecha de corte"),
+    "chart.reports": ("Field reports", "Partes de campo"),
+    "chart.co_caption": (
+        "Dashed vertical lines mark approved change orders in effect. Pending orders are not drawn.",
+        "Las líneas verticales punteadas marcan las órdenes de cambio aprobadas y vigentes. Las pendientes no se dibujan."),
+    "chart.report_title": ("Field report {date}", "Parte de campo {date}"),
+    "chart.report_package": ("Package {code}: reported {percent}", "Paquete {code}: reportado {percent}"),
+    "chart.report_comment": ("Comment: {comment}", "Comentario: {comment}"),
+    "chart.report_photo_ok": ("Photo check: visible {visible}, consistent with the report",
+                              "Revisión de foto: visible {visible}, coherente con el parte"),
+    "chart.report_photo_flag": ("Photo check: DISCREPANCY, visible {visible} against {reported} reported",
+                                "Revisión de foto: DISCREPANCIA, visible {visible} frente a {reported} reportado"),
+    "chart.report_photo_pending": ("Photo check: pending", "Revisión de foto: pendiente"),
     "help.s_curve": (
         "S-curve: the cumulative plan, earned value and cost over time. It is S-shaped because work starts "
         "slow, speeds up in the middle and slows at the end. Where EV or AC drifts from PV, the project is "

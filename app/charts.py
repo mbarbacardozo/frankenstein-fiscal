@@ -8,6 +8,7 @@ VERSION: 1.0
 """
 from __future__ import annotations
 from dataclasses import dataclass
+import html
 from datetime import date
 from typing import Optional, Sequence
 import plotly.graph_objects as go
@@ -15,6 +16,7 @@ from app.theme import PALETTE, plotly_template
 from src.i18n import t
 from src import evm
 from src.evm import WeeklyPoint
+from src.detail import PHOTO_DISCREPANCY, PHOTO_OK, PHOTO_PENDING, ReportMarker
 from src.models import ChangeOrderRecord
 from src.progress_series import GAP_AHEAD, GAP_BEHIND, PercentSeries, gap_label_key
 from src.pv import ChangeOrderInput
@@ -55,6 +57,8 @@ def build_s_curve_figure(
     bac_steps: Sequence[tuple[date, float]],
     pv_daily: Optional[Sequence[tuple[date, float]]] = None,
     lang: str = "en",
+    orders: Sequence[ChangeOrderRecord] = (),
+    reports: Sequence[ReportMarker] = (),
 ) -> SCurve:
     """S_Curve of cumulative PV, EV and AC in USD.
     PV is drawn daily from `pv_daily` when given, otherwise at the snapshot dates.
@@ -98,6 +102,8 @@ def build_s_curve_figure(
         fig.add_trace(go.Scatter(x=xs, y=ys, mode="lines", name=t("chart.bac", lang),
                                  line=dict(color=PALETTE["series_bac"], width=2, dash="dash",
                                            shape="hv")))
+    add_report_markers(fig, reports, [(p.date, p.ev) for p in series], lang)
+    add_change_order_lines(fig, orders, status_date, lang)
     iso = status_date.isoformat()
     fig.add_shape(type="line", x0=iso, x1=iso, y0=0, y1=1, xref="x", yref="paper",
                   line=dict(color=PALETTE["text"], width=1, dash="dot"), name="status_date")
@@ -107,13 +113,80 @@ def build_s_curve_figure(
                       legend=dict(orientation="h", yanchor="bottom", y=1.08),
                       margin=dict(l=10, r=40, t=50, b=10))
     return SCurve(figure=fig)
+# --- Overlays: approved change orders and field progress reports ---------------------------------------------
+REPORT_COMMENT_CHARS = 140
+def change_order_label(co_id: str, amount_usd: float, lang: str = "en") -> str:
+    """"CO-001 +USD 90.6K" (Spanish: "CO-001 +USD 90,6K"); M above one million."""
+    sign = "+" if amount_usd >= 0 else "-"
+    value = abs(amount_usd)
+    number = f"{value / 1_000_000:.2f}M" if value >= 1_000_000 else f"{value / 1_000:.1f}K"
+    if lang == "es":
+        number = number.replace(".", ",")
+    return f"{co_id} {sign}USD {number}"
+def orders_in_effect(orders: Sequence[ChangeOrderRecord], status_date: date) -> list[ChangeOrderRecord]:
+    """Approved orders dated on or before the Status_Date, oldest first. Pending and future orders are left out."""
+    return sorted((o for o in orders if o.status == "approved" and o.date <= status_date),
+                  key=lambda o: (o.date, o.co_id))
+def add_change_order_lines(fig: go.Figure, orders: Sequence[ChangeOrderRecord], status_date: date,
+                           lang: str = "en") -> None:
+    """A dashed vertical line and a label at the date of each approved order in effect."""
+    for i, o in enumerate(orders_in_effect(orders, status_date)):
+        iso = o.date.isoformat()
+        fig.add_shape(type="line", x0=iso, x1=iso, y0=0, y1=1, xref="x", yref="paper",
+                      line=dict(color=PALETTE["zombie"], width=1.5, dash="dash"), name=f"co_{o.co_id}")
+        fig.add_annotation(x=iso, y=0.97 - 0.09 * (i % 3), xref="x", yref="paper", showarrow=False,
+                           text=change_order_label(o.co_id, o.amount_usd, lang), xanchor="left", yanchor="top",
+                           font=dict(color=PALETTE["zombie"], size=12), bgcolor=PALETTE["surface"])
+def report_tooltip(m: ReportMarker, lang: str = "en") -> str:
+    """Hover text of one field report: date, package and reported %, comment and photo check result if any."""
+    esc = lambda text: html.escape(str(text), quote=False)          # noqa: E731 - Plotly renders <br> only
+    lines = [f"<b>{esc(t('chart.report_title', lang, date=m.date.isoformat()))}</b>",
+             esc(t("chart.report_package", lang, code=m.wbs_code, percent=f"{m.percent:.1f}%"))]
+    comment = m.comment.strip()
+    if comment:
+        short = comment if len(comment) <= REPORT_COMMENT_CHARS else comment[:REPORT_COMMENT_CHARS - 1] + "…"
+        lines.append(esc(t("chart.report_comment", lang, comment=short)))
+    if m.photo == PHOTO_OK:
+        lines.append(esc(t("chart.report_photo_ok", lang, visible=f"{m.visible_percent or 0:.0f}%")))
+    elif m.photo == PHOTO_DISCREPANCY:
+        lines.append(esc(t("chart.report_photo_flag", lang, visible=f"{m.visible_percent or 0:.0f}%",
+                           reported=f"{m.percent:.0f}%")))
+    elif m.photo == PHOTO_PENDING:
+        lines.append(esc(t("chart.report_photo_pending", lang)))
+    return "<br>".join(lines)
+def value_on_or_before(points: Sequence[tuple[date, float]], when: date) -> Optional[float]:
+    """Value of the last point dated on or before `when`; None when there is none."""
+    best: Optional[float] = None
+    for d, v in points:
+        if d <= when:
+            best = v
+    return best
+def add_report_markers(fig: go.Figure, reports: Sequence[ReportMarker], curve: Sequence[tuple[date, float]],
+                       lang: str = "en") -> None:
+    """Markers on the actual curve at the date of each field report. `curve` is the actual line (date, y)."""
+    xs, ys, texts, colors = [], [], [], []
+    for m in reports:
+        y = value_on_or_before(curve, m.date)
+        if y is None:
+            continue
+        xs.append(m.date.isoformat())
+        ys.append(y)
+        texts.append(report_tooltip(m, lang))
+        colors.append(PALETTE["flatline"] if m.photo == PHOTO_DISCREPANCY else PALETTE["text"])
+    if not xs:
+        return
+    fig.add_trace(go.Scatter(
+        x=xs, y=ys, mode="markers", name=t("chart.reports", lang), hovertext=texts, hoverinfo="text",
+        marker=dict(symbol="star", size=14, color=colors, line=dict(color=PALETTE["alive"], width=2))))
 def gap_text(gap_points: Optional[float], lang: str = "en") -> str:
     """"ahead by X pts", "behind by X pts" or "on plan" for the Status_Date callout ("" without a gap)."""
     key = gap_label_key(gap_points)
     if key is None or gap_points is None:
         return ""
     return t(f"chart.gap_{key}", lang, pts=f"{abs(round(gap_points, 1)):.1f}")
-def build_percent_figure(series: PercentSeries, status_date: date, lang: str = "en") -> SCurve:
+def build_percent_figure(series: PercentSeries, status_date: date, lang: str = "en",
+                         orders: Sequence[ChangeOrderRecord] = (),
+                         reports: Sequence[ReportMarker] = ()) -> SCurve:
     """"Physical progress (%)" view: Planned % (PV / BAC) to the planned finish and Actual % (EV / BAC)
     up to the Status_Date, y-axis 0..100, a one-decimal label only on the last point and a gap callout.
     AC is never drawn here (Req 32.5). Fewer than 2 actual points returns the message key (Req 32.7)."""
@@ -135,6 +208,8 @@ def build_percent_figure(series: PercentSeries, status_date: date, lang: str = "
         textposition="top left", textfont=dict(color=PALETTE["alive"]),
         line=dict(color=PALETTE["alive"], width=3, dash="solid"),
         marker=dict(symbol="circle", size=7)))
+    add_report_markers(fig, reports, series.actual, lang)
+    add_change_order_lines(fig, orders, status_date, lang)
     iso = status_date.isoformat()
     fig.add_shape(type="line", x0=iso, x1=iso, y0=0, y1=1, xref="x", yref="paper",
                   line=dict(color=PALETTE["text"], width=1, dash="dot"), name="status_date")

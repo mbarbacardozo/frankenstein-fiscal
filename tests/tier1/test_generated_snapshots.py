@@ -51,9 +51,9 @@ def test_weekly_snapshots_spaced_7_days_ending_on_the_status_date(snapshots):
         assert all((b[0] - a[0]).days == 7 for a, b in zip(rows, rows[1:])), key
 
 
-def test_history_starts_with_the_package_and_follows_its_planned_s_curve(wbs, snapshots):
-    """The actual history comes from the baseline: it starts in the planned start week near 0 percent and
-    stays within 12 points of the package's own planned percent (scaled to the reported final percent)."""
+def test_history_starts_with_the_package_in_its_planned_start_week(wbs, snapshots):
+    """The actual history starts in the planned start week near 0 percent. How far it strays from the plan
+    afterwards (lag, plateaus, catch-up) is checked in test_snapshot_realism.py."""
     from src.pv import fraction_at
     for key, rows in snapshots.items():
         start = date.fromisoformat(wbs[key]["planned_start"])
@@ -64,9 +64,6 @@ def test_history_starts_with_the_package_and_follows_its_planned_s_curve(wbs, sn
             continue                                   # started work although the plan has barely begun
         assert 0 <= (rows[0][0] - start).days <= 6, key
         assert rows[0][1] <= 5.0, key
-        for d, pct, _ in rows:
-            expected = final * fraction_at(d, start, finish) / plan_status
-            assert abs(pct - expected) <= 12.0, (key, d)
 def test_percent_and_cost_never_decrease(snapshots):
     for key, rows in snapshots.items():
         assert all(b[1] >= a[1] and b[2] >= a[2] for a, b in zip(rows, rows[1:])), key

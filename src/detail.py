@@ -59,6 +59,16 @@ def find_project(store: db.SessionStore, project_key: str) -> Optional[ProjectRe
         if p.project_id == project_key:
             return p
     return None
+PHOTO_OK, PHOTO_DISCREPANCY, PHOTO_PENDING = "ok", "discrepancy", "pending"
+@dataclass(frozen=True)
+class ReportMarker:
+    """A Progress_Report saved in this session, as a point on the chart (no I/O, no text)."""
+    date: date
+    wbs_code: str
+    percent: float                          # reported percent of the package
+    comment: str
+    photo: Optional[str] = None             # None (no photo), PHOTO_OK, PHOTO_DISCREPANCY or PHOTO_PENDING
+    visible_percent: Optional[float] = None
 @dataclass
 class SeriesData:
     """Inputs of the S_Curve: weekly points, daily PV and the project's Change_Orders."""
@@ -69,6 +79,7 @@ class SeriesData:
     bac_original: float
     # Daily PV and BAC_current from the project start to the planned finish (Req 32.2).
     planned_daily: list[PlannedPoint] = field(default_factory=list)
+    reports: list[ReportMarker] = field(default_factory=list)
 def build_series_data(store: db.SessionStore, project: ProjectRecord) -> SeriesData:
     """Weekly series (EV, AC, PV at snapshot dates) and daily PV for the S_Curve."""
     wps = db.get_work_packages(store, project.id)
@@ -97,7 +108,33 @@ def build_series_data(store: db.SessionStore, project: ProjectRecord) -> SeriesD
             for d, v in evm.planned_series(packages, order_inputs, project_dates[0], planned_end)]
     return SeriesData(weekly=weekly, pv_daily=pv_daily, orders=orders,
                       change_order_inputs=order_inputs,
-                      bac_original=sum(p.budget for p in packages), planned_daily=planned_daily)
+                      bac_original=sum(p.budget for p in packages), planned_daily=planned_daily,
+                      reports=report_markers(store, project, packages=wps))
+def report_markers(store: db.SessionStore, project: ProjectRecord, packages=None) -> list[ReportMarker]:
+    """Progress_Reports of the project (saved on the Progress Report page), oldest first, with their photo check."""
+    wps = packages if packages is not None else db.get_work_packages(store, project.id)
+    codes = {w.id: w.wbs_code for w in wps}
+    checks: dict[int, object] = {}
+    for c in db.get_photo_checks(store, project.id):               # newest first
+        if c.progress_report_id is not None:
+            checks.setdefault(c.progress_report_id, c)
+    out = []
+    for r in db.list_progress_reports(store, project.id):
+        if r.work_package_id not in codes:
+            continue
+        check = checks.get(r.id)
+        photo = visible = None
+        if check is not None:
+            if check.pending:
+                photo = PHOTO_PENDING
+            else:
+                photo = PHOTO_DISCREPANCY if check.discrepancy_flagged else PHOTO_OK
+                visible = check.visible_progress
+        elif r.photo_path:                                          # photo attached, check not stored
+            photo = PHOTO_PENDING
+        out.append(ReportMarker(r.report_date, codes[r.work_package_id], r.percent_complete,
+                                r.comment or "", photo, visible))
+    return sorted(out, key=lambda m: (m.date, m.wbs_code))
 def build_project_detail(store: db.SessionStore, project: ProjectRecord) -> ProjectDetail:
     """Metrics, package rows, variance driver and budget split of one project."""
     metrics = portfolio.metrics_for_project(store, project)

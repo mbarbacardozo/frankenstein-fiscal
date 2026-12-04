@@ -58,6 +58,8 @@ def mascot_svg(size: int = 56, title: str = MASCOT_TITLE) -> str:
 FLOAT_KEY = "ff-float"
 FLOAT_SIZE_PX = 64
 BUBBLE_CYCLE_SECONDS = 30
+BUBBLE_WIDTH_PX = 210
+BUBBLE_GUTTER_MIN_PX = 1100          # from this width the bubble lives in a reserved right gutter
 
 
 def floating_css() -> str:
@@ -72,14 +74,14 @@ def floating_css() -> str:
 <style>
 {root} {{ position: fixed; right: 18px; bottom: 16px; z-index: 1000; width: {FLOAT_SIZE_PX + 8}px;
   height: {FLOAT_SIZE_PX + 8}px; padding: 0; gap: 0; }}
-{root} [data-testid="stPopover"] button {{ width: {FLOAT_SIZE_PX + 8}px; height: {FLOAT_SIZE_PX + 8}px;
+{root} [data-testid="stPopover"] button, {root} .stButton button {{ width: {FLOAT_SIZE_PX + 8}px; height: {FLOAT_SIZE_PX + 8}px;
   min-height: 0; padding: 0; border-radius: 50%; border: 1px solid {rgba(p["glow"], 0.55)};
   background: {p["surface"]} url("data:image/svg+xml;utf8,{icon}") center / {FLOAT_SIZE_PX}px no-repeat;
   box-shadow: 0 0 16px {rgba(p["glow"], 0.45)}; color: transparent; font-size: 0;
   animation: ff-float 5s ease-in-out infinite; }}
-{root} [data-testid="stPopover"] button * {{ display: none; }}
-{root} [data-testid="stPopover"] button:hover {{ border-color: {p["accent"]}; }}
-{root} .ff-bubble {{ position: absolute; right: {FLOAT_SIZE_PX + 16}px; bottom: 14px; width: 230px;
+{root} [data-testid="stPopover"] button *, {root} .stButton button * {{ display: none; }}
+{root} [data-testid="stPopover"] button:hover, {root} .stButton button:hover {{ border-color: {p["accent"]}; }}
+{root} .ff-bubble {{ position: absolute; right: 0; bottom: {FLOAT_SIZE_PX + 16}px; width: {BUBBLE_WIDTH_PX}px;
   background: {p["surface"]}; color: {p["text"]}; border: 1px solid {rgba(p["glow"], 0.55)};
   border-radius: 14px 14px 4px 14px; padding: 9px 13px; font-size: 0.85rem; line-height: 1.35;
   box-shadow: 0 0 14px {rgba(p["glow"], 0.3)}; opacity: 0; visibility: hidden; pointer-events: none;
@@ -88,10 +90,20 @@ def floating_css() -> str:
 @keyframes ff-bubble {{ 0%, 2% {{ opacity: 0; visibility: hidden; }} 5%, 28% {{ opacity: 1; visibility: visible; }}
   32%, 100% {{ opacity: 0; visibility: hidden; }} }}
 [data-testid="stPopoverBody"] {{ max-width: min(380px, 92vw); }}
-@media (min-width: 768px) {{ .block-container {{ padding-right: {FLOAT_SIZE_PX + 40}px; }} }}
-@media (max-width: 767px) {{ {root} .ff-bubble {{ display: none; }} {root} {{ right: 8px; bottom: 8px; }} }}
+/* Wide screens: the page keeps a right gutter as wide as the bubble + mascot, so the bubble (above the mascot)
+   never sits over content. */
+@media (min-width: {BUBBLE_GUTTER_MIN_PX}px) {{ .block-container {{ padding-right: {BUBBLE_WIDTH_PX + 52}px; }} }}
+/* Narrower screens: no room for a gutter. The bubble becomes a strip along the bottom edge, left of the mascot, and
+   the page gets bottom padding so every line of content can be scrolled clear of it. */
+@media (max-width: {BUBBLE_GUTTER_MIN_PX - 1}px) {{
+  .block-container {{ padding-bottom: 7.5rem; }}
+  {root} .ff-bubble {{ position: fixed; left: 12px; right: {FLOAT_SIZE_PX + 36}px; bottom: 12px; width: auto;
+    border-radius: 14px 4px 14px 14px; max-height: 6.5rem; overflow-y: auto; }}
+}}
+@media (max-width: 767px) {{ {root} {{ right: 8px; bottom: 8px; }} {root} .ff-bubble {{ right: {FLOAT_SIZE_PX + 24}px; bottom: 8px;
+  font-size: 0.8rem; }} }}
 @media (prefers-reduced-motion: reduce) {{
-  {root} [data-testid="stPopover"] button {{ animation: none; }}
+  {root} [data-testid="stPopover"] button, {root} .stButton button {{ animation: none; }}
   {root} .ff-bubble {{ animation: none; opacity: 0; visibility: hidden; }}
   {root}:hover .ff-bubble, {root}:focus-within .ff-bubble {{ opacity: 1; visibility: visible; }}
 }}
@@ -120,8 +132,11 @@ def render_floating(page_key: str, lang: str) -> None:
         st.markdown(bubble_html(t(ux.mascot_tip_key(page_key, loaded_ids), lang)), unsafe_allow_html=True)
         from app import chat_ui
         if st.session_state.get(chat_ui.OPEN_KEY):
-            # The chat dialog opens in this run. A popover cannot be closed from Python, so it is left out of
-            # this run: the browser drops its open state and it comes back closed on the next full run.
+            # The chat dialog opens in this run. A popover cannot be closed from Python and closing a dialog does
+            # not rerun the page, so a popover left open here would sit under the dialog. Draw a plain button with the
+            # same look instead (a different element type, so the browser drops the open state). The mascot is
+            # on screen in every run; the next run brings the popover back, closed.
+            st.button("\U0001F47B", key="ff_float_placeholder", help=t("mascot.open", lang))
             return
         with st.popover("\U0001F47B", help=t("mascot.open", lang)):
             st.markdown(f"**{t('help.panel_title', lang)}**")
