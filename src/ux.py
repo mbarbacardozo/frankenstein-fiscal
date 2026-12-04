@@ -32,13 +32,15 @@ def status_text(status: PortfolioStatus, lang: str) -> str:
     """One line for the top bar: "Portfolio loaded · 10 projects" or "No portfolio loaded"."""
     if not status.loaded:
         return t("topbar.not_loaded", lang)
-    return t("topbar.loaded", lang, n=status.projects)
+    return t("topbar.loaded_one" if status.projects == 1 else "topbar.loaded", lang, n=status.projects)
 def date_text(status: PortfolioStatus, lang: str) -> str:
     """"Data date 2026-11-30", or "Data date n/d" when nothing is loaded."""
     return t("topbar.date", lang, date=status.data_date.isoformat() if status.data_date else "n/d")
 def welcome_status_text(status: PortfolioStatus, lang: str) -> str:
     """The Welcome page line: "Demo portfolio loaded (10 projects, data date 2026-11-30)"."""
     key = "welcome.demo_loaded" if status.demo else "welcome.portfolio_loaded"
+    if status.projects == 1:
+        key += "_one"
     return t(key, lang, n=status.projects, date=status.data_date.isoformat() if status.data_date else "n/d")
 def board_sort_key(severity: str, ticket_id: str, severities: Sequence[str]) -> tuple[int, int]:
     """Most severe first, then the ticket number (FF-12 comes after FF-3)."""
@@ -52,3 +54,9 @@ def split_visible(items: Sequence[T], extra_pages: int = 0) -> tuple[list[T], in
     """(cards to draw, number of hidden cards). The input order is kept."""
     n = visible_count(len(items), extra_pages)
     return list(items[:n]), len(items) - n
+
+def mascot_tip_key(page_key: str, project_ids: Sequence[str]) -> str:
+    """i18n key of the mascot tip. The Visual Inspection tip names P03, so it needs P03 in the portfolio."""
+    if page_key == "visual_inspection" and "P03" not in project_ids:
+        return "mascot.tip.visual_inspection_generic"
+    return f"mascot.tip.{page_key}"

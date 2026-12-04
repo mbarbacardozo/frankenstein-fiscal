@@ -39,14 +39,27 @@ def photo_for_package(project_id: str, wbs_code: str) -> Optional[DemoPhoto]:
     return next((p for p in demo_photos(project_id) if p.wbs_code == wbs_code), None)
 def run_check(store: Any, project: ProjectRecord, package: WorkPackageRecord, image: bytes, *,
               photo_name: str, demo_photo: Optional[DemoPhoto] = None,
-              live: bool = False) -> vision.PhotoCheck:
+              live: bool = False, language: str = "en") -> vision.PhotoCheck:
     """Analyze one photo. A Demo_Photo of a demo project reads the Output_Cache unless `live`."""
     use_cache = bool(demo_photo is not None and project.is_demo and not live)
     entry = vision.demo_cache_entry(project.project_id, package.wbs_code) if use_cache else None
     return vision.analyze_photo(
         store, package.id, image, reported_percent=package.percent_complete,
         wbs_code=package.wbs_code, wbs_name=package.wbs_name, scope=package.scope_description,
-        photo_name=photo_name, cache_entry=entry, demo_mode=use_cache)
+        photo_name=photo_name, cache_entry=entry, demo_mode=use_cache, language=language)
 def package_checks(store: Any, project: ProjectRecord, package: WorkPackageRecord) -> list[PhotoCheckRecord]:
     """Stored checks of one package, newest first."""
     return db.get_photo_checks(store, project.id, work_package_id=package.id)
+
+def shown_description(check: Any, project: ProjectRecord, package: WorkPackageRecord,
+                      language: str) -> tuple[str, bool]:
+    """(text, is_english_fallback) of a photo check description for the UI language.
+    A cached check (PhotoCheck or stored record with source "cache") reads `description_es` from the
+    Output_Cache; a live check keeps the language it was generated in (never marked as fallback)."""
+    text = str(getattr(check, "description", "") or "")
+    if language != "es" or getattr(check, "source", "") != "cache" or not text:
+        return text, False
+    entry = vision.demo_cache_entry(project.project_id, package.wbs_code)
+    if not entry or str(entry.get("description", "")) != text:
+        return text, False
+    return vision.localized_description(entry, language)

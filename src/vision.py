@@ -52,15 +52,18 @@ def image_format(data: bytes) -> Optional[str]:
     return None
 
 
-def build_prompt(wbs_code: str, wbs_name: str, scope: str = "") -> str:
-    """Vision instruction. The reported percent is never sent, so it cannot anchor the estimate."""
+def build_prompt(wbs_code: str, wbs_name: str, scope: str = "", language: str = "en") -> str:
+    """Vision instruction. The reported percent is never sent, so it cannot anchor the estimate.
+    `language` ("en" or "es") only sets the language of the one-sentence description."""
     scope_line = f" Scope: {scope}." if scope else ""
+    lang_line = (" Write the description in Spanish." if language == "es"
+                 else " Write the description in English.")
     return (
         "You are a construction inspector for an oil and gas capital project. Look at this field "
         f"photo of work package {wbs_code} \"{wbs_name}\".{scope_line} Describe in one sentence "
         "the progress you can see (for example: open trench without pipe, pipe laid, welds "
         "visible, backfill done) and estimate the visible percent complete of this work package "
-        "from 0 to 100, judging only what the photo shows."
+        "from 0 to 100, judging only what the photo shows." + lang_line
     )
 
 
@@ -109,7 +112,8 @@ MSG_CACHE_MISSING = ("The precomputed photo check is missing. Run "
 
 
 def check_photo_live(image_bytes: bytes, reported_percent: float, wbs_code: str, wbs_name: str,
-                     scope: str = "", margin: float = config.DISCREPANCY_MARGIN) -> PhotoCheck:
+                     scope: str = "", margin: float = config.DISCREPANCY_MARGIN,
+                     language: str = "en") -> PhotoCheck:
     """One live vision call. Never raises for provider or format problems; never writes anything."""
     from src import llm
 
@@ -117,7 +121,7 @@ def check_photo_live(image_bytes: bytes, reported_percent: float, wbs_code: str,
     if image_format(image_bytes) is None:
         return PhotoCheck("unsupported", reported, message=MSG_UNSUPPORTED)
     try:
-        result = llm.analyze_image(image_bytes, build_prompt(wbs_code, wbs_name, scope))
+        result = llm.analyze_image(image_bytes, build_prompt(wbs_code, wbs_name, scope, language))
     except llm.LLMRateLimitError:
         return PhotoCheck("rate_limit", reported, message=MSG_RATE_LIMIT)
     except llm.LLMCredentialsMissingError:
@@ -136,6 +140,18 @@ def check_photo_live(image_bytes: bytes, reported_percent: float, wbs_code: str,
                       provider=result.provider, model_id=result.model_id, source="llm")
 
 
+def localized_description(entry: Optional[Mapping[str, Any]], language: str) -> tuple[str, bool]:
+    """(description, is_english_fallback) of one cache entry for the UI language.
+    Spanish uses `description_es` when present; otherwise the English text is returned with True."""
+    if not entry:
+        return "", False
+    english = str(entry.get("description", ""))
+    if language == "es":
+        spanish = str(entry.get("description_es") or "").strip()
+        if spanish:
+            return spanish, False
+        return english, bool(english)
+    return english, False
 def check_from_cache_entry(entry: Optional[Mapping[str, Any]], reported_percent: float,
                            margin: float = config.DISCREPANCY_MARGIN) -> PhotoCheck:
     """Photo check from one Output_Cache entry. The flag is recomputed from the AI value."""
@@ -165,7 +181,7 @@ def analyze_photo(store: Any, work_package_id: int, image_bytes: bytes, *,
                   reported_percent: float, wbs_code: str, wbs_name: str, scope: str = "",
                   photo_name: Optional[str] = None, progress_report_id: Optional[int] = None,
                   cache_entry: Optional[Mapping[str, Any]] = None, demo_mode: bool = False,
-                  margin: float = config.DISCREPANCY_MARGIN) -> PhotoCheck:
+                  margin: float = config.DISCREPANCY_MARGIN, language: str = "en") -> PhotoCheck:
     """Check one photo of a Work_Package and store the result as a photo check.
     Demo_Mode with a cache entry reads the Output_Cache (no live call). Otherwise one live call
     runs. A valid result is stored with its provider and model id; an unsupported format,
@@ -180,7 +196,7 @@ def analyze_photo(store: Any, work_package_id: int, image_bytes: bytes, *,
     elif demo_mode:
         check = PhotoCheck("missing", float(reported_percent), message=MSG_CACHE_MISSING)
     else:
-        check = check_photo_live(image_bytes, reported_percent, wbs_code, wbs_name, scope, margin)
+        check = check_photo_live(image_bytes, reported_percent, wbs_code, wbs_name, scope, margin, language)
     common = dict(progress_report_id=progress_report_id,
                   work_package_id=None if progress_report_id is not None else work_package_id,
                   photo_path=photo_name, photo_data=image_bytes)

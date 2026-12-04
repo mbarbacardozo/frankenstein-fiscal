@@ -2,6 +2,9 @@
   "P01": {
     "2.2": {
       "description": "The trench has been excavated and prepared with a gravel bed, with sections of the 6-inch pipe laid and partially covered by additional gravel.",
+      "description_es": "La zanja ha sido excavada y preparada con una base de grava, con secciones de la tubería de 6-inch colocadas y parcialmente cubiertas por grava adicional.",
+      "description_es_model_id": "gemini-3.1-flash-lite",
+      "description_es_provider": "gemini",
       "discrepancy_flagged": true,
       "file": "P01_2.2.jpg",
       "label": "Synthetic demo scenario",
@@ -14,6 +17,9 @@
   "P03": {
     "3.2": {
       "description": "The trench is fully excavated but remains empty with no pipe laid, backfilling, or signage present.",
+      "description_es": "La zanja está completamente excavada pero permanece vacía, sin tuberías instaladas, relleno ni señalización presente.",
+      "description_es_model_id": "gemini-3.1-flash-lite",
+      "description_es_provider": "gemini",
       "discrepancy_flagged": true,
       "file": "P03_3.2.jpg",
       "label": "Synthetic demo scenario",
@@ -26,6 +32,9 @@
   "P05": {
     "2.2": {
       "description": "The trench is partially excavated with some sections prepared with a gravel bed and a small portion of pipe laid, while the majority of the trench remains empty.",
+      "description_es": "La zanja está parcialmente excavada, con algunas secciones preparadas con una base de grava y una pequeña porción de tubería colocada, mientras que la mayor parte de la zanja permanece vacía.",
+      "description_es_model_id": "gemini-3.1-flash-lite",
+      "description_es_provider": "gemini",
       "discrepancy_flagged": false,
       "file": "P05_2.2.jpg",
       "label": "Synthetic demo scenario",
@@ -38,6 +47,9 @@
   "P07": {
     "3.1": {
       "description": "The excavation of the trench is underway with a backhoe present, but the flowline pipe has not yet been installed in the open trench.",
+      "description_es": "La excavación de la zanja está en curso con una retroexcavadora presente, pero la tubería de flujo aún no se ha instalado en la zanja abierta.",
+      "description_es_model_id": "gemini-3.1-flash-lite",
+      "description_es_provider": "gemini",
       "discrepancy_flagged": false,
       "file": "P07_3.1.jpg",
       "label": "Synthetic demo scenario",

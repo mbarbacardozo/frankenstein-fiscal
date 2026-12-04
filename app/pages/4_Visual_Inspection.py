@@ -20,7 +20,7 @@ store = current_store()
 STATUS_MESSAGES = {"unsupported": "vi.msg_unsupported", "invalid": "vi.msg_retry", "failed": "vi.msg_failed",
                    "rate_limit": "vi.msg_rate_limit", "no_credentials": "vi.msg_no_credentials",
                    "missing": "vi.msg_missing"}
-def _show_result(check: vision.PhotoCheck, truth, demo_label: bool) -> None:
+def _show_result(check: vision.PhotoCheck, truth, demo_label: bool, project, package) -> None:
     if not check.ok:
         st.warning(t(STATUS_MESSAGES.get(check.status, "vi.msg_retry"), lang))
         return
@@ -36,8 +36,9 @@ def _show_result(check: vision.PhotoCheck, truth, demo_label: bool) -> None:
         st.error(t("vi.discrepancy", lang, margin=margin))
     else:
         st.success(t("vi.consistent", lang, margin=margin))
-    if check.description:
-        st.write(t("vi.description", lang, text=check.description))
+    text, fallback = inspection.shown_description(check, project, package, lang)
+    if text:
+        st.write(t("vi.description", lang, text=text + (f" {t('vi.en_label', lang)}" if fallback else "")))
     source = t("vi.src_cache" if check.source == "cache" else "vi.src_llm", lang)
     st.caption(t("vi.model", lang, provider=check.provider, model=check.model_id, source=source))
     if truth is not None:
@@ -99,25 +100,29 @@ def _page() -> None:
     if st.button(t("vi.analyze", lang), type="primary", key="vi_analyze", disabled=image is None):
         with st.spinner(t("vi.spinner", lang)):
             st.session_state[result_key] = (inspection.run_check(
-                store, project, package, image, photo_name=name, demo_photo=photo, live=live), photo)
+                store, project, package, image, photo_name=name, demo_photo=photo, live=live, language=lang), photo)
     shown = st.session_state.get(result_key)
     if shown is not None:
         check, used_photo = shown
         _show_result(check, used_photo.ground_truth if used_photo else None,
-                     demo_label=project.is_demo and used_photo is not None)
+                     demo_label=project.is_demo and used_photo is not None, project=project, package=package)
     st.subheader(t("vi.history", lang))
     checks = inspection.package_checks(store, project, package)
     if not checks:
         st.caption(t("vi.history_none", lang))
     else:
         yes, no = t("vi.yes", lang), t("vi.no", lang)
+
+        def _desc(c) -> str:
+            text, fallback = inspection.shown_description(c, project, package, lang)
+            return text + (f" {t('vi.en_label', lang)}" if fallback else "")
         chrome.wide_table([{
             t("vi.col_reported", lang): ui.format_metric(c.reported_percent, "percent"),
             t("vi.col_visible", lang): ui.format_metric(c.visible_progress, "percent"),
             t("vi.col_flag", lang): "" if c.pending else (yes if c.discrepancy_flagged else no),
             t("vi.col_status", lang): t("vi.pending" if c.pending else "vi.done", lang),
             t("vi.col_source", lang): f"{c.provider or ''} {c.model_id or ''}".strip() or "-",
-            t("vi.col_description", lang): c.description,
+            t("vi.col_description", lang): _desc(c),
         } for c in checks], wrap=[t("vi.col_description", lang)])
 with chrome.page_guard(lang):
     _page()

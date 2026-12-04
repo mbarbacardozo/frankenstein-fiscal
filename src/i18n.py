@@ -572,6 +572,7 @@ _add({
     "vi.src_cache": ("saved demo result", "resultado demo guardado"),
     "vi.src_llm": ("live call", "llamada en vivo"),
     "vi.description": ("What the model sees: {text}", "Lo que ve el modelo: {text}"),
+    "vi.en_label": ("(EN)", "(EN)"),
     "vi.truth_note": ("The human expert value is shown for comparison only; the discrepancy uses the AI value.",
                       "El valor del experto humano se muestra solo para comparar; la discrepancia usa el "
                       "valor de la IA."),
@@ -896,6 +897,9 @@ _add({
     "mascot.tip.visual_inspection": (
         "P03 reports 80%... but the photo shows about 5%. Haunted?",
         "P03 reporta 80%... pero la foto muestra cerca de 5%. ¿Embrujado?"),
+    "mascot.tip.visual_inspection_generic": (
+        "A photo is evidence, not proof. If it shows far less than reported, ask why.",
+        "Una foto es evidencia, no prueba. Si muestra mucho menos de lo reportado, pregunta por qué."),
     "mascot.tip.progress_report": (
         "Progress cannot go down without a comment. Ghosts like a paper trail.",
         "El avance no puede bajar sin un comentario. A los fantasmas les gusta el rastro en papel."),
@@ -1576,11 +1580,18 @@ _add({
     "guide.go_evm": ("Open the EVM Guide for the formulas", "Abrir la Guía EVM para ver las fórmulas"),
     "guide.go_page": ("Open {page}", "Abrir {page}"),
     "topbar.loaded": ("Portfolio loaded · {n} projects", "Portafolio cargado · {n} proyectos"),
+    "topbar.loaded_one": ("Portfolio loaded · {n} project", "Portafolio cargado · {n} proyecto"),
     "topbar.not_loaded": ("No portfolio loaded", "Sin portafolio cargado"),
     "topbar.date": ("Data date {date}", "Fecha de datos {date}"),
     "welcome.demo_loaded": (
         "Demo portfolio loaded ({n} projects, data date {date})",
         "Portafolio demo cargado ({n} proyectos, fecha de datos {date})"),
+    "welcome.demo_loaded_one": (
+        "Demo portfolio loaded ({n} project, data date {date})",
+        "Portafolio demo cargado ({n} proyecto, fecha de datos {date})"),
+    "welcome.portfolio_loaded_one": (
+        "Portfolio loaded ({n} project, data date {date})",
+        "Portafolio cargado ({n} proyecto, fecha de datos {date})"),
     "welcome.portfolio_loaded": (
         "Portfolio loaded ({n} projects, data date {date})",
         "Portafolio cargado ({n} proyectos, fecha de datos {date})"),

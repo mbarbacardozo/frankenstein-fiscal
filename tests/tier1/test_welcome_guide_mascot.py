@@ -6,7 +6,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from app import chrome, mascot, theme
-from src import db, demo, glossary, guide, i18n
+from src import ux, db, demo, glossary, guide, i18n
 from tests.helpers import APP, PROFILE
 
 PAGE_FILES = {
@@ -210,8 +210,18 @@ def test_mascot_tips_follow_the_page_and_the_popover_holds_the_glossary():
     assert "CPI below 1.00 means the project spends more than it earns." in html
     assert "ff-bubble" in html and "ff-float" in html
     assert any(b.key == "float_help_term" for b in at.selectbox)
-    at = _run("visual_inspection", profile=True)
+    at = _run("visual_inspection", profile=True, demo_loaded=True)
     assert "P03 reports 80%... but the photo shows about 5%. Haunted?" in " ".join(m.value for m in at.markdown)
+
+
+def test_the_p03_tip_needs_p03_in_the_loaded_portfolio():
+    at = _run("visual_inspection", profile=True)             # nothing loaded
+    html = " ".join(m.value for m in at.markdown)
+    assert "P03" not in html.split("ff-bubble")[1].split("</div>")[0]
+    assert i18n.t("mascot.tip.visual_inspection_generic", "en") in html
+    assert ux.mascot_tip_key("visual_inspection", ["P01"]) == "mascot.tip.visual_inspection_generic"
+    assert ux.mascot_tip_key("visual_inspection", ["P01", "P03"]) == "mascot.tip.visual_inspection"
+    assert ux.mascot_tip_key("evm_control", []) == "mascot.tip.evm_control"
 
 
 def test_theme_has_no_new_hex_colors_outside_the_palette_in_app():

@@ -200,3 +200,17 @@ def test_footer_has_author_license_and_both_links(page_key, lang, built):
     if page_key != "welcome":                      # the entry page resolves page links, the others fall back to a caption
         assert any(c.value == i18n.t("footer.guide", lang) for c in at.caption)
     assert 'st.page_link(PAGE_PATHS["user_guide"]' in (APP / "chrome.py").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("n,en,es", [(1, "Portfolio loaded · 1 project", "Portafolio cargado · 1 proyecto"),
+                                     (2, "Portfolio loaded · 2 projects", "Portafolio cargado · 2 proyectos"),
+                                     (10, "Portfolio loaded · 10 projects", "Portafolio cargado · 10 proyectos")])
+def test_top_bar_status_uses_the_singular_for_one_project(n, en, es):
+    status = ux.PortfolioStatus(True, n, date(2026, 11, 30), False)
+    assert ux.status_text(status, "en") == en and ux.status_text(status, "es") == es
+
+
+def test_welcome_status_uses_the_singular_for_one_project():
+    status = ux.PortfolioStatus(True, 1, date(2026, 11, 30), True)
+    assert ux.welcome_status_text(status, "en") == "Demo portfolio loaded (1 project, data date 2026-11-30)"
+    assert ux.welcome_status_text(status, "es") == "Portafolio demo cargado (1 proyecto, fecha de datos 2026-11-30)"

@@ -108,11 +108,16 @@ def render_floating(page_key: str, lang: str) -> None:
     """Draw the floating mascot: tip bubble for this page and, on click, the Ask Fiscal Fantasma glossary in place.
     The glossary entries link to the EVM Guide through a button, so the session is kept."""
     import streamlit as st
-    from src import glossary, guide
+    from app.session import current_store
+    from src import db, glossary, guide, ux
     from src.i18n import t
     st.markdown(floating_css(), unsafe_allow_html=True)
+    try:
+        loaded_ids = [p.project_id for p in db.list_projects(current_store())]
+    except Exception:                              # a tip must never break a page
+        loaded_ids = []
     with st.container(key=FLOAT_KEY):
-        st.markdown(bubble_html(t(f"mascot.tip.{page_key}", lang)), unsafe_allow_html=True)
+        st.markdown(bubble_html(t(ux.mascot_tip_key(page_key, loaded_ids), lang)), unsafe_allow_html=True)
         from app import chat_ui
         if st.session_state.get(chat_ui.OPEN_KEY):
             # The chat dialog opens in this run. A popover cannot be closed from Python, so it is left out of

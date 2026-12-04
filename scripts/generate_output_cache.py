@@ -15,6 +15,7 @@ Writes JSON files to data/synthetic/cache/, keyed by project_id:
 Commands (each is resumable, rate limited and stops cleanly on a quota error):
   python scripts/generate_output_cache.py --section diagnoses
   python scripts/generate_output_cache.py --section photo_checks
+  python scripts/generate_output_cache.py --section photo_descriptions   (text-only translation to Spanish)
   python scripts/generate_output_cache.py --section site_reports
   python scripts/generate_output_cache.py --section board_explanations
   python scripts/generate_output_cache.py --section <name> --status   (no network)
@@ -39,6 +40,7 @@ LANGUAGES = ("es", "en")
 SECTION_FILES = {
     "diagnoses": "diagnoses.json",
     "photo_checks": "photo_checks.json",
+    "photo_descriptions": "photo_checks.json",     # Spanish translation of the cached descriptions
     "site_reports": "site_reports.json",
     "board_explanations": "board_explanations.json",
 }
@@ -381,6 +383,94 @@ def generate_photo_checks(
     return written
 
 
+# --- photo_descriptions: Spanish text of the cached photo checks -----------------------------
+# The numbers of a cached photo check are never touched: only `description_es`,
+# `description_es_provider` and `description_es_model_id` are added, from the TEXT model.
+TRANSLATE_PROMPT = ("Translate this one-sentence description of a construction site photo from English to "
+                    "Spanish. Keep every number and unit as is. Reply with only the translation.\n\n{text}")
+def _has_spanish(entry: Any) -> bool:
+    return (isinstance(entry, dict) and bool(str(entry.get("description_es") or "").strip())
+            and bool(entry.get("description_es_model_id")) and bool(entry.get("description_es_provider")))
+def _description_targets(data: dict) -> list[tuple[str, str]]:
+    return [(p, c) for p, by in sorted(data.items()) if isinstance(by, dict)
+            for c, e in sorted(by.items()) if isinstance(e, dict) and str(e.get("description") or "").strip()]
+def pending_photo_descriptions(cache_dir: Path = CACHE_DIR) -> list[str]:
+    """Cached photo checks ("P03/3.2") without a Spanish description. No network, no writes."""
+    data = _existing(cache_dir / SECTION_FILES["photo_descriptions"])
+    return [f"{p}/{c}" for p, c in _description_targets(data) if not _has_spanish(data[p][c])]
+def _default_translate(text: str):
+    """(Spanish text, provider, model_id) from one text-LLM call; raises src.llm errors."""
+    from src import llm
+    llm.reset_rate_limit()
+    out = llm.generate_text(TRANSLATE_PROMPT.format(text=text), "es", max_tokens=300)
+    info = llm.last_call_info()
+    return out.strip(), (info.provider if info else None), (info.model_id if info else None)
+def generate_photo_descriptions(
+    languages: Sequence[str] = LANGUAGES,      # unused
+    *,
+    force: bool = False,
+    cache_dir: Path = CACHE_DIR,
+    translate: Optional[Callable[[str], Any]] = None,
+    pause: float = PAUSE_SECONDS,
+    attempts: int = ATTEMPTS,
+    out: Callable[[str], None] = print,
+) -> Path:
+    """Translate the English description of every cached photo check to Spanish (text model only).
+    Resumable, `pause` seconds apart, saved after every entry; a quota error keeps progress."""
+    from src import llm
+    translate = translate or _default_translate
+    path = cache_dir / SECTION_FILES["photo_descriptions"]
+    data: dict[str, Any] = _existing(path)
+    if not _description_targets(data):
+        raise CacheError("No cached photo check found. Run --section photo_checks first.")
+    first_call, quota_hit, failures, consecutive = True, False, [], 0
+    for project, code in _description_targets(data):
+        key = f"{project}/{code}"
+        entry = data[project][code]
+        if quota_hit or (_has_spanish(entry) and not force):
+            continue
+        if consecutive >= MAX_CONSECUTIVE_FAILURES:
+            failures.append(key)
+            continue
+        done = False
+        for attempt in range(1, attempts + 1):
+            if not first_call and pause:
+                time.sleep(pause)
+            first_call = False
+            try:
+                text, provider, model_id = translate(str(entry["description"]))
+            except (llm.LLMQuotaError, llm.LLMRateLimitError):
+                quota_hit = True
+                out(f"{key}: provider quota reached")
+                break
+            except (llm.LLMCredentialsMissingError, llm.LLMAuthError) as exc:
+                raise CacheError(f"{key}: {exc}") from None
+            except llm.LLMError:
+                out(f"{key}: attempt {attempt} failed")
+                continue
+            if str(text).strip() and provider and model_id:
+                entry["description_es"] = str(text).strip()
+                entry["description_es_provider"] = str(provider)
+                entry["description_es_model_id"] = str(model_id)
+                write_section("photo_descriptions", data, cache_dir)
+                out(f"{key}: ok ({provider} / {model_id})")
+                done = True
+                break
+            out(f"{key}: attempt {attempt} gave an empty translation")
+        if quota_hit:
+            continue
+        consecutive = 0 if done else consecutive + 1
+        if not done:
+            failures.append(key)
+    written = write_section("photo_descriptions", data, cache_dir)
+    remaining = pending_photo_descriptions(cache_dir)
+    if quota_hit:
+        raise QuotaReached(f"Provider quota reached. {len(remaining)} Spanish descriptions remain "
+                           f"({', '.join(remaining)}). Wait for the quota to reset and run the same command again.")
+    if failures:
+        raise CacheError(f"No translation for: {', '.join(failures)}. The finished entries "
+                         "were saved; run the script again to resume.")
+    return written
 # --- site_reports (task 14.3) -------------------------------------------------------------------
 def _is_valid_report_entry(data: Any, key: str, language: str, store, project) -> bool:
     """True when the cached report text records its provenance, passes the Diagnosis_Validator and the
@@ -663,11 +753,13 @@ def generate_board_explanations(
 # Section generators are registered here.
 SECTIONS: dict[str, Callable[..., Any]] = {"diagnoses": generate_diagnoses,
                                            "photo_checks": generate_photo_checks,
+                                           "photo_descriptions": generate_photo_descriptions,
                                            "site_reports": generate_site_reports,
                                            "board_explanations": generate_board_explanations}
 PENDING: dict[str, Callable[..., list[str]]] = {
     "diagnoses": lambda languages: pending_diagnoses(languages),
     "photo_checks": lambda languages: pending_photo_checks(),
+    "photo_descriptions": lambda languages: pending_photo_descriptions(),
     "site_reports": lambda languages: pending_site_reports(languages),
     "board_explanations": lambda languages: pending_board_explanations(languages),
 }
