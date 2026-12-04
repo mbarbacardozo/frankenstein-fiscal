@@ -27,27 +27,6 @@ def _demo_ready() -> bool:
         return False
     clear_session_expired()
     return True
-def _go(step: judges.Step) -> None:
-    """Open the page of one step on the right project, package or ticket."""
-    if not _demo_ready():
-        return
-    if step.key == "photo":
-        code = judges.flagged_package(store)
-        if code is None:
-            st.warning(t("judges.no_target", lang, project=PROJECT))
-            return
-        st.session_state[judges.INSPECTION_FOCUS_KEY] = code
-    elif step.key == "ticket":
-        ticket_id = judges.verify_ticket(store)
-        if ticket_id is None:
-            st.warning(t("judges.no_target", lang, project=PROJECT))
-            return
-        st.session_state[judges.BOARD_FOCUS_KEY] = ticket_id
-    if step.key in ("evm", "photo", "ticket"):
-        st.session_state["selected_project"] = PROJECT
-        for stale in ("detail_project", "vi_project"):
-            st.session_state.pop(stale, None)
-    st.switch_page(chrome.PAGE_PATHS[step.page_key])
 def _values(step: judges.Step) -> dict[str, str]:
     """Placeholders of a step text; the package and the ticket come from the data when the demo is loaded."""
     values = {"project": PROJECT, "code": judges.display_package(store), "ticket": ""}
@@ -58,21 +37,29 @@ def _page() -> None:
     st.markdown(t("judges.intro", lang))
     st.subheader(t("judges.path_title", lang))
     status = ux.portfolio_status(db.list_projects(store))
+    done = judges.visited_steps(st.session_state, status.demo)
+    upcoming = judges.next_to_do(done)
     for step in judges.STEPS:
         v = _values(step)
-        with st.container(key=f"ffcard-judge-{step.index}"):
-            st.markdown(f"**{t('judges.step_label', lang, n=step.index)} · {t(f'judges.step_{step.key}_title', lang, **v)}**")
+        mark = "✓ " if step.index in done else ""
+        card = "ffcard-judgenext" if step.index == upcoming else "ffcard-judge"
+        with st.container(key=f"{card}-{step.index}"):
+            if step.index == upcoming:
+                st.markdown(f"<span class='ff-judge-next'>{t('judges.next_badge', lang)}</span>", unsafe_allow_html=True)
+            st.markdown(f"**{mark}{t('judges.step_label', lang, n=step.index)} · {t(f'judges.step_{step.key}_title', lang, **v)}**")
             st.caption(t(f"judges.step_{step.key}_text", lang, **v))
             no_id = step.key == "ticket" and not v["ticket"]
             label = t(f"judges.step_{step.key}_btn{'_noid' if no_id else ''}", lang, **v)
             if step.key == "load":
                 if status.demo:
+                    judges.mark_visited(st.session_state, 1)
                     st.success(t("judges.step_load_done", lang, n=status.projects), icon=":material/check_circle:")
                 elif st.button(label, key=f"judge_step_{step.key}", type="primary", width="stretch"):
                     if _demo_ready():
+                        judges.mark_visited(st.session_state, 1)
                         st.rerun()
             elif st.button(label, key=f"judge_step_{step.key}", width="stretch"):
-                _go(step)
+                chrome.open_judge_step(step, store, lang)
     st.subheader(t("judges.look_title", lang))
     acc = judges.accuracy_values()
     for key in judges.LOOK_FOR:

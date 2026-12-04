@@ -8,8 +8,8 @@ VERSION: 1.0
 """
 from __future__ import annotations
 from dataclasses import dataclass
-from typing import Any, Mapping, Optional
-from src import board_data, db, demo, deviation_board as dvb
+from typing import Any, MutableMapping, Mapping, Optional
+from src import board_data, db, demo, deviation_board as dvb, ux
 TARGET_PROJECT = "P03"            # the demo project with a Critical alert and a flagged photo
 TESTS_CLAIM = "1,000+"            # checked against the collected tests by tests/tier1/test_judges.py
 BOARD_FOCUS_KEY = "board_focus_ticket"          # read once by the Deviation Board page
@@ -65,3 +65,55 @@ def accuracy_values() -> Optional[Mapping[str, str]]:
     return {"top3": f"{float(acc['top3']):.1%}", "top1": f"{float(acc['top1']):.1%}", "target": f"{float(acc['target']):.0%}",
             "n": str(int(acc.get("n", 0))), "name_top3": f"{float(acc.get('name_only_top3', 0.0)):.1%}",
             "met": "yes" if acc.get("meets_target", float(acc["top3"]) >= float(acc["target"])) else "no"}
+
+# --- guided mode: the bar on the pages a For Judges button opens ---------------------------------------------------
+GUIDE_KEY = "judge_guide_step"        # session: the step whose page was opened from For Judges (guided mode)
+VISITED_KEY = "judge_visited"         # session: indexes of the steps already visited
+QUERY_PARAM = "judge_step"            # URL: keeps the bar through a rerun; a sidebar link drops it (guided mode ends)
+def step_by_index(index: int) -> Optional[Step]:
+    return next((s for s in STEPS if s.index == index), None)
+def next_step(step: Step) -> Optional[Step]:
+    """The step after this one, None after the last."""
+    return step_by_index(step.index + 1)
+def visited_steps(state: Mapping[str, Any], demo_loaded: bool = False) -> set[int]:
+    """Steps visited in this session; step 1 also counts when the demo portfolio is loaded."""
+    done = {int(i) for i in state.get(VISITED_KEY, ())}
+    return done | {1} if demo_loaded else done
+def mark_visited(state: MutableMapping[str, Any], index: int) -> None:
+    state[VISITED_KEY] = sorted({int(i) for i in state.get(VISITED_KEY, ())} | {index})
+def next_to_do(visited: set[int]) -> Optional[int]:
+    """Index of the first step not visited yet, None when all five are done."""
+    return next((s.index for s in STEPS if s.index not in visited), None)
+def guided_step(state: MutableMapping[str, Any], params: Mapping[str, Any], page_key: str) -> Optional[Step]:
+    """The step to show the bar for on this page, or None. Guided mode needs the session step, the same URL
+    parameter and the page of that step. Anything else (a sidebar link, another page) ends it."""
+    step = step_by_index(int(state.get(GUIDE_KEY) or 0))
+    if step is not None and str(params.get(QUERY_PARAM, "")) == str(step.index) and step.page_key == page_key:
+        return step
+    state.pop(GUIDE_KEY, None)
+    return None
+def prepare(store: db.SessionStore, step: Step, state: MutableMapping[str, Any]) -> Optional[str]:
+    """Do what the button of a step does before opening its page: load the demo when missing, then set the
+    project, package or ticket to show. Returns None when ready, else "demo_failed" or "no_target"."""
+    if not ux.portfolio_status(db.list_projects(store)).demo:
+        if not demo.load_demo_portfolio(store).ok:
+            return "demo_failed"
+    if step.key == "photo":
+        code = flagged_package(store)
+        if code is None:
+            return "no_target"
+        state[INSPECTION_FOCUS_KEY] = code
+    elif step.key == "ticket":
+        ticket_id = verify_ticket(store)
+        if ticket_id is None:
+            return "no_target"
+        state[BOARD_FOCUS_KEY] = ticket_id
+    if step.key in ("evm", "photo", "ticket"):
+        state["selected_project"] = TARGET_PROJECT
+        for stale in ("detail_project", "vi_project"):
+            state.pop(stale, None)
+    return None
+def finish(state: MutableMapping[str, Any]) -> None:
+    """End guided mode with all five steps marked done."""
+    state[VISITED_KEY] = [s.index for s in STEPS]
+    state.pop(GUIDE_KEY, None)

@@ -54,6 +54,7 @@ CARD_PADDING_PX = 20
 CARD_GAP_PX = 16
 METRIC_LABEL_REM = 0.78      # metric card label: smaller than the default so it fits, and it wraps instead of clipping
 TOPBAR_TOP_REM = 0          # Streamlit's header scrolls away (position: absolute), so the bar pins to the very top
+JUDGE_BAR_TOP_REM = 4.6      # the For Judges bar pins below the two-row top bar
 TABLE_MAX_HEIGHT_REM = 28    # large tables: about 12 visible rows (header included), then the container scrolls
 TOOLBAR_CLEARANCE_REM = 4.25  # top padding of the page: the Streamlit toolbar (Share) sits above the top bar
 METRIC_VALUE_REM = 1.4       # metric card value (the number): unchanged
@@ -334,7 +335,14 @@ div[class*="st-key-ffcard-module-"] {{ min-height: 11rem; }}
 .ff-stats > div {{ min-width: 3.2rem; }}
 .st-key-fffooter {{ align-items: center; }}
 .ff-footer a {{ white-space: nowrap; }}
+/* For Judges guided bar: sticky under the top bar on wide screens, in the page flow on a phone (never covers content) */
+div[class*="st-key-ffjudgebar"] {{ position: sticky; top: {JUDGE_BAR_TOP_REM}rem; z-index: 980; background: {p["surface"]};
+  border: 1px solid {p["accent"]}; border-radius: 12px; padding: 0.4rem 0.8rem; margin-bottom: 0.75rem; }}
+div[class*="st-key-ffjudgebar"] p {{ overflow-wrap: anywhere; margin: 0; }}
+div[class*="st-key-ffcard-judgenext"] {{ border-color: {p["accent"]}; }}
+.ff-judge-next {{ color: {p["accent"]}; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }}
 @media (max-width: 640px) {{
+  div[class*="st-key-ffjudgebar"] {{ position: static; }}
   .block-container {{ padding-left: 1rem; padding-right: 1rem; }}
   .ff-topbar {{ padding: 0.4rem 0.7rem; }}
   .ff-topbar-page {{ font-size: 0.95rem; width: 100%; }}

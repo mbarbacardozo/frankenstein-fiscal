@@ -227,6 +227,48 @@ def tour_banner(page_key: str, lang: str) -> None:
         if leave.button(t("tour.exit", lang), key="tour_exit", width="stretch"):
             st.session_state.pop(tour.STATE_KEY, None)
             st.rerun()
+def open_judge_step(step, store, lang: str) -> None:
+    """What a For Judges step button does, also used by the bar's Next: prepare the data, open the page of the step in
+    guided mode (session step + URL parameter) and mark the step visited. Shows a message and stays when it cannot."""
+    from app.session import clear_session_expired
+    from src import judges
+    problem = judges.prepare(store, step, st.session_state)
+    if problem == "demo_failed":
+        st.error(t("judges.demo_failed", lang))
+        return
+    if problem == "no_target":
+        st.warning(t("judges.no_target", lang, project=judges.TARGET_PROJECT))
+        return
+    clear_session_expired()
+    judges.mark_visited(st.session_state, step.index)
+    st.session_state[judges.GUIDE_KEY] = step.index
+    st.switch_page(PAGE_PATHS[step.page_key], query_params={judges.QUERY_PARAM: str(step.index)})
+def judge_bar(page_key: str, lang: str) -> None:
+    """Bar under the top bar, only on a page opened from a For Judges step: the step, Back and Next (or Finish).
+    Opening a page from the sidebar drops the URL parameter, which ends guided mode (src/judges.guided_step)."""
+    from app.session import current_store
+    from src import judges
+    step = judges.guided_step(st.session_state, st.query_params, page_key)
+    if step is None:
+        return
+    store = current_store()
+    values = {"project": judges.TARGET_PROJECT, "code": judges.display_package(store), "ticket": ""}
+    if step.key == "ticket":
+        values["ticket"] = judges.verify_ticket(store) or ""
+    title = t(f"judges.step_{step.key}_title", lang, **values)
+    following = judges.next_step(step)
+    with st.container(key="ffjudgebar"):
+        label, back, nxt = st.columns([5, 2, 2], vertical_alignment="center")
+        label.markdown(f"**{t('judges.bar_label', lang, n=step.index, total=len(judges.STEPS), title=title)}**")
+        if back.button(t("judges.bar_back", lang), key="judge_bar_back", width="stretch"):
+            st.session_state.pop(judges.GUIDE_KEY, None)
+            st.switch_page(PAGE_PATHS["judges"])
+        if following is not None:
+            if nxt.button(t("judges.bar_next", lang), key="judge_bar_next", type="primary", width="stretch"):
+                open_judge_step(following, store, lang)
+        elif nxt.button(t("judges.bar_finish", lang), key="judge_bar_finish", type="primary", width="stretch"):
+            judges.finish(st.session_state)
+            st.switch_page(PAGE_PATHS["judges"])
 def tech_badge(page_key: str, lang: str) -> None:
     """Small pills under the title that name the technologies behind this page (Req 37.5)."""
     from src import stitches
@@ -241,6 +283,7 @@ def page_setup(page_key: str, show_title: bool = True) -> str:
     theme.apply(welcome=page_key == "welcome")
     sidebar(lang)
     top_bar(page_key, lang)
+    judge_bar(page_key, lang)
     header(lang, page_key)
     if show_title:
         st.title(t(f"nav.{page_key}", lang))
